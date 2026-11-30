@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>带权并查集 · White Ink</title>
+<meta name="description" content="在并查集转移fa数组的同时维护权值数组">
+<meta property="og:title" content="带权并查集"><meta property="og:description" content="在并查集转移fa数组的同时维护权值数组">
+<meta property="og:image" content="https://whiteink-stackall.github.io/ink/cover.webp">
+<link rel="icon" type="image/png" href="/ink/mark.png">
+<script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="/ink/style.css">
+<link rel="stylesheet" href="/ink/katex.min.css">
+<script src="/ink/site.js" defer></script>
+</head><body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="/"><img src="/ink/mark.png" alt="" width="34" height="34">White Ink</a>
+<nav aria-label="主导航"><a href="/">首页</a><a href="/#topics">分类</a><a href="/archives/">归档</a></nav>
+<div class="header-tools"><form class="search" action="/archives/" role="search"><input type="search" name="q" aria-label="搜索文章" placeholder="搜索文章"><button aria-label="提交搜索">⌕</button></form><button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button></div>
+</div></header>
+<main id="main" tabindex="-1"><div class="wrap page">
+<div class="breadcrumbs"><a href="/">首页</a> <span aria-hidden="true">/</span> <a href="/topics/algorithms/">算法竞赛</a></div>
+<div class="reading with-toc"><article class="article">
+<header class="article-head"><h1>带权并查集</h1></header>
+<div class="file-actions"><a class="primary" href="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E5%B8%A6%E6%9D%83%E5%B9%B6%E6%9F%A5%E9%9B%86/%E5%B8%A6%E6%9D%83%E5%B9%B6%E6%9F%A5%E9%9B%86.pdf">打开 PDF</a><a href="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E5%B8%A6%E6%9D%83%E5%B9%B6%E6%9F%A5%E9%9B%86/%E5%B8%A6%E6%9D%83%E5%B9%B6%E6%9F%A5%E9%9B%86.pdf" download>下载 PDF</a></div>
+<div class="prose"><p>在并查集转移fa数组的同时维护权值数组</p>
+<p>主要体现在并查集的<strong>查找</strong>（<code>find</code>）和<strong>合并</strong>（<code>merge</code>）操作上</p>
+<p>路径压缩时<strong>同步更新权值</strong>，合并时计算<strong>根节点权值</strong></p>
+<h2 id="section-核心思想">核心思想</h2>
+<p>在普通并查集基础上，为每个节点 <code>x</code> 维护一个权值 <code>val[x]</code>，表示 <code>x</code> 与其<strong>父节点</strong> <code>fa[x]</code> 之间的某种关系（如差值、距离、类别关系等）。<br>
+通过路径压缩和合并时对权值的维护，可以在近似 O(α(n)) 的时间内回答任意两个节点之间的关系。</p>
+<h2 id="section-经典操作">经典操作</h2>
+<h3 id="section-1-查找-find">1. 查找（find）</h3>
+<pre class="hljs"><code><span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">find</span><span class="hljs-params">(<span class="hljs-type">int</span> x)</span> </span>{
+    <span class="hljs-keyword">if</span> (fa[x] == x) <span class="hljs-keyword">return</span> x;
+    <span class="hljs-type">int</span> root = <span class="hljs-built_in">find</span>(fa[x]);      <span class="hljs-comment">// 先递归找到根，此时 fa[x] 已更新为根，val[fa[x]] 已是到根的权值</span>
+    val[x] = val[x] + val[fa[x]]; <span class="hljs-comment">// 根据具体问题，可能是加法、模加、乘法等</span>
+    <span class="hljs-keyword">return</span> fa[x] = root;
+}
+</code></pre>
+<p>递归返回后，fa[x] 的父节点已经是根，val[fa[x]] 已表示 fa[x] 到根的权值。<br>
+原本 val[x] 表示 x 到 fa[x] 的权值，累加后得到 x 到根的权值。<br>
+压缩后 fa[x] 直接指向根。</p>
+<h3 id="section-2-合并-merge">2.合并（merge）</h3>
+<pre class="hljs"><code><span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">merge</span><span class="hljs-params">(<span class="hljs-type">int</span> x, <span class="hljs-type">int</span> y, <span class="hljs-type">int</span> w)</span> </span>{
+    <span class="hljs-comment">// w 表示希望 x 与 y 之间满足的某种关系（方向自定义，如 val[x] - val[y] = w）</span>
+    <span class="hljs-type">int</span> rx = <span class="hljs-built_in">find</span>(x), ry = <span class="hljs-built_in">find</span>(y);
+    <span class="hljs-keyword">if</span> (rx == ry) {
+        <span class="hljs-comment">// 已连通，检查是否符合条件</span>
+        <span class="hljs-keyword">return</span> (val[x] - val[y] == w); <span class="hljs-comment">// 具体判断式依题而定</span>
+    }
+    <span class="hljs-comment">// 将 rx 接到 ry 上</span>
+    fa[rx] = ry;
+    val[rx] = w + val[y] - val[x];    <span class="hljs-comment">// 由 val[x] + val[rx] = w + val[y] 推出</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+}
+</code></pre>
+<p>推导式子 val[rx] = w + val[y] - val[x]：
+我们希望合并后满足 val[x] - val[y] = w（或类似关系）。
+压缩后 val[x] 表示 x 到 rx 的权值，val[y] 表示 y 到 ry 的权值。
+当把 rx 接到 ry 上后，x 到新根 ry 的权值 = val[x] + val[rx]。
+而 y 到 ry 的权值为 val[y]。
+由 val[x] + val[rx] - val[y] = w 得 val[rx] = w + val[y] - val[x]。</p>
+<h2 id="section-例题积累">例题积累</h2>
+<h3 id="section-食物链-poj-1182">食物链 (POJ 1182)</h3>
+<p><strong>题目大意</strong></p>
+<p>动物王国中有三类动物 A, B, C，这三类动物的食物链构成了有趣的环形：A 吃 B，B 吃 C，C 吃 A。
+现有 N 个动物（编号 1~N），每个动物都是 A, B, C 中的一种，但我们并不知道它到底是哪一种。
+有人用两种说法对这 N 个动物所构成的食物链关系进行描述：</p>
+<p>第一种说法是 1 X Y，表示 X 和 Y 是同类。</p>
+<p>第二种说法是 2 X Y，表示 X 吃 Y。</p>
+<p>此人对 N 个动物，用上述两种说法，一句接一句地说出 K 句话，这 K 句话有的是真的，有的是假的。当一句话满足下列三条之一时，这句话就是假话，否则就是真话：</p>
+<p>当前的话与前面的某些真话冲突；</p>
+<p>当前的话中 X 或 Y 比 N 大；</p>
+<p>当前的话表示 X 吃 X。</p>
+<p>你的任务是根据给定的 N 和 K 句话，输出假话的总数。</p>
+<p><strong>思路</strong></p>
+<p>带权并查集经典题。
+每个节点维护一个权值 rel[x]，表示节点 x 与其父节点 fa[x] 的关系：</p>
+<p>0：x 与父节点同类</p>
+<p>1：x 吃父节点</p>
+<p>2：x 被父节点吃</p>
+<p>在路径压缩时，通过模 3 运算更新 rel[x]。
+合并两个集合时，需要根据 x、y 以及它们与各自根的关系，推导出两个根之间的关系。
+若 x、y 已经在同一集合，则检查已知关系是否与给定说法一致。</p>
+<pre class="hljs"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;bits/stdc++.h&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">DSU</span> {
+    vector&lt;<span class="hljs-type">int</span>&gt; fa, rel; <span class="hljs-comment">// rel: 0同类, 1吃父, 2被父吃</span>
+
+    <span class="hljs-built_in">DSU</span>(<span class="hljs-type">int</span> n) : <span class="hljs-built_in">fa</span>(n + <span class="hljs-number">1</span>), <span class="hljs-built_in">rel</span>(n + <span class="hljs-number">1</span>, <span class="hljs-number">0</span>) {
+        <span class="hljs-built_in">iota</span>(fa.<span class="hljs-built_in">begin</span>(), fa.<span class="hljs-built_in">end</span>(), <span class="hljs-number">0</span>);
+    }
+
+    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">find</span><span class="hljs-params">(<span class="hljs-type">int</span> x)</span> </span>{
+        <span class="hljs-keyword">if</span> (fa[x] == x) <span class="hljs-keyword">return</span> x;
+        <span class="hljs-type">int</span> root = <span class="hljs-built_in">find</span>(fa[x]);
+        rel[x] = (rel[x] + rel[fa[x]]) % <span class="hljs-number">3</span>;
+        <span class="hljs-keyword">return</span> fa[x] = root;
+    }
+
+    <span class="hljs-comment">// op: 1表示同类，2表示x吃y</span>
+    <span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">merge</span><span class="hljs-params">(<span class="hljs-type">int</span> x, <span class="hljs-type">int</span> y, <span class="hljs-type">int</span> op)</span> </span>{
+        <span class="hljs-type">int</span> rx = <span class="hljs-built_in">find</span>(x), ry = <span class="hljs-built_in">find</span>(y);
+        <span class="hljs-keyword">if</span> (rx == ry) {
+            <span class="hljs-comment">// 验证关系</span>
+            <span class="hljs-type">int</span> expect = (rel[x] - rel[y] + <span class="hljs-number">3</span>) % <span class="hljs-number">3</span>;
+            <span class="hljs-keyword">return</span> (op == <span class="hljs-number">1</span> &amp;&amp; expect == <span class="hljs-number">0</span>) || (op == <span class="hljs-number">2</span> &amp;&amp; expect == <span class="hljs-number">1</span>);
+        }
+        <span class="hljs-comment">// 将 rx 接到 ry 上</span>
+        fa[rx] = ry;
+        <span class="hljs-keyword">if</span> (op == <span class="hljs-number">1</span>) {
+            rel[rx] = (rel[y] - rel[x] + <span class="hljs-number">3</span>) % <span class="hljs-number">3</span>;  <span class="hljs-comment">// rx 与 ry 同类</span>
+        } <span class="hljs-keyword">else</span> {
+            rel[rx] = (rel[y] - rel[x] + <span class="hljs-number">1</span> + <span class="hljs-number">3</span>) % <span class="hljs-number">3</span>; <span class="hljs-comment">// rx 吃 ry</span>
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+    }
+};
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    ios::<span class="hljs-built_in">sync_with_stdio</span>(<span class="hljs-literal">false</span>);
+    cin.<span class="hljs-built_in">tie</span>(<span class="hljs-literal">nullptr</span>);
+    
+    <span class="hljs-type">int</span> n, k;
+    cin &gt;&gt; n &gt;&gt; k;
+    <span class="hljs-function">DSU <span class="hljs-title">dsu</span><span class="hljs-params">(n)</span></span>;
+    <span class="hljs-type">int</span> ans = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; k; ++i) {
+        <span class="hljs-type">int</span> op, x, y;
+        cin &gt;&gt; op &gt;&gt; x &gt;&gt; y;
+        <span class="hljs-keyword">if</span> (x &gt; n || y &gt; n || (op == <span class="hljs-number">2</span> &amp;&amp; x == y)) {
+            ans++;
+            <span class="hljs-keyword">continue</span>;
+        }
+        <span class="hljs-keyword">if</span> (!dsu.<span class="hljs-built_in">merge</span>(x, y, op)) ans++;
+    }
+    cout &lt;&lt; ans &lt;&lt; <span class="hljs-string">'\n'</span>;
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}
+</code></pre>
+<h3 id="section-银河英雄传说-洛谷-p1196">银河英雄传说 (洛谷 P1196)</h3>
+<p><strong>题目大意</strong></p>
+<p>在一个划分为 N 列的星际战场上，各列依次编号为 1, 2, …, N。初始时，第 i 列只有一艘战舰，编号也为 i。
+有 T 条指令，每条指令格式为以下两种之一：</p>
+<p>M i j：表示让第 i 号战舰所在列的全部战舰保持原有顺序，接在第 j 号战舰所在列的尾部。</p>
+<p>C i j：表示询问第 i 号战舰与第 j 号战舰当前是否在同一列中，如果在同一列中，它们之间间隔了多少艘战舰。</p>
+<p>现在需要你编写程序处理这些指令，并输出所有 C 指令的结果。</p>
+<p><strong>思路</strong></p>
+<p>带权并查集维护两个信息：</p>
+<p>d[x]：节点 x 到其所在列队头（即根节点）的距离（即中间间隔的战舰数 + 1 吗？通常定义为 x 到根的距离，根的距离为 0，那么 x 与根之间的间隔数 = d[x] - 1）。</p>
+<p>sz[x]：以 x 为根的集合大小（即该列战舰总数）。</p>
+<p>合并时，将 i 所在列的根 ri 接到 j 所在列的根 rj 上，并更新 d[ri] = sz[rj]（因为 ri 接到 rj 尾部，ri 到新根 rj 的距离就是原来 j 列的长度），然后更新 sz[rj] += sz[ri]。
+路径压缩时，先递归找到根，然后累加父节点的 d 值，更新 d[x]。
+查询时，若 find(i) == find(j)，则答案为 abs(d[i] - d[j]) - 1，否则输出 -1。</p>
+<pre class="hljs"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;bits/stdc++.h&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">DSU</span> {
+    vector&lt;<span class="hljs-type">int</span>&gt; fa, d, sz;
+
+    <span class="hljs-built_in">DSU</span>(<span class="hljs-type">int</span> n) : <span class="hljs-built_in">fa</span>(n + <span class="hljs-number">1</span>), <span class="hljs-built_in">d</span>(n + <span class="hljs-number">1</span>, <span class="hljs-number">0</span>), <span class="hljs-built_in">sz</span>(n + <span class="hljs-number">1</span>, <span class="hljs-number">1</span>) {
+        <span class="hljs-built_in">iota</span>(fa.<span class="hljs-built_in">begin</span>(), fa.<span class="hljs-built_in">end</span>(), <span class="hljs-number">0</span>);
+    }
+
+    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">find</span><span class="hljs-params">(<span class="hljs-type">int</span> x)</span> </span>{
+        <span class="hljs-keyword">if</span> (fa[x] == x) <span class="hljs-keyword">return</span> x;
+        <span class="hljs-type">int</span> root = <span class="hljs-built_in">find</span>(fa[x]);
+        d[x] += d[fa[x]];
+        <span class="hljs-keyword">return</span> fa[x] = root;
+    }
+
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">merge</span><span class="hljs-params">(<span class="hljs-type">int</span> x, <span class="hljs-type">int</span> y)</span> </span>{ <span class="hljs-comment">// 将 x 所在列接到 y 所在列尾部</span>
+        <span class="hljs-type">int</span> rx = <span class="hljs-built_in">find</span>(x), ry = <span class="hljs-built_in">find</span>(y);
+        <span class="hljs-keyword">if</span> (rx == ry) <span class="hljs-keyword">return</span>;
+        fa[rx] = ry;
+        d[rx] = sz[ry];
+        sz[ry] += sz[rx];
+    }
+};
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    ios::<span class="hljs-built_in">sync_with_stdio</span>(<span class="hljs-literal">false</span>);
+    cin.<span class="hljs-built_in">tie</span>(<span class="hljs-literal">nullptr</span>);
+
+    <span class="hljs-type">int</span> T;
+    cin &gt;&gt; T;
+    <span class="hljs-type">const</span> <span class="hljs-type">int</span> N = <span class="hljs-number">30000</span>;
+    <span class="hljs-function">DSU <span class="hljs-title">dsu</span><span class="hljs-params">(N)</span></span>;
+    <span class="hljs-keyword">while</span> (T--) {
+        <span class="hljs-type">char</span> op;
+        <span class="hljs-type">int</span> i, j;
+        cin &gt;&gt; op &gt;&gt; i &gt;&gt; j;
+        <span class="hljs-keyword">if</span> (op == <span class="hljs-string">'M'</span>) {
+            dsu.<span class="hljs-built_in">merge</span>(i, j);
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">if</span> (dsu.<span class="hljs-built_in">find</span>(i) != dsu.<span class="hljs-built_in">find</span>(j)) {
+                cout &lt;&lt; <span class="hljs-number">-1</span> &lt;&lt; <span class="hljs-string">'\n'</span>;
+            } <span class="hljs-keyword">else</span> {
+                cout &lt;&lt; <span class="hljs-built_in">max</span>(<span class="hljs-number">0</span>, <span class="hljs-built_in">abs</span>(dsu.d[i] - dsu.d[j]) - <span class="hljs-number">1</span>) &lt;&lt; <span class="hljs-string">'\n'</span>;
+            }
+        }
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}
+</code></pre>
+<h3 id="section-how-many-answers-are-wrong-hdu-3038">How Many Answers Are Wrong (HDU 3038)</h3>
+<p><strong>题目大意</strong></p>
+<p>有一个长度为 N 的整数序列，编号为 1 ~ N，但每个数的具体值未知。
+现有 M 条信息，每条信息包含三个整数：l, r, s，表示区间 [l, r] 内所有整数之和为 s。
+问这 M 条信息中有多少条是与前面已经确认正确的信息矛盾的（即错误的）。</p>
+<p><strong>思路</strong></p>
+<p>将区间和转换为前缀和之差：[l, r] 的和为 s 等价于 pre[r] - pre[l-1] = s。
+因此我们可以维护并查集，每个节点代表一个前缀位置（0 ~ N）。
+带权并查集中维护 val[x] 表示 pre[x] - pre[fa[x]] 的值（即 x 到其父节点的差值）。
+对于每条信息 (l, r, s)，令 x = l-1, y = r，需要合并或验证。</p>
+<p>若 find(x) != find(y)，则合并，并计算新根之间的权值。</p>
+<p>若 find(x) == find(y)，则检查 val[x] - val[y] 是否等于 s（注意方向），若不等则计数加一。</p>
+<p>注意：由于是前缀和，pre[r] - pre[l-1] = s，所以 val[x] - val[y] 应该等于 s（若 x 和 y 已经关联）。具体推导：
+val[x] = pre[x] - pre[fx]，val[y] = pre[y] - pre[fy]，在压缩后 fx = fy = root，则 pre[x] - pre[y] = val[x] - val[y]，应等于 s。</p>
+<pre class="hljs"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;bits/stdc++.h&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">DSU</span> {
+    vector&lt;<span class="hljs-type">int</span>&gt; fa, val; <span class="hljs-comment">// val[x] = pre[x] - pre[fa[x]]</span>
+
+    <span class="hljs-built_in">DSU</span>(<span class="hljs-type">int</span> n) : <span class="hljs-built_in">fa</span>(n + <span class="hljs-number">1</span>), <span class="hljs-built_in">val</span>(n + <span class="hljs-number">1</span>, <span class="hljs-number">0</span>) {
+        <span class="hljs-built_in">iota</span>(fa.<span class="hljs-built_in">begin</span>(), fa.<span class="hljs-built_in">end</span>(), <span class="hljs-number">0</span>);
+    }
+
+    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">find</span><span class="hljs-params">(<span class="hljs-type">int</span> x)</span> </span>{
+        <span class="hljs-keyword">if</span> (fa[x] == x) <span class="hljs-keyword">return</span> x;
+        <span class="hljs-type">int</span> root = <span class="hljs-built_in">find</span>(fa[x]);
+        val[x] += val[fa[x]];
+        <span class="hljs-keyword">return</span> fa[x] = root;
+    }
+
+    <span class="hljs-comment">// 合并关系：pre[x] - pre[y] = s</span>
+    <span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">merge</span><span class="hljs-params">(<span class="hljs-type">int</span> x, <span class="hljs-type">int</span> y, <span class="hljs-type">int</span> s)</span> </span>{
+        <span class="hljs-type">int</span> rx = <span class="hljs-built_in">find</span>(x), ry = <span class="hljs-built_in">find</span>(y);
+        <span class="hljs-keyword">if</span> (rx == ry) {
+            <span class="hljs-keyword">return</span> val[x] - val[y] == s;
+        }
+        <span class="hljs-comment">// 将 rx 接到 ry 上</span>
+        fa[rx] = ry;
+        val[rx] = val[y] - val[x] + s;
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+    }
+};
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    ios::<span class="hljs-built_in">sync_with_stdio</span>(<span class="hljs-literal">false</span>);
+    cin.<span class="hljs-built_in">tie</span>(<span class="hljs-literal">nullptr</span>);
+
+    <span class="hljs-type">int</span> n, m;
+    <span class="hljs-keyword">while</span> (cin &gt;&gt; n &gt;&gt; m) {
+        <span class="hljs-function">DSU <span class="hljs-title">dsu</span><span class="hljs-params">(n)</span></span>;
+        <span class="hljs-type">int</span> ans = <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; m; ++i) {
+            <span class="hljs-type">int</span> l, r, s;
+            cin &gt;&gt; l &gt;&gt; r &gt;&gt; s;
+            <span class="hljs-comment">// 区间 [l, r] 和 = s  -&gt; pre[r] - pre[l-1] = s</span>
+            <span class="hljs-keyword">if</span> (!dsu.<span class="hljs-built_in">merge</span>(l - <span class="hljs-number">1</span>, r, s)) ans++;
+        }
+        cout &lt;&lt; ans &lt;&lt; <span class="hljs-string">'\n'</span>;
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}
+</code></pre>
+<h2 id="section-题目积累">题目积累</h2>
+<h3 id="section-fish-eating">Fish Eating</h3>
+<p><a href="https://ac.nowcoder.com/acm/contest/133876/C">https://ac.nowcoder.com/acm/contest/133876/C</a></p>
+<h4 id="section-题目大意">题目大意</h4>
+<p><img src="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E5%B8%A6%E6%9D%83%E5%B9%B6%E6%9F%A5%E9%9B%86/images/image1.png" alt="" loading="lazy" decoding="async"></p>
+<h4 id="section-思路">思路</h4>
+<p>对于操作1，理论能吃的就是他连通块内的所有鱼：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>z</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">sz-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">sz</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></p>
+<p>对于操作2，由于新加入的鱼是永远递增的，让我们考虑kruskal重构树的<strong>构建过程</strong>：<br>
+对于一条大的鱼，它能够吃掉它子树内的所有鱼，它的大小会增加到<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>+</mo><mi>s</mi><mi>z</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">a_i+sz-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">sz</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span><br>
+如果他需要继续吃掉它的父亲，那么需要满足<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>+</mo><mi>s</mi><mi>z</mi><mo>−</mo><mn>1</mn><mo>≥</mo><msub><mi>a</mi><mrow><mi>f</mi><mi>a</mi></mrow></msub></mrow><annotation encoding="application/x-tex">a_i+sz-1 \geq a_{fa}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">sz</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.1076em;">f</span><span class="mord mathnormal mtight">a</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span><br>
+那么有<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>≥</mo><msub><mi>a</mi><mrow><mi>f</mi><mi>a</mi></mrow></msub><mo>−</mo><mi>s</mi><mi>z</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">a_i \geq a_{fa}-sz+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.786em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.1076em;">f</span><span class="mord mathnormal mtight">a</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">sz</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>，令<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>a</mi><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><msub><mi>a</mi><mrow><mi>f</mi><mi>a</mi></mrow></msub><mo>−</mo><mi>s</mi><mi>z</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">Max_i = a_{fa}-sz+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mord mathnormal">a</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.1076em;">f</span><span class="mord mathnormal mtight">a</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">sz</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>
+那么我们在并查集<code>find</code>操作时同步从根往下维护当前节点以及<strong>它所有祖先节点</strong>的<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>a</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">Max</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mord mathnormal">a</span><span class="mord mathnormal">x</span></span></span></span><br>
+那么答案就是目标值-自己原先的大小，即<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>a</mi><msub><mi>x</mi><mi>u</mi></msub><mo>−</mo><msub><mi>a</mi><mi>u</mi></msub></mrow><annotation encoding="application/x-tex">Max_u-a_u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mord mathnormal">a</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></p>
+<h4 id="section-代码">代码</h4>
+<pre class="hljs"><code><span class="hljs-type">int</span> n,m,q;
+<span class="hljs-type">int</span> sz,last;
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">DSU</span> {
+    vector&lt;<span class="hljs-type">int</span>&gt; fa, p;
+    vector&lt;<span class="hljs-type">int</span>&gt; Max;<span class="hljs-comment">//带权并查集，维护从每个点到其当前父节点路径上的最大 w - sz + 1 值</span>
+
+    <span class="hljs-built_in">DSU</span>(<span class="hljs-type">int</span> n) {
+        fa.<span class="hljs-built_in">resize</span>(n + <span class="hljs-number">1</span>);
+        <span class="hljs-built_in">iota</span>(fa.<span class="hljs-built_in">begin</span>(), fa.<span class="hljs-built_in">end</span>(), <span class="hljs-number">0</span>);
+        p.<span class="hljs-built_in">resize</span>(n + <span class="hljs-number">1</span>, <span class="hljs-number">1</span>);
+        Max.<span class="hljs-built_in">resize</span>(n<span class="hljs-number">+1</span>,<span class="hljs-number">0</span>);
+    }
+    <span class="hljs-comment">//带权并查集更新写递归版的find</span>
+    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">get</span><span class="hljs-params">(<span class="hljs-type">int</span> x)</span> </span>{
+        <span class="hljs-keyword">if</span>(x==fa[x]){
+            <span class="hljs-keyword">return</span> x;
+        }
+        <span class="hljs-type">int</span> y=<span class="hljs-built_in">get</span>(fa[x]);
+        Max[x]=<span class="hljs-built_in">max</span>(Max[x],Max[fa[x]]);<span class="hljs-comment">//递归后从根节点往下</span>
+        <span class="hljs-comment">/*此时
+        Max[x]是x到他直接父亲的边需求
+        Max[Fa[x]] 在递归后已经是 Fa[x] 到根的路径最大需求
+        */</span>
+        fa[x]=y;
+        <span class="hljs-keyword">return</span> y;
+    }
+    <span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">merge</span><span class="hljs-params">(<span class="hljs-type">int</span> x, <span class="hljs-type">int</span> y,<span class="hljs-type">int</span> v)</span> </span>{ <span class="hljs-comment">// 设x是y的祖先</span>
+        x = <span class="hljs-built_in">get</span>(x), y = <span class="hljs-built_in">get</span>(y);
+        <span class="hljs-keyword">if</span> (x == y) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+        <span class="hljs-comment">//if (x &lt; y) swap(x, y); // 将编号小的合并到大的上</span>
+        <span class="hljs-comment">//建立新节点</span>
+        <span class="hljs-type">int</span> rt=++sz;
+        p[rt]=p[x]+p[y];
+        fa[rt]=fa[x]=fa[y]=rt;
+        Max[x]=v-p[x]<span class="hljs-number">+1</span>;
+        Max[y]=v-p[y]<span class="hljs-number">+1</span>;
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+    }
+    <span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">same</span><span class="hljs-params">(<span class="hljs-type">int</span> x, <span class="hljs-type">int</span> y)</span> </span>{
+        <span class="hljs-keyword">return</span> <span class="hljs-built_in">get</span>(x) == <span class="hljs-built_in">get</span>(y);
+    }
+    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">size</span><span class="hljs-params">(<span class="hljs-type">int</span> x)</span> </span>{ <span class="hljs-comment">// 输出连通块中点的数量</span>
+        <span class="hljs-keyword">return</span> p[<span class="hljs-built_in">get</span>(x)];
+    }
+};
+<span class="hljs-function">DSU <span class="hljs-title">dsu</span><span class="hljs-params">(N)</span></span>;
+<span class="hljs-function">vector&lt;<span class="hljs-type">int</span>&gt; <span class="hljs-title">A</span><span class="hljs-params">(N,<span class="hljs-number">0</span>)</span></span>;<span class="hljs-comment">//节点对应鱼大小</span>
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">solve</span><span class="hljs-params">()</span></span>{
+    cin&gt;&gt;n&gt;&gt;m&gt;&gt;q;
+    vector&lt;vector&lt;<span class="hljs-type">int</span>&gt;&gt; <span class="hljs-built_in">ID</span>(n<span class="hljs-number">+1</span>,<span class="hljs-built_in">vector</span>&lt;<span class="hljs-type">int</span>&gt;(m<span class="hljs-number">+1</span>,<span class="hljs-number">0</span>));<span class="hljs-comment">//坐标对应节点编号</span>
+    <span class="hljs-keyword">while</span>(q--){
+        <span class="hljs-type">int</span> op,x,y,w;
+        cin&gt;&gt;op;
+        <span class="hljs-keyword">if</span>(op==<span class="hljs-number">1</span>){<span class="hljs-comment">//添加</span>
+            cin&gt;&gt;x&gt;&gt;y&gt;&gt;w;
+            x^=last;y^=last;
+            <span class="hljs-type">int</span> u=++sz;
+            A[u]=w;
+            dsu.fa[u]=ID[x][y]=u;
+            <span class="hljs-comment">//然后看四个方向合并</span>
+            <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> k=<span class="hljs-number">0</span>;k&lt;<span class="hljs-number">4</span>;k++){
+                <span class="hljs-type">int</span> nx=x+dx[k],ny=y+dy[k];
+                <span class="hljs-keyword">if</span>(nx&lt;=<span class="hljs-number">0</span> || ny&lt;=<span class="hljs-number">0</span> || nx&gt;n || ny&gt;m) <span class="hljs-keyword">continue</span>;
+                <span class="hljs-keyword">if</span>(ID[nx][ny]==<span class="hljs-number">0</span>) <span class="hljs-keyword">continue</span>;
+                <span class="hljs-type">int</span> v=ID[nx][ny];
+                dsu.<span class="hljs-built_in">merge</span>(u,v,w);
+            }
+            <span class="hljs-type">int</span> res=dsu.<span class="hljs-built_in">size</span>(u)<span class="hljs-number">-1</span>;
+            cout&lt;&lt;res&lt;&lt;endl;
+            last=res;
+        }
+        <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span>(op==<span class="hljs-number">2</span>){
+            cin&gt;&gt;x&gt;&gt;y;
+            x^=last;y^=last;
+            <span class="hljs-type">int</span> u=ID[x][y];
+            dsu.<span class="hljs-built_in">get</span>(u);
+            <span class="hljs-type">int</span> res=<span class="hljs-built_in">max</span>(dsu.Max[u]-A[u],<span class="hljs-number">0</span>);
+            cout&lt;&lt;res&lt;&lt;endl;
+            last=res;
+        }
+    }
+}
+</code></pre>
+</div>
+</article><aside class="toc"><details open><summary>本文目录</summary><ol><li class="level-2"><a href="#section-%E6%A0%B8%E5%BF%83%E6%80%9D%E6%83%B3">核心思想</a></li><li class="level-2"><a href="#section-%E7%BB%8F%E5%85%B8%E6%93%8D%E4%BD%9C">经典操作</a></li><li class="level-3"><a href="#section-1-%E6%9F%A5%E6%89%BE-find">1. 查找（find）</a></li><li class="level-3"><a href="#section-2-%E5%90%88%E5%B9%B6-merge">2.合并（merge）</a></li><li class="level-2"><a href="#section-%E4%BE%8B%E9%A2%98%E7%A7%AF%E7%B4%AF">例题积累</a></li><li class="level-3"><a href="#section-%E9%A3%9F%E7%89%A9%E9%93%BE-poj-1182">食物链 (POJ 1182)</a></li><li class="level-3"><a href="#section-%E9%93%B6%E6%B2%B3%E8%8B%B1%E9%9B%84%E4%BC%A0%E8%AF%B4-%E6%B4%9B%E8%B0%B7-p1196">银河英雄传说 (洛谷 P1196)</a></li><li class="level-3"><a href="#section-how-many-answers-are-wrong-hdu-3038">How Many Answers Are Wrong (HDU 3038)</a></li><li class="level-2"><a href="#section-%E9%A2%98%E7%9B%AE%E7%A7%AF%E7%B4%AF">题目积累</a></li><li class="level-3"><a href="#section-fish-eating">Fish Eating</a></li></ol></details></aside></div></div></main>
+<footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a href="https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io">GitHub 仓库</a></div></footer>
+</body></html>

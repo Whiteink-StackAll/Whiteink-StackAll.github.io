@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>状压DP · White Ink</title>
+<meta name="description" content="把状态集合转化为整数">
+<meta property="og:title" content="状压DP"><meta property="og:description" content="把状态集合转化为整数">
+<meta property="og:image" content="https://whiteink-stackall.github.io/ink/cover.webp">
+<link rel="icon" type="image/png" href="/ink/mark.png">
+<script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="/ink/style.css">
+<link rel="stylesheet" href="/ink/katex.min.css">
+<script src="/ink/site.js" defer></script>
+</head><body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="/"><img src="/ink/mark.png" alt="" width="34" height="34">White Ink</a>
+<nav aria-label="主导航"><a href="/">首页</a><a href="/#topics">分类</a><a href="/archives/">归档</a></nav>
+<div class="header-tools"><form class="search" action="/archives/" role="search"><input type="search" name="q" aria-label="搜索文章" placeholder="搜索文章"><button aria-label="提交搜索">⌕</button></form><button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button></div>
+</div></header>
+<main id="main" tabindex="-1"><div class="wrap page">
+<div class="breadcrumbs"><a href="/">首页</a> <span aria-hidden="true">/</span> <a href="/topics/algorithms/">算法竞赛</a></div>
+<div class="reading with-toc"><article class="article">
+<header class="article-head"><h1>状压DP</h1></header>
+<div class="file-actions"><a class="primary" href="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E7%8A%B6%E5%8E%8BDP/%E7%8A%B6%E5%8E%8BDP.pdf">打开 PDF</a><a href="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E7%8A%B6%E5%8E%8BDP/%E7%8A%B6%E5%8E%8BDP.pdf" download>下载 PDF</a></div>
+<div class="prose"><p>把状态集合转化为<strong>整数</strong></p>
+<p>一般使用二元状态，用n位二进制数表示n个独立二元状态</p>
+<h2 id="section-子集遍历">子集遍历</h2>
+<blockquote>
+<p>在状压 DP 的问题中，有时会希望对于每个掩码，遍历掩码的<strong>所有子掩码</strong></p>
+</blockquote>
+<pre class="hljs"><code><span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> m = <span class="hljs-number">0</span>; m &lt; (<span class="hljs-number">1</span> &lt;&lt; n); ++m)
+  <span class="hljs-comment">// 降序遍历 m 的非空子集</span>
+  <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> s = m; s; s = (s - <span class="hljs-number">1</span>) &amp; m)
+<span class="hljs-comment">// s 是 m 的一个非空子集</span>
+</code></pre>
+<p>时间复杂度O(3^n)</p>
+<h2 id="section-题目积累">题目积累</h2>
+<h3 id="section-模版题-互不侵犯">【模版题】互不侵犯</h3>
+<p><a href="https://loj.ac/p/2153">https://loj.ac/p/2153</a></p>
+<h4 id="section-题目大意">题目大意</h4>
+<p>在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>×</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">N \times N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> 的棋盘里面放 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span> 个国王，使他们互不攻击，共有多少种摆放方案。
+国王能攻击到它上下左右，以及左上左下右上右下八个方向上附近的各一个格子，共 8 个格子。</p>
+<h4 id="section-思路">思路</h4>
+<p><a href="https://www.luogu.com.cn/article/ywjx68w7">这篇博客很详细了</a></p>
+<h4 id="section-ac代码">AC代码</h4>
+<pre class="hljs"><code><span class="hljs-type">const</span> <span class="hljs-type">int</span> N=<span class="hljs-number">2e3</span>;
+<span class="hljs-type">int</span> n,k,num=<span class="hljs-number">0</span>;
+i64 cnt[N];<span class="hljs-comment">//第i个数字二进制包含多少个1</span>
+i64 ok[N];<span class="hljs-comment">//第i个行内不矛盾的状态</span>
+
+i64 dp[<span class="hljs-number">10</span>][<span class="hljs-number">100</span>][N];<span class="hljs-comment">//dp[i][j][S]：放了i行，用了第j个国王，第i行的状态是S</span>
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">solve</span><span class="hljs-params">()</span></span>{
+    cin&gt;&gt;n&gt;&gt;k;
+    <span class="hljs-comment">//预处理所有状态</span>
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> s=<span class="hljs-number">0</span>;s&lt;(<span class="hljs-number">1</span>&lt;&lt;n);s++){
+        <span class="hljs-type">int</span> tot=<span class="hljs-number">0</span>,s1=s;
+        <span class="hljs-keyword">while</span>(s1){
+            <span class="hljs-keyword">if</span>(s1&amp;<span class="hljs-number">1</span>) tot++;
+            s1&gt;&gt;=<span class="hljs-number">1</span>;
+        }
+        cnt[s]=tot;
+        <span class="hljs-comment">//判断左右合法状态</span>
+        <span class="hljs-keyword">if</span>((((s&lt;&lt;<span class="hljs-number">1</span>)|(s&gt;&gt;<span class="hljs-number">1</span>))&amp;s)==<span class="hljs-number">0</span>) ok[num++]=s;
+    }
+    dp[<span class="hljs-number">0</span>][<span class="hljs-number">0</span>][<span class="hljs-number">0</span>]=<span class="hljs-number">1</span>;<span class="hljs-comment">//一个也不放的状态数</span>
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">1</span>;i&lt;=n;i++){<span class="hljs-comment">//枚举已经放到了多少行</span>
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> l=<span class="hljs-number">0</span>;l&lt;num;l++){<span class="hljs-comment">//枚举第i行的所有可行状态</span>
+            <span class="hljs-type">int</span> s1=ok[l];
+            <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> r=<span class="hljs-number">0</span>;r&lt;num;r++){<span class="hljs-comment">//枚举上一行的状态</span>
+                <span class="hljs-type">int</span> s2=ok[r];
+                <span class="hljs-comment">//判断上下行状态合不合法</span>
+                <span class="hljs-keyword">if</span>((((s2)|(s2&gt;&gt;<span class="hljs-number">1</span>)|(s2&lt;&lt;<span class="hljs-number">1</span>))&amp;s1)==<span class="hljs-number">0</span>){
+                    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j=cnt[s1];j&lt;=k;j++){<span class="hljs-comment">//枚举棋子个数</span>
+                        dp[i][j][s1]+=dp[i<span class="hljs-number">-1</span>][j-cnt[s1]][s2];
+                    }
+                }
+            }
+        }
+    }
+    i64 ans=<span class="hljs-number">0</span>;
+    <span class="hljs-comment">//枚举最后一行所有可能的状态</span>
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>;i&lt;num;i++){
+        ans+=dp[n][k][ok[i]];
+    }
+    cout&lt;&lt;ans&lt;&lt;endl;
+}
+</code></pre>
+<h3 id="section-2026牛客暑期多校3-not-aqre-2">【2026牛客暑期多校3】Not Aqre 2</h3>
+<p><a href="https://ac.nowcoder.com/acm/contest/133878/F">https://ac.nowcoder.com/acm/contest/133878/F</a></p>
+<blockquote>
+<p>本题两个要点：
+（1）矩阵快速幂加速状压DP
+（2）将一个位置上的<strong>3个状态</strong>通过优化变成只有0和1<strong>两种状态</strong></p>
+</blockquote>
+<h4 id="section-题目大意-2">题目大意</h4>
+<p>有一个<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>×</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">n \times m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span>的网格，每个格子填<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">0,1,2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span></span></span></span>中的一个数，要求<strong>任意两个有公共边的格子</strong>数字不同。
+求合法填法数。
+本题有<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>n</mi><mo>≤</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">1 \leq n \leq 10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span>，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>m</mi><mo>≤</mo><mn>99844353</mn></mrow><annotation encoding="application/x-tex">1 \leq m \leq 99844353</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">99844353</span></span></span></span>。</p>
+<h4 id="section-思路-2">思路</h4>
+<p>意识到每列数量很小（只有10个数），且初始全空，故每相邻两列之间的转移可推广到每个相邻列</p>
+<p>-&gt;状压DP的<strong>转移矩阵</strong>可以使用矩阵快速幂快速计算</p>
+<p>首先考虑只有一列的情况：第1个数随便选，后面按照规则只能选剩下2个数</p>
+<p>-&gt;状态数有：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mn>3</mn><mo>×</mo><msup><mn>2</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">S = 3 \times 2^{n-1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span></span></span></span> ，最多为<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>768</mn></mrow><annotation encoding="application/x-tex">768</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">768</span></span></span></span></p>
+<p>-&gt; 矩阵快速幂复杂度为<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>S</mi><mn>3</mn></msup><mo>×</mo><mi>l</mi><mi>o</mi><mi>g</mi><mi>m</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(S^3 \times logm)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mord mathnormal">o</span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord mathnormal">m</span><span class="mclose">)</span></span></span></span>需要优化</p>
+<p>（1）考虑当前列拥有的<strong>形状</strong>：</p>
+<p>当<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>≥</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">i \geq 3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7955em;vertical-align:-0.136em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span>时，有且只有两种情况：</p>
+<p>① <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>−</mo><mn>2</mn></mrow></msub></mrow><annotation encoding="application/x-tex">a_i = a_{i-2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6389em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mbin mtight">−</span><span class="mord mtight">2</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span></p>
+<p>② <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">a_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>是不同于<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">a_{i-1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6389em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span>和<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mrow><mi>i</mi><mo>−</mo><mn>2</mn></mrow></msub></mrow><annotation encoding="application/x-tex">a_{i-2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6389em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mbin mtight">−</span><span class="mord mtight">2</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span>的第三种颜色</p>
+<p>-&gt;将其转化为二元状态，可直接用数字表示，状态数<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2^{n-2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span></p>
+<p>对于一个固定的形状，前两个颜色可任选两个不同的颜色，有<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">3 \times 2 = 6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span>种</p>
+<p>（2）如何求<strong>转移矩阵</strong>？</p>
+<p>分别枚举当前列和下一列的<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><msup><mn>2</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">3 \times 2^{n-1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span></span></span></span>种情况，设<strong>形状</strong>：当前列<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span>，下一列<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span></p>
+<p>如果两列可以挨着：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mrow><mi>s</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">M_{s,t}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">s</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>加1即可</p>
+<p>每个<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mrow><mi>s</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">M_{s,t}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">s</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>就是从形状s到形状t的具体方案数</p>
+<p>最终答案就是对<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mrow><mi>s</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">M_{s,t}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">s</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>做<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>m</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(m-1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span>次转移，矩阵中的每个数<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>×</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\times 6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">×</span><span class="mord">6</span></span></span></span>种情况后<strong>求和</strong></p>
+<p>（3）注意<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>和<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>都需要单独处理</p>
+<h4 id="section-ac代码-2">AC代码</h4>
+<pre class="hljs"><code><span class="hljs-comment">//随便给一个合法的列即可</span>
+<span class="hljs-function">i64 <span class="hljs-title">getnum</span><span class="hljs-params">(i64 x,i64 y)</span></span>{
+    <span class="hljs-keyword">if</span>(x==<span class="hljs-number">0</span> &amp;&amp; y==<span class="hljs-number">1</span>){
+        <span class="hljs-keyword">return</span> <span class="hljs-number">2</span>;
+    }
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span>(x==<span class="hljs-number">0</span> &amp;&amp; y==<span class="hljs-number">2</span>){
+        <span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+    }
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span>(x==<span class="hljs-number">1</span> &amp;&amp; y==<span class="hljs-number">2</span>){
+        <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+    }
+    <span class="hljs-keyword">if</span>(x==<span class="hljs-number">1</span> &amp;&amp; y==<span class="hljs-number">0</span>){
+        <span class="hljs-keyword">return</span> <span class="hljs-number">2</span>;
+    }
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span>(x==<span class="hljs-number">2</span> &amp;&amp; y==<span class="hljs-number">0</span>){
+        <span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+    }
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span>(x==<span class="hljs-number">2</span> &amp;&amp; y==<span class="hljs-number">1</span>){
+        <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}
+<span class="hljs-function">vector&lt;i64&gt; <span class="hljs-title">getcol</span><span class="hljs-params">(<span class="hljs-type">int</span> s,<span class="hljs-type">int</span> n)</span></span>{
+    <span class="hljs-function">vector&lt;i64&gt; <span class="hljs-title">a</span><span class="hljs-params">(n<span class="hljs-number">+1</span>,<span class="hljs-number">0</span>)</span></span>;
+    a[<span class="hljs-number">1</span>]=<span class="hljs-number">0</span>,a[<span class="hljs-number">2</span>]=<span class="hljs-number">1</span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">3</span>;i&lt;=n;i++){
+        <span class="hljs-comment">//两种可能</span>
+        <span class="hljs-keyword">if</span>(s&gt;&gt;(i<span class="hljs-number">-3</span>)&amp;<span class="hljs-number">1</span>) a[i]=a[i<span class="hljs-number">-2</span>];
+        <span class="hljs-keyword">else</span> a[i]=<span class="hljs-built_in">getnum</span>(a[i<span class="hljs-number">-1</span>],a[i<span class="hljs-number">-2</span>]);
+    }
+    <span class="hljs-keyword">return</span> a;
+}
+<span class="hljs-function">i64 <span class="hljs-title">getstate</span><span class="hljs-params">(vector&lt;i64&gt; a)</span></span>{
+    <span class="hljs-type">int</span> n=a.<span class="hljs-built_in">size</span>()<span class="hljs-number">-1</span>;
+    i64 s=<span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">3</span>;i&lt;=n;i++){
+        <span class="hljs-keyword">if</span>(a[i]==a[i<span class="hljs-number">-2</span>]) s|=<span class="hljs-number">1LL</span>&lt;&lt;(i<span class="hljs-number">-3</span>);
+    }
+    <span class="hljs-keyword">return</span> s;
+}
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">solve</span><span class="hljs-params">()</span></span>{
+    cin&gt;&gt;n&gt;&gt;m;
+    <span class="hljs-keyword">if</span>(m==<span class="hljs-number">1</span>){
+        i64 ans=<span class="hljs-number">3LL</span>*<span class="hljs-built_in">qmi</span>(<span class="hljs-number">2LL</span>,n<span class="hljs-number">-1LL</span>,mod)%mod;
+        cout&lt;&lt;ans&lt;&lt;endl;
+        <span class="hljs-keyword">return</span>;
+    }
+    <span class="hljs-keyword">if</span>(n==<span class="hljs-number">1</span>){
+        i64 ans=<span class="hljs-number">3LL</span>*<span class="hljs-built_in">qmi</span>(<span class="hljs-number">2LL</span>,m<span class="hljs-number">-1LL</span>,mod)%mod;
+        cout&lt;&lt;ans&lt;&lt;endl;
+        <span class="hljs-keyword">return</span>;
+    }
+    <span class="hljs-type">int</span> S=<span class="hljs-number">1</span>&lt;&lt;(n<span class="hljs-number">-2</span>);
+    <span class="hljs-function">Matrix&lt;i64&gt; <span class="hljs-title">mat</span><span class="hljs-params">(S,S)</span></span>;
+    <span class="hljs-comment">//求转移矩阵 a是上一列 b是</span>
+    <span class="hljs-keyword">auto</span> dfs=[&amp;](<span class="hljs-keyword">auto</span> self,<span class="hljs-type">int</span> p,vector&lt;i64&gt; &amp;a,vector&lt;i64&gt; &amp;b,vector&lt;i64&gt; &amp;row){
+        <span class="hljs-type">int</span> n=a.<span class="hljs-built_in">size</span>()<span class="hljs-number">-1</span>;
+        <span class="hljs-keyword">if</span>(p==n<span class="hljs-number">+1</span>){
+            row[<span class="hljs-built_in">getstate</span>(b)<span class="hljs-number">+1</span>]++;
+            <span class="hljs-keyword">return</span>;
+        }
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> c=<span class="hljs-number">0</span>;c&lt;=<span class="hljs-number">2</span>;c++){
+            <span class="hljs-keyword">if</span>(c==a[p]) <span class="hljs-keyword">continue</span>;<span class="hljs-comment">//不能等于前一列同位置</span>
+            <span class="hljs-keyword">if</span>(p&gt;<span class="hljs-number">1</span> &amp;&amp; c==b[p<span class="hljs-number">-1</span>]) <span class="hljs-keyword">continue</span>;<span class="hljs-comment">//不能等于当前列上一个</span>
+            b[p]=c;
+            <span class="hljs-built_in">self</span>(self,p<span class="hljs-number">+1</span>,a,b,row);
+        }
+    };
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>;i&lt;S;i++){
+        vector&lt;i64&gt; col=<span class="hljs-built_in">getcol</span>(i,n),<span class="hljs-built_in">b</span>(n<span class="hljs-number">+1</span>);
+        <span class="hljs-built_in">dfs</span>(dfs,<span class="hljs-number">1</span>,col,b,mat.matrix[i<span class="hljs-number">+1</span>]);
+    }
+    Matrix&lt;i64&gt; mpow=mat.<span class="hljs-built_in">MatrixQuickPower</span>(mat,m<span class="hljs-number">-1LL</span>);
+    i64 ans=<span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>;i&lt;S;i++){
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j=<span class="hljs-number">0</span>;j&lt;S;j++){
+            ans=(ans<span class="hljs-number">+6</span>*mpow.matrix[i<span class="hljs-number">+1</span>][j<span class="hljs-number">+1</span>])%mod;<span class="hljs-comment">//idx为1和2时 6种情况均等价</span>
+        }
+    }
+    cout&lt;&lt;ans&lt;&lt;endl;
+}
+</code></pre>
+</div>
+</article><aside class="toc"><details open><summary>本文目录</summary><ol><li class="level-2"><a href="#section-%E5%AD%90%E9%9B%86%E9%81%8D%E5%8E%86">子集遍历</a></li><li class="level-2"><a href="#section-%E9%A2%98%E7%9B%AE%E7%A7%AF%E7%B4%AF">题目积累</a></li><li class="level-3"><a href="#section-%E6%A8%A1%E7%89%88%E9%A2%98-%E4%BA%92%E4%B8%8D%E4%BE%B5%E7%8A%AF">【模版题】互不侵犯</a></li><li class="level-3"><a href="#section-2026%E7%89%9B%E5%AE%A2%E6%9A%91%E6%9C%9F%E5%A4%9A%E6%A0%A13-not-aqre-2">【2026牛客暑期多校3】Not Aqre 2</a></li></ol></details></aside></div></div></main>
+<footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a href="https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io">GitHub 仓库</a></div></footer>
+</body></html>

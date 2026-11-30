@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>线性DP · White Ink</title>
+<meta name="description" content="选区间做操作：考虑以下标为结尾+次数">
+<meta property="og:title" content="线性DP"><meta property="og:description" content="选区间做操作：考虑以下标为结尾+次数">
+<meta property="og:image" content="https://whiteink-stackall.github.io/ink/cover.webp">
+<link rel="icon" type="image/png" href="/ink/mark.png">
+<script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="/ink/style.css">
+<link rel="stylesheet" href="/ink/katex.min.css">
+<script src="/ink/site.js" defer></script>
+</head><body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="/"><img src="/ink/mark.png" alt="" width="34" height="34">White Ink</a>
+<nav aria-label="主导航"><a href="/">首页</a><a href="/#topics">分类</a><a href="/archives/">归档</a></nav>
+<div class="header-tools"><form class="search" action="/archives/" role="search"><input type="search" name="q" aria-label="搜索文章" placeholder="搜索文章"><button aria-label="提交搜索">⌕</button></form><button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button></div>
+</div></header>
+<main id="main" tabindex="-1"><div class="wrap page">
+<div class="breadcrumbs"><a href="/">首页</a> <span aria-hidden="true">/</span> <a href="/topics/algorithms/">算法竞赛</a></div>
+<div class="reading with-toc"><article class="article">
+<header class="article-head"><h1>线性DP</h1></header>
+<div class="file-actions"><a class="primary" href="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E7%BA%BF%E6%80%A7DP/%E7%BA%BF%E6%80%A7DP.pdf">打开 PDF</a><a href="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E7%BA%BF%E6%80%A7DP/%E7%BA%BF%E6%80%A7DP.pdf" download>下载 PDF</a></div>
+<div class="prose"><h2 id="section-range-flip">Range Flip</h2>
+<p><a href="https://atcoder.jp/contests/abc466/tasks/abc466_e">https://atcoder.jp/contests/abc466/tasks/abc466_e</a></p>
+<blockquote>
+<p>选区间<strong>做操作</strong>：考虑以下标为<strong>结尾</strong>+次数</p>
+</blockquote>
+<h3 id="section-题目大意">题目大意</h3>
+<p><img src="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E7%BA%BF%E6%80%A7DP/image/QQ_1783944973183.png" alt="" loading="lazy" decoding="async"></p>
+<h3 id="section-思路">思路</h3>
+<p><img src="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E7%BA%BF%E6%80%A7DP/image/QQ_1783945014467.png" alt="" loading="lazy" decoding="async"></p>
+<h3 id="section-ac代码">AC代码</h3>
+<pre class="hljs"><code><span class="hljs-type">int</span> n,k;
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">solve</span><span class="hljs-params">()</span></span>{
+    cin&gt;&gt;n&gt;&gt;k;
+    <span class="hljs-function">vector&lt;i64&gt; <span class="hljs-title">a</span><span class="hljs-params">(n<span class="hljs-number">+1</span>,<span class="hljs-number">0</span>)</span>,<span class="hljs-title">b</span><span class="hljs-params">(n<span class="hljs-number">+1</span>,<span class="hljs-number">0</span>)</span></span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">1</span>;i&lt;=n;i++) cin&gt;&gt;a[i]&gt;&gt;b[i];
+    <span class="hljs-function">vector&lt;i64&gt; <span class="hljs-title">c</span><span class="hljs-params">(n<span class="hljs-number">+1</span>,<span class="hljs-number">0</span>)</span>,<span class="hljs-title">s</span><span class="hljs-params">(n<span class="hljs-number">+1</span>,<span class="hljs-number">0</span>)</span></span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">1</span>;i&lt;=n;i++) c[i]=b[i]-a[i];
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">1</span>;i&lt;=n;i++){
+        s[i]=s[i<span class="hljs-number">-1</span>]+c[i];
+    }
+    vector&lt;vector&lt;i64&gt;&gt; <span class="hljs-built_in">dp</span>(n<span class="hljs-number">+1</span>,<span class="hljs-built_in">vector</span>&lt;i64&gt;(k<span class="hljs-number">+1</span>,<span class="hljs-number">-1e18</span>));
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>;i&lt;=k;i++) dp[<span class="hljs-number">0</span>][i]=<span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>;i&lt;=n;i++) dp[i][<span class="hljs-number">0</span>]=<span class="hljs-number">0</span>;
+    <span class="hljs-comment">//以i结尾，翻转j次的最大贡献</span>
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j=<span class="hljs-number">0</span>;j&lt;=k;j++){
+        i64 tmp=<span class="hljs-number">-1e18</span>;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">1</span>;i&lt;=n;i++){
+            <span class="hljs-keyword">if</span>(j==<span class="hljs-number">0</span>) dp[i][j]=dp[i<span class="hljs-number">-1</span>][j];
+            <span class="hljs-keyword">else</span>{
+                dp[i][j]=dp[i<span class="hljs-number">-1</span>][j];
+                <span class="hljs-comment">//前缀最大值是动态的，要求的是(dp[i-1][j-1]-s[i-1])的最大值才对，其中dp[i-1][j-1]是变化的</span>
+                tmp=<span class="hljs-built_in">whink_max</span>&lt;i64&gt;(tmp,dp[i<span class="hljs-number">-1</span>][j<span class="hljs-number">-1</span>]-s[i<span class="hljs-number">-1</span>]);
+                dp[i][j]=<span class="hljs-built_in">whink_max</span>&lt;i64&gt;(dp[i][j],tmp+s[i]);
+            }
+        }
+    }
+    i64 ans=<span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>;i&lt;=k;i++) ans=<span class="hljs-built_in">whink_max</span>&lt;i64&gt;(ans,dp[n][i]);
+    i64 sum=<span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">1</span>;i&lt;=n;i++) sum+=a[i];
+    ans+=sum;
+    cout&lt;&lt;ans&lt;&lt;endl;
+}
+
+</code></pre>
+</div>
+</article><aside class="toc"><details open><summary>本文目录</summary><ol><li class="level-2"><a href="#section-range-flip">Range Flip</a></li><li class="level-3"><a href="#section-%E9%A2%98%E7%9B%AE%E5%A4%A7%E6%84%8F">题目大意</a></li><li class="level-3"><a href="#section-%E6%80%9D%E8%B7%AF">思路</a></li><li class="level-3"><a href="#section-ac%E4%BB%A3%E7%A0%81">AC代码</a></li></ol></details></aside></div></div></main>
+<footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a href="https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io">GitHub 仓库</a></div></footer>
+</body></html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>图论问题随记 · White Ink</title>
+<meta name="description" content="你可以任意次执行以下操作：">
+<meta property="og:title" content="图论问题随记"><meta property="og:description" content="你可以任意次执行以下操作：">
+<meta property="og:image" content="https://whiteink-stackall.github.io/ink/cover.webp">
+<link rel="icon" type="image/png" href="/ink/mark.png">
+<script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="/ink/style.css">
+<link rel="stylesheet" href="/ink/katex.min.css">
+<script src="/ink/site.js" defer></script>
+</head><body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="/"><img src="/ink/mark.png" alt="" width="34" height="34">White Ink</a>
+<nav aria-label="主导航"><a href="/">首页</a><a href="/#topics">分类</a><a href="/archives/">归档</a></nav>
+<div class="header-tools"><form class="search" action="/archives/" role="search"><input type="search" name="q" aria-label="搜索文章" placeholder="搜索文章"><button aria-label="提交搜索">⌕</button></form><button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button></div>
+</div></header>
+<main id="main" tabindex="-1"><div class="wrap page">
+<div class="breadcrumbs"><a href="/">首页</a> <span aria-hidden="true">/</span> <a href="/topics/algorithms/">算法竞赛</a></div>
+<div class="reading with-toc"><article class="article">
+<header class="article-head"><h1>图论问题随记</h1></header>
+<div class="file-actions"><a class="primary" href="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E5%9B%BE%E8%AE%BA%E9%97%AE%E9%A2%98%E9%9A%8F%E8%AE%B0/%E5%9B%BE%E8%AE%BA%E9%97%AE%E9%A2%98%E9%9A%8F%E8%AE%B0.pdf">打开 PDF</a><a href="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E5%9B%BE%E8%AE%BA%E9%97%AE%E9%A2%98%E9%9A%8F%E8%AE%B0/%E5%9B%BE%E8%AE%BA%E9%97%AE%E9%A2%98%E9%9A%8F%E8%AE%B0.pdf" download>下载 PDF</a></div>
+<div class="prose"><h2 id="section-2026杭电暑期多校7-今晚吃-toptree">[2026杭电暑期多校7] 今晚吃 TopTree</h2>
+<p><a href="https://acm.hdu.edu.cn/contest/problem?cid=1235&amp;pid=1012">https://acm.hdu.edu.cn/contest/problem?cid=1235&amp;pid=1012</a></p>
+<h3 id="section-题目大意">题目大意</h3>
+<p>给定一棵以顶点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn></mrow><annotation encoding="application/x-tex">1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 为根、包含 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 个顶点的有根树。输入中的顶点称为原始顶点。根的深度为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow><annotation encoding="application/x-tex">0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>，其他顶点的深度为其到根的边数；树的高度为所有顶点深度的最大值。</p>
+<p>你可以任意次执行以下操作：</p>
+<ul>
+<li>选择当前树中的一个顶点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi></mrow><annotation encoding="application/x-tex">u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span> 及其两个不同的儿子 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo separator="true">,</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">v,w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span></li>
+<li>新建一个顶点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span>，令 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 成为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi></mrow><annotation encoding="application/x-tex">u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span> 的儿子，并令 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo separator="true">,</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">v,w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span> 改为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 的儿子。顶点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo separator="true">,</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">v,w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span> 原有的子树均保持不变。</li>
+</ul>
+<p>你需要通过上述操作，使最终树中的每个顶点<strong>至多有两个儿子</strong>。</p>
+<p>分别求出以下两个量的最小值：</p>
+<ul>
+<li>最终树的高度；</li>
+<li>所有原始顶点在最终树中的深度之和。新建顶点的深度不计入这个和。</li>
+</ul>
+<h2 id="section-思路">思路</h2>
+<p>首先<strong>从下到上</strong>对每个节点的儿子进行操作是最好的</p>
+<p>考虑最终树的高度：每次取出两个<strong>高度最小</strong>的，直到合并到只剩2个</p>
+<p>考虑原始节点的深度和：<br>
+每一次操作对子树的所有原始节点均会+1 -&gt; 每次取出两个<strong>子树大小最小的</strong></p>
+<p><strong>用堆直接操作</strong>，不需要额外建树</p>
+<h2 id="section-ac代码">AC代码</h2>
+<pre class="hljs"><code><span class="hljs-type">const</span> <span class="hljs-type">int</span> N=<span class="hljs-number">1e6</span><span class="hljs-number">+10</span>;
+<span class="hljs-type">int</span> n;
+i64 ans;
+vector&lt;<span class="hljs-type">int</span>&gt; g[N];
+<span class="hljs-type">int</span> siz[N];
+<span class="hljs-type">int</span> fa[N],dep[N],deg[N],h[N];<span class="hljs-comment">//deg儿子数量</span>
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">dfs</span><span class="hljs-params">(<span class="hljs-type">int</span> u)</span></span>{
+    dep[u]=dep[fa[u]]<span class="hljs-number">+1</span>;
+    ans+=dep[u];
+    siz[u]=<span class="hljs-number">1</span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-keyword">auto</span> son:g[u]){
+        <span class="hljs-keyword">if</span>(son!=fa[u]){
+            <span class="hljs-built_in">dfs</span>(son);
+            siz[u]+=siz[son];
+        }
+    }
+    <span class="hljs-comment">//从下到上处理每个顶点的所有儿子</span>
+    priority_queue&lt;<span class="hljs-type">int</span>,vector&lt;<span class="hljs-type">int</span>&gt;,greater&lt;<span class="hljs-type">int</span>&gt;&gt; q;
+    <span class="hljs-keyword">for</span>(<span class="hljs-keyword">auto</span> son:g[u]){
+        <span class="hljs-keyword">if</span>(son!=fa[u]){
+            q.<span class="hljs-built_in">push</span>(h[son]);
+        }
+    }
+    <span class="hljs-comment">//高度</span>
+    <span class="hljs-keyword">if</span>(q.<span class="hljs-built_in">empty</span>()){
+        h[u]=<span class="hljs-number">0</span>;
+    }
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span>(q.<span class="hljs-built_in">size</span>()==<span class="hljs-number">1</span>){
+        h[u]=q.<span class="hljs-built_in">top</span>()<span class="hljs-number">+1</span>;
+    }
+    <span class="hljs-keyword">else</span>{
+        <span class="hljs-keyword">while</span>(q.<span class="hljs-built_in">size</span>()&gt;<span class="hljs-number">1</span>){
+            <span class="hljs-type">int</span> x=q.<span class="hljs-built_in">top</span>();q.<span class="hljs-built_in">pop</span>();
+            <span class="hljs-type">int</span> y=q.<span class="hljs-built_in">top</span>();q.<span class="hljs-built_in">pop</span>();
+            q.<span class="hljs-built_in">push</span>(<span class="hljs-built_in">max</span>(x,y)<span class="hljs-number">+1</span>);
+        }
+        h[u]=q.<span class="hljs-built_in">top</span>();<span class="hljs-comment">//最后答案就是堆顶 因为已经+1了</span>
+    }
+}
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">solve</span><span class="hljs-params">()</span></span>{
+    cin&gt;&gt;n;
+    ans=<span class="hljs-number">0</span>;
+    dep[<span class="hljs-number">0</span>]=<span class="hljs-number">-1</span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">1</span>;i&lt;=n;i++){
+        g[i].<span class="hljs-built_in">clear</span>();
+        fa[i]=siz[i]=dep[i]=deg[i]=<span class="hljs-number">0</span>;
+    }
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">2</span>;i&lt;=n;i++){
+        cin&gt;&gt;fa[i];
+        deg[fa[i]]++;
+        g[fa[i]].<span class="hljs-built_in">pb</span>(i);
+        g[i].<span class="hljs-built_in">pb</span>(fa[i]);
+    }
+    <span class="hljs-built_in">dfs</span>(<span class="hljs-number">1</span>);
+    cout&lt;&lt;h[<span class="hljs-number">1</span>]&lt;&lt;<span class="hljs-string">" "</span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> u=<span class="hljs-number">1</span>;u&lt;=n;u++){
+        <span class="hljs-keyword">if</span>(deg[u]&lt;=<span class="hljs-number">2</span>) <span class="hljs-keyword">continue</span>;<span class="hljs-comment">//已经满足条件了</span>
+        priority_queue&lt;<span class="hljs-type">int</span>,vector&lt;<span class="hljs-type">int</span>&gt;,greater&lt;<span class="hljs-type">int</span>&gt;&gt; q;
+        <span class="hljs-keyword">for</span>(<span class="hljs-keyword">auto</span> son:g[u]){
+            <span class="hljs-keyword">if</span>(son!=fa[u]){
+                q.<span class="hljs-built_in">push</span>(siz[son]);
+            }
+        }
+        <span class="hljs-comment">//深度和求子树大小</span>
+        <span class="hljs-keyword">while</span>(q.<span class="hljs-built_in">size</span>()&gt;<span class="hljs-number">2</span>){
+            <span class="hljs-type">int</span> x=q.<span class="hljs-built_in">top</span>();q.<span class="hljs-built_in">pop</span>();
+            <span class="hljs-type">int</span> y=q.<span class="hljs-built_in">top</span>();q.<span class="hljs-built_in">pop</span>();
+            ans+=(x+y);<span class="hljs-comment">//子树大小集体+1</span>
+            q.<span class="hljs-built_in">push</span>(x+y);
+        }
+    }
+    cout&lt;&lt;ans&lt;&lt;endl;
+}
+</code></pre>
+</div>
+</article><aside class="toc"><details open><summary>本文目录</summary><ol><li class="level-2"><a href="#section-2026%E6%9D%AD%E7%94%B5%E6%9A%91%E6%9C%9F%E5%A4%9A%E6%A0%A17-%E4%BB%8A%E6%99%9A%E5%90%83-toptree">[2026杭电暑期多校7] 今晚吃 TopTree</a></li><li class="level-3"><a href="#section-%E9%A2%98%E7%9B%AE%E5%A4%A7%E6%84%8F">题目大意</a></li><li class="level-2"><a href="#section-%E6%80%9D%E8%B7%AF">思路</a></li><li class="level-2"><a href="#section-ac%E4%BB%A3%E7%A0%81">AC代码</a></li></ol></details></aside></div></div></main>
+<footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a href="https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io">GitHub 仓库</a></div></footer>
+</body></html>

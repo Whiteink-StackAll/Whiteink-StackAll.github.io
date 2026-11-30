@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>德州扑克 · White Ink</title>
+<meta name="description" content="注意这题对常数的要求高，需要避免重复计算">
+<meta property="og:title" content="德州扑克"><meta property="og:description" content="注意这题对常数的要求高，需要避免重复计算">
+<meta property="og:image" content="https://whiteink-stackall.github.io/ink/cover.webp">
+<link rel="icon" type="image/png" href="/ink/mark.png">
+<script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="/ink/style.css">
+<link rel="stylesheet" href="/ink/katex.min.css">
+<script src="/ink/site.js" defer></script>
+</head><body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="/"><img src="/ink/mark.png" alt="" width="34" height="34">White Ink</a>
+<nav aria-label="主导航"><a href="/">首页</a><a href="/#topics">分类</a><a href="/archives/">归档</a></nav>
+<div class="header-tools"><form class="search" action="/archives/" role="search"><input type="search" name="q" aria-label="搜索文章" placeholder="搜索文章"><button aria-label="提交搜索">⌕</button></form><button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button></div>
+</div></header>
+<main id="main" tabindex="-1"><div class="wrap page">
+<div class="breadcrumbs"><a href="/">首页</a> <span aria-hidden="true">/</span> <a href="/topics/algorithms/">算法竞赛</a></div>
+<div class="reading with-toc"><article class="article">
+<header class="article-head"><h1>德州扑克</h1></header>
+<div class="file-actions"><a class="primary" href="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E5%BE%B7%E5%B7%9E%E6%89%91%E5%85%8B/%E5%BE%B7%E5%B7%9E%E6%89%91%E5%85%8B.pdf">打开 PDF</a><a href="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E5%BE%B7%E5%B7%9E%E6%89%91%E5%85%8B/%E5%BE%B7%E5%B7%9E%E6%89%91%E5%85%8B.pdf" download>下载 PDF</a></div>
+<div class="prose"><h2 id="section-板子">板子</h2>
+<pre class="hljs"><code><span class="hljs-keyword">struct</span> <span class="hljs-title class_">card</span>
+{
+	<span class="hljs-type">int</span> suit,rank;
+	<span class="hljs-keyword">friend</span> <span class="hljs-type">bool</span> <span class="hljs-keyword">operator</span> &lt; (<span class="hljs-type">const</span> card &amp;a,<span class="hljs-type">const</span> card &amp;b)
+	{
+		<span class="hljs-keyword">return</span> a.<span class="hljs-built_in">rank</span>&lt;b.rank;
+	}
+	<span class="hljs-keyword">friend</span> <span class="hljs-type">bool</span> <span class="hljs-keyword">operator</span> &gt; (<span class="hljs-type">const</span> card &amp;a,<span class="hljs-type">const</span> card &amp;b)
+	{
+		<span class="hljs-keyword">return</span> a.rank&gt;b.rank;
+	}
+	<span class="hljs-keyword">friend</span> <span class="hljs-type">bool</span> <span class="hljs-keyword">operator</span> == (<span class="hljs-type">const</span> card &amp;a,<span class="hljs-type">const</span> card &amp;b)
+	{
+		<span class="hljs-keyword">return</span> a.rank==b.rank;
+	}
+	<span class="hljs-keyword">friend</span> <span class="hljs-type">bool</span> <span class="hljs-keyword">operator</span> != (<span class="hljs-type">const</span> card &amp;a,<span class="hljs-type">const</span> card &amp;b)
+	{
+		<span class="hljs-keyword">return</span> a.rank!=b.rank;
+	}
+	<span class="hljs-keyword">friend</span> <span class="hljs-keyword">auto</span> &amp;<span class="hljs-keyword">operator</span>&gt;&gt; (istream &amp;it,card &amp;C)
+	{
+		string S,T;
+		it&gt;&gt;S;
+		<span class="hljs-comment">//cout&lt;&lt;S&lt;&lt;endl;</span>
+		T=<span class="hljs-string">"__23456789TJQKA"</span>;
+		<span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>;i&lt;=T.<span class="hljs-built_in">size</span>()<span class="hljs-number">-1</span>;i++)
+		{
+			<span class="hljs-keyword">if</span>(T[i]==S[<span class="hljs-number">0</span>])
+			{
+				C.rank=i;
+			}
+		} 
+		T=<span class="hljs-string">"_SHCD"</span>;
+		<span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>;i&lt;=T.<span class="hljs-built_in">size</span>()<span class="hljs-number">-1</span>;i++)
+		{
+			<span class="hljs-keyword">if</span>(T[i]==S[<span class="hljs-number">1</span>])
+			{
+				C.suit=i;
+			}
+		} 
+		<span class="hljs-keyword">return</span> it;
+	}
+};
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">game</span> {
+	<span class="hljs-type">int</span> level;
+	vector&lt;card&gt;peo;
+	
+	<span class="hljs-type">int</span> a,b,c,d,e;
+	<span class="hljs-type">int</span> u,v,w,x,y;
+	<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">RK10</span><span class="hljs-params">()</span>
+	</span>{	
+		<span class="hljs-built_in">sort</span>(peo.<span class="hljs-built_in">begin</span>(),peo.<span class="hljs-built_in">end</span>());
+		<span class="hljs-built_in">reverse</span>(peo.<span class="hljs-built_in">begin</span>(),peo.<span class="hljs-built_in">end</span>());
+		
+		a=peo[<span class="hljs-number">0</span>].rank,b=peo[<span class="hljs-number">1</span>].rank,c=peo[<span class="hljs-number">2</span>].rank,d=peo[<span class="hljs-number">3</span>].rank,e=peo[<span class="hljs-number">4</span>].rank;
+		u=peo[<span class="hljs-number">0</span>].suit,v=peo[<span class="hljs-number">1</span>].suit,w=peo[<span class="hljs-number">2</span>].suit,x=peo[<span class="hljs-number">3</span>].suit,y=peo[<span class="hljs-number">4</span>].suit;
+		
+		<span class="hljs-keyword">if</span>(u!=v||v!=w||w!=x||x!=y)<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+		<span class="hljs-keyword">if</span>(a==<span class="hljs-number">14</span>&amp;&amp;b==<span class="hljs-number">13</span>&amp;&amp;c==<span class="hljs-number">12</span>&amp;&amp;d==<span class="hljs-number">11</span>&amp;&amp;e==<span class="hljs-number">10</span>)<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+		<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+	}
+	<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">Dif</span><span class="hljs-params">(vector&lt;card&gt; &amp;peo)</span>
+	</span>{
+		a=peo[<span class="hljs-number">0</span>].rank,b=peo[<span class="hljs-number">1</span>].rank,c=peo[<span class="hljs-number">2</span>].rank,d=peo[<span class="hljs-number">3</span>].rank,e=peo[<span class="hljs-number">4</span>].rank;
+		u=peo[<span class="hljs-number">0</span>].suit,v=peo[<span class="hljs-number">1</span>].suit,w=peo[<span class="hljs-number">2</span>].suit,x=peo[<span class="hljs-number">3</span>].suit,y=peo[<span class="hljs-number">4</span>].suit;
+		
+		<span class="hljs-keyword">if</span>(a!=<span class="hljs-number">14</span>||b!=<span class="hljs-number">5</span>||c!=<span class="hljs-number">4</span>||d!=<span class="hljs-number">3</span>||e!=<span class="hljs-number">2</span>)<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+		vector&lt;card&gt; peo2 = {peo[<span class="hljs-number">1</span>],peo[<span class="hljs-number">2</span>],peo[<span class="hljs-number">3</span>],peo[<span class="hljs-number">4</span>],peo[<span class="hljs-number">0</span>]};
+		peo=peo2;
+		<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+	}
+	<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">RK9</span><span class="hljs-params">()</span> 
+	</span>{
+		<span class="hljs-built_in">sort</span>(peo.<span class="hljs-built_in">begin</span>(),peo.<span class="hljs-built_in">end</span>());
+		<span class="hljs-built_in">reverse</span>(peo.<span class="hljs-built_in">begin</span>(),peo.<span class="hljs-built_in">end</span>());
+		
+		a=peo[<span class="hljs-number">0</span>].rank,b=peo[<span class="hljs-number">1</span>].rank,c=peo[<span class="hljs-number">2</span>].rank,d=peo[<span class="hljs-number">3</span>].rank,e=peo[<span class="hljs-number">4</span>].rank;
+		u=peo[<span class="hljs-number">0</span>].suit,v=peo[<span class="hljs-number">1</span>].suit,w=peo[<span class="hljs-number">2</span>].suit,x=peo[<span class="hljs-number">3</span>].suit,y=peo[<span class="hljs-number">4</span>].suit;
+		
+		<span class="hljs-keyword">if</span>(u!=v||v!=w||w!=x||x!=y)<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">Dif</span>(peo))<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+		<span class="hljs-keyword">if</span>(a==b<span class="hljs-number">+1</span>&amp;&amp;b==c<span class="hljs-number">+1</span>&amp;&amp;c==d<span class="hljs-number">+1</span>&amp;&amp;d==e<span class="hljs-number">+1</span>)<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+		<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+	}
+	<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">RK8</span><span class="hljs-params">()</span>
+	</span>{
+		<span class="hljs-built_in">sort</span>(peo.<span class="hljs-built_in">begin</span>(),peo.<span class="hljs-built_in">end</span>());
+		
+		a=peo[<span class="hljs-number">0</span>].rank,b=peo[<span class="hljs-number">1</span>].rank,c=peo[<span class="hljs-number">2</span>].rank,d=peo[<span class="hljs-number">3</span>].rank,e=peo[<span class="hljs-number">4</span>].rank;
+		u=peo[<span class="hljs-number">0</span>].suit,v=peo[<span class="hljs-number">1</span>].suit,w=peo[<span class="hljs-number">2</span>].suit,x=peo[<span class="hljs-number">3</span>].suit,y=peo[<span class="hljs-number">4</span>].suit;
+		
+		<span class="hljs-keyword">if</span>(a==b&amp;&amp;b==c&amp;&amp;c==d)<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+		<span class="hljs-keyword">if</span>(b==c&amp;&amp;c==d&amp;&amp;d==e)
+		{
+			<span class="hljs-built_in">reverse</span>(peo.<span class="hljs-built_in">begin</span>(),peo.<span class="hljs-built_in">end</span>());
+			<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+		}		
+		<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+	}
+	<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">RK7</span><span class="hljs-params">()</span>
+	</span>{
+		<span class="hljs-built_in">sort</span>(peo.<span class="hljs-built_in">begin</span>(),peo.<span class="hljs-built_in">end</span>());
+		
+		a=peo[<span class="hljs-number">0</span>].rank,b=peo[<span class="hljs-number">1</span>].rank,c=peo[<span class="hljs-number">2</span>].rank,d=peo[<span class="hljs-number">3</span>].rank,e=peo[<span class="hljs-number">4</span>].rank;
+		u=peo[<span class="hljs-number">0</span>].suit,v=peo[<span class="hljs-number">1</span>].suit,w=peo[<span class="hljs-number">2</span>].suit,x=peo[<span class="hljs-number">3</span>].suit,y=peo[<span class="hljs-number">4</span>].suit;
+		
+		<span class="hljs-keyword">if</span>(a==b&amp;&amp;b==c&amp;&amp;d==e)<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+		<span class="hljs-keyword">if</span>(a==b&amp;&amp;c==d&amp;&amp;d==e)
+		{
+			<span class="hljs-built_in">reverse</span>(peo.<span class="hljs-built_in">begin</span>(),peo.<span class="hljs-built_in">end</span>());
+			<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+		}
+		<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+	}
+	<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">RK6</span><span class="hljs-params">()</span>
+	</span>{
+		<span class="hljs-built_in">sort</span>(peo.<span class="hljs-built_in">begin</span>(),peo.<span class="hljs-built_in">end</span>());
+		<span class="hljs-built_in">reverse</span>(peo.<span class="hljs-built_in">begin</span>(),peo.<span class="hljs-built_in">end</span>());
+		
+		a=peo[<span class="hljs-number">0</span>].rank,b=peo[<span class="hljs-number">1</span>].rank,c=peo[<span class="hljs-number">2</span>].rank,d=peo[<span class="hljs-number">3</span>].rank,e=peo[<span class="hljs-number">4</span>].rank;
+		u=peo[<span class="hljs-number">0</span>].suit,v=peo[<span class="hljs-number">1</span>].suit,w=peo[<span class="hljs-number">2</span>].suit,x=peo[<span class="hljs-number">3</span>].suit,y=peo[<span class="hljs-number">4</span>].suit;
+		
+		<span class="hljs-keyword">if</span>(u!=v||v!=w||w!=x||x!=y)<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+		<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>; 
+	}
+	<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">RK5</span><span class="hljs-params">()</span>
+	</span>{
+		<span class="hljs-built_in">sort</span>(peo.<span class="hljs-built_in">begin</span>(),peo.<span class="hljs-built_in">end</span>());
+		<span class="hljs-built_in">reverse</span>(peo.<span class="hljs-built_in">begin</span>(),peo.<span class="hljs-built_in">end</span>());
+		
+		a=peo[<span class="hljs-number">0</span>].rank,b=peo[<span class="hljs-number">1</span>].rank,c=peo[<span class="hljs-number">2</span>].rank,d=peo[<span class="hljs-number">3</span>].rank,e=peo[<span class="hljs-number">4</span>].rank;
+		u=peo[<span class="hljs-number">0</span>].suit,v=peo[<span class="hljs-number">1</span>].suit,w=peo[<span class="hljs-number">2</span>].suit,x=peo[<span class="hljs-number">3</span>].suit,y=peo[<span class="hljs-number">4</span>].suit;
+		
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">Dif</span>(peo))<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+		<span class="hljs-keyword">if</span>(a==b<span class="hljs-number">+1</span>&amp;&amp;b==c<span class="hljs-number">+1</span>&amp;&amp;c==d<span class="hljs-number">+1</span>&amp;&amp;d==e<span class="hljs-number">+1</span>)<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+		<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+	}
+	<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">RK4</span><span class="hljs-params">()</span>
+	</span>{
+		<span class="hljs-built_in">sort</span>(peo.<span class="hljs-built_in">begin</span>(),peo.<span class="hljs-built_in">end</span>());
+		<span class="hljs-built_in">reverse</span>(peo.<span class="hljs-built_in">begin</span>(),peo.<span class="hljs-built_in">end</span>());
+		
+		a=peo[<span class="hljs-number">0</span>].rank,b=peo[<span class="hljs-number">1</span>].rank,c=peo[<span class="hljs-number">2</span>].rank,d=peo[<span class="hljs-number">3</span>].rank,e=peo[<span class="hljs-number">4</span>].rank;
+		u=peo[<span class="hljs-number">0</span>].suit,v=peo[<span class="hljs-number">1</span>].suit,w=peo[<span class="hljs-number">2</span>].suit,x=peo[<span class="hljs-number">3</span>].suit,y=peo[<span class="hljs-number">4</span>].suit;
+		
+		<span class="hljs-keyword">if</span>(a==b&amp;&amp;b==c)<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+		<span class="hljs-keyword">if</span>(b==c&amp;&amp;c==d)
+		{
+			<span class="hljs-built_in">swap</span>(peo[<span class="hljs-number">3</span>],peo[<span class="hljs-number">0</span>]);
+			<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+		}
+		<span class="hljs-keyword">if</span>(c==d&amp;&amp;d==e)
+		{
+			<span class="hljs-built_in">swap</span>(peo[<span class="hljs-number">3</span>],peo[<span class="hljs-number">0</span>]);
+			<span class="hljs-built_in">swap</span>(peo[<span class="hljs-number">4</span>],peo[<span class="hljs-number">1</span>]);
+			<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+		}
+		<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+	}
+	<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">RK3</span><span class="hljs-params">()</span>
+	</span>{
+		<span class="hljs-built_in">sort</span>(peo.<span class="hljs-built_in">begin</span>(),peo.<span class="hljs-built_in">end</span>());
+		<span class="hljs-built_in">reverse</span>(peo.<span class="hljs-built_in">begin</span>(),peo.<span class="hljs-built_in">end</span>());
+		
+		a=peo[<span class="hljs-number">0</span>].rank,b=peo[<span class="hljs-number">1</span>].rank,c=peo[<span class="hljs-number">2</span>].rank,d=peo[<span class="hljs-number">3</span>].rank,e=peo[<span class="hljs-number">4</span>].rank;
+		u=peo[<span class="hljs-number">0</span>].suit,v=peo[<span class="hljs-number">1</span>].suit,w=peo[<span class="hljs-number">2</span>].suit,x=peo[<span class="hljs-number">3</span>].suit,y=peo[<span class="hljs-number">4</span>].suit;
+		
+		<span class="hljs-keyword">if</span>(a==b&amp;&amp;c==d)<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+		<span class="hljs-keyword">if</span>(a==b&amp;&amp;d==e)
+		{
+			<span class="hljs-built_in">swap</span>(peo[<span class="hljs-number">2</span>],peo[<span class="hljs-number">4</span>]);
+			<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+		}
+		<span class="hljs-keyword">if</span>(b==c&amp;&amp;d==e)
+		{
+			<span class="hljs-built_in">swap</span>(peo[<span class="hljs-number">0</span>],peo[<span class="hljs-number">2</span>]);
+			<span class="hljs-built_in">swap</span>(peo[<span class="hljs-number">2</span>],peo[<span class="hljs-number">4</span>]);
+			<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+		}
+		<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+	}
+	<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">RK2</span><span class="hljs-params">()</span>
+	</span>{
+		<span class="hljs-built_in">sort</span>(peo.<span class="hljs-built_in">begin</span>(),peo.<span class="hljs-built_in">end</span>());
+		<span class="hljs-built_in">reverse</span>(peo.<span class="hljs-built_in">begin</span>(),peo.<span class="hljs-built_in">end</span>());
+		
+		a=peo[<span class="hljs-number">0</span>].rank,b=peo[<span class="hljs-number">1</span>].rank,c=peo[<span class="hljs-number">2</span>].rank,d=peo[<span class="hljs-number">3</span>].rank,e=peo[<span class="hljs-number">4</span>].rank;
+		u=peo[<span class="hljs-number">0</span>].suit,v=peo[<span class="hljs-number">1</span>].suit,w=peo[<span class="hljs-number">2</span>].suit,x=peo[<span class="hljs-number">3</span>].suit,y=peo[<span class="hljs-number">4</span>].suit;
+		
+		vector&lt;card&gt; peo2;
+		<span class="hljs-keyword">if</span>(a==b)<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+		<span class="hljs-keyword">if</span>(b==c)
+		{
+			peo2={peo[<span class="hljs-number">1</span>],peo[<span class="hljs-number">2</span>],peo[<span class="hljs-number">3</span>],peo[<span class="hljs-number">4</span>],peo[<span class="hljs-number">0</span>]};
+			peo=peo2;
+			<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+		}
+		<span class="hljs-keyword">if</span>(c==d)
+		{
+			peo2={peo[<span class="hljs-number">2</span>],peo[<span class="hljs-number">3</span>],peo[<span class="hljs-number">0</span>],peo[<span class="hljs-number">1</span>],peo[<span class="hljs-number">2</span>]};
+			peo=peo2;
+			<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+		}
+		<span class="hljs-keyword">if</span>(d==e)
+		{
+			peo2={peo[<span class="hljs-number">3</span>],peo[<span class="hljs-number">4</span>],peo[<span class="hljs-number">0</span>],peo[<span class="hljs-number">1</span>],peo[<span class="hljs-number">2</span>]};
+			peo=peo2;
+			<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+		}
+		<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+	}
+	<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">RK1</span><span class="hljs-params">()</span>
+	</span>{
+		<span class="hljs-built_in">sort</span>(peo.<span class="hljs-built_in">begin</span>(),peo.<span class="hljs-built_in">end</span>());
+		<span class="hljs-built_in">reverse</span>(peo.<span class="hljs-built_in">begin</span>(),peo.<span class="hljs-built_in">end</span>());
+		<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+	}
+	<span class="hljs-built_in">game</span> (vector&lt;card&gt; New_peo)
+	{
+		peo=New_peo;
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">RK10</span>()){ level=<span class="hljs-number">10</span>;<span class="hljs-keyword">return</span> ;}
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">RK9</span>()){ level=<span class="hljs-number">9</span>;<span class="hljs-keyword">return</span> ;}
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">RK8</span>()){ level=<span class="hljs-number">8</span>;<span class="hljs-keyword">return</span> ;}
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">RK7</span>()){ level=<span class="hljs-number">7</span>;<span class="hljs-keyword">return</span> ;}
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">RK6</span>()){ level=<span class="hljs-number">6</span>;<span class="hljs-keyword">return</span> ;}
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">RK5</span>()){ level=<span class="hljs-number">5</span>;<span class="hljs-keyword">return</span> ;}
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">RK4</span>()){ level=<span class="hljs-number">4</span>;<span class="hljs-keyword">return</span> ;}
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">RK3</span>()){ level=<span class="hljs-number">3</span>;<span class="hljs-keyword">return</span> ;}
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">RK2</span>()){ level=<span class="hljs-number">2</span>;<span class="hljs-keyword">return</span> ;}
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">RK1</span>()){ level=<span class="hljs-number">1</span>;<span class="hljs-keyword">return</span> ;}
+	}
+	<span class="hljs-built_in">game</span>(){
+		card numb;
+		numb.rank=numb.suit=<span class="hljs-number">0</span>;
+		<span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>;i&lt;<span class="hljs-number">5</span>;i++) peo.<span class="hljs-built_in">pb</span>(numb);
+		level=<span class="hljs-number">0</span>;
+	}
+	<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">getl</span><span class="hljs-params">(vector&lt;card&gt; New_peo)</span>
+	</span>{
+		peo=New_peo;
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">RK10</span>()){ level=<span class="hljs-number">10</span>;<span class="hljs-keyword">return</span> <span class="hljs-number">10</span>;}
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">RK9</span>()){ level=<span class="hljs-number">9</span>;<span class="hljs-keyword">return</span> <span class="hljs-number">9</span>;}
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">RK8</span>()){ level=<span class="hljs-number">8</span>;<span class="hljs-keyword">return</span> <span class="hljs-number">8</span>;}
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">RK7</span>()){ level=<span class="hljs-number">7</span>;<span class="hljs-keyword">return</span> <span class="hljs-number">7</span>;}
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">RK6</span>()){ level=<span class="hljs-number">6</span>;<span class="hljs-keyword">return</span> <span class="hljs-number">6</span>;}
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">RK5</span>()){ level=<span class="hljs-number">5</span>;<span class="hljs-keyword">return</span> <span class="hljs-number">5</span>;}
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">RK4</span>()){ level=<span class="hljs-number">4</span>;<span class="hljs-keyword">return</span> <span class="hljs-number">4</span>;}
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">RK3</span>()){ level=<span class="hljs-number">3</span>;<span class="hljs-keyword">return</span> <span class="hljs-number">3</span>;}
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">RK2</span>()){ level=<span class="hljs-number">2</span>;<span class="hljs-keyword">return</span> <span class="hljs-number">2</span>;}
+		<span class="hljs-keyword">if</span>(<span class="hljs-built_in">RK1</span>()){ level=<span class="hljs-number">1</span>;<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;}
+		<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+	}
+	<span class="hljs-keyword">friend</span> <span class="hljs-type">bool</span> <span class="hljs-keyword">operator</span> &lt; (<span class="hljs-type">const</span> game &amp;a ,<span class="hljs-type">const</span> game &amp;b)
+	{
+		<span class="hljs-keyword">if</span>(a.level != b.level)<span class="hljs-keyword">return</span> a.level&lt;b.level;
+		<span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>;i&lt;=<span class="hljs-number">4</span>;i++)
+		{
+			<span class="hljs-keyword">if</span>(a.peo[i]!=b.peo[i])<span class="hljs-keyword">return</span> a.peo[i]&lt;b.peo[i];
+		}
+		<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+	} 
+	<span class="hljs-keyword">friend</span> <span class="hljs-type">bool</span> <span class="hljs-keyword">operator</span> &gt; (<span class="hljs-type">const</span> game &amp;a ,<span class="hljs-type">const</span> game &amp;b)
+	{
+		<span class="hljs-keyword">if</span>(a.level != b.level)<span class="hljs-keyword">return</span> a.level&gt;b.level;
+		<span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>;i&lt;=<span class="hljs-number">4</span>;i++)
+		{
+			<span class="hljs-keyword">if</span>(a.peo[i]!=b.peo[i]) <span class="hljs-keyword">return</span> a.peo[i]&gt;b.peo[i];
+		}
+		<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+	} 
+	<span class="hljs-keyword">friend</span> <span class="hljs-type">bool</span> <span class="hljs-keyword">operator</span> ==(<span class="hljs-type">const</span> game &amp;a ,<span class="hljs-type">const</span> game &amp;b)
+	{
+		<span class="hljs-keyword">if</span>(a.level != b.level)<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+		<span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>;i&lt;=<span class="hljs-number">4</span>;i++)
+		{
+			<span class="hljs-keyword">if</span>(a.peo[i]!=b.peo[i])<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+		}
+		<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+	} 
+};
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">debug</span><span class="hljs-params">(vector&lt;card&gt; peo)</span>
+</span>{
+	<span class="hljs-keyword">for</span> (<span class="hljs-keyword">auto</span> it : peo)
+	{
+		cout&lt;&lt;it.rank&lt;&lt;<span class="hljs-string">" "</span>&lt;&lt;it.suit&lt;&lt;<span class="hljs-string">" "</span>;
+		cout&lt;&lt;<span class="hljs-string">"\n"</span>;
+	}
+}
+<span class="hljs-comment">//三种转换</span>
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">num</span><span class="hljs-params">(card x)</span></span>{
+	<span class="hljs-type">int</span> res=(x.suit<span class="hljs-number">-1</span>)*<span class="hljs-number">13</span>+(x.rank<span class="hljs-number">-2</span>);
+	<span class="hljs-keyword">return</span> res;
+}
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">num2</span><span class="hljs-params">(<span class="hljs-type">int</span> q,<span class="hljs-type">int</span> p)</span></span>{
+	<span class="hljs-type">int</span> res=(q<span class="hljs-number">-1</span>)*<span class="hljs-number">13</span>+(p<span class="hljs-number">-2</span>);
+	<span class="hljs-keyword">return</span> res;
+}
+<span class="hljs-function">card <span class="hljs-title">huan</span><span class="hljs-params">(<span class="hljs-type">int</span> x)</span></span>{
+    card res;
+    res.suit=x/<span class="hljs-number">13</span><span class="hljs-number">+1</span>;
+    res.rank=x-((res.suit<span class="hljs-number">-1</span>)*<span class="hljs-number">13</span>)<span class="hljs-number">+2</span>;
+    <span class="hljs-keyword">return</span> res;
+}
+</code></pre>
+<h2 id="section-题目积累">题目积累</h2>
+<h3 id="section-show-hand">Show Hand</h3>
+<p><a href="https://ac.nowcoder.com/acm/contest/133876/J">https://ac.nowcoder.com/acm/contest/133876/J</a></p>
+<h4 id="section-题目大意">题目大意</h4>
+<p><img src="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E5%BE%B7%E5%B7%9E%E6%89%91%E5%85%8B/image/1.png" alt="" loading="lazy" decoding="async"></p>
+<h4 id="section-题解">题解</h4>
+<blockquote>
+<p>注意这题<strong>对常数的要求高，需要避免重复计算</strong></p>
+</blockquote>
+<p><img src="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E5%BE%B7%E5%B7%9E%E6%89%91%E5%85%8B/image/2.png" alt="" loading="lazy" decoding="async"></p>
+<h4 id="section-代码">代码</h4>
+<pre class="hljs"><code><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">solve</span><span class="hljs-params">()</span></span>{
+    <span class="hljs-function">vector&lt;card&gt; <span class="hljs-title">dui</span><span class="hljs-params">(<span class="hljs-number">5</span>)</span>,<span class="hljs-title">wo</span><span class="hljs-params">(<span class="hljs-number">5</span>)</span></span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>;i&lt;<span class="hljs-number">4</span>;i++) cin&gt;&gt;wo[i];
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>;i&lt;<span class="hljs-number">4</span>;i++) cin&gt;&gt;dui[i];
+
+    <span class="hljs-function">vector&lt;<span class="hljs-type">bool</span>&gt; <span class="hljs-title">st</span><span class="hljs-params">(<span class="hljs-number">52</span>,<span class="hljs-number">0</span>)</span></span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>;i&lt;<span class="hljs-number">4</span>;i++){
+        st[<span class="hljs-built_in">num</span>(wo[i])]=<span class="hljs-number">1</span>;
+    }
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>;i&lt;<span class="hljs-number">4</span>;i++){
+        st[<span class="hljs-built_in">num</span>(dui[i])]=<span class="hljs-number">1</span>;
+    }
+
+    vector&lt;pair&lt;card,game&gt;&gt; <span class="hljs-built_in">wpos</span>(<span class="hljs-number">52</span>);
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">1</span>;i&lt;=<span class="hljs-number">4</span>;i++){
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j=<span class="hljs-number">2</span>;j&lt;=<span class="hljs-number">14</span>;j++){
+            <span class="hljs-type">int</span> res=<span class="hljs-built_in">num2</span>(i,j);
+            <span class="hljs-keyword">if</span>(st[res]) <span class="hljs-keyword">continue</span>;
+            wo[<span class="hljs-number">4</span>]=<span class="hljs-built_in">huan</span>(res);
+            <span class="hljs-function">game <span class="hljs-title">wt</span><span class="hljs-params">(wo)</span></span>;
+            wpos[res]={<span class="hljs-built_in">huan</span>(res),wt};
+        }
+    }
+    vector&lt;pair&lt;card,game&gt;&gt; <span class="hljs-built_in">dpos</span>(<span class="hljs-number">52</span>);
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">1</span>;i&lt;=<span class="hljs-number">4</span>;i++){
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j=<span class="hljs-number">2</span>;j&lt;=<span class="hljs-number">14</span>;j++){
+            <span class="hljs-type">int</span> res=<span class="hljs-built_in">num2</span>(i,j);
+            <span class="hljs-keyword">if</span>(st[res]) <span class="hljs-keyword">continue</span>;
+            dui[<span class="hljs-number">4</span>]=<span class="hljs-built_in">huan</span>(res);
+            <span class="hljs-function">game <span class="hljs-title">dt</span><span class="hljs-params">(dui)</span></span>;
+            dpos[res]={<span class="hljs-built_in">huan</span>(res),dt};
+        }
+    }
+	
+    <span class="hljs-built_in">sort</span>(wpos.<span class="hljs-built_in">begin</span>(),wpos.<span class="hljs-built_in">end</span>(),[&amp;](pair&lt;card,game&gt; x,pair&lt;card,game&gt; y)-&gt;<span class="hljs-type">bool</span>{
+        <span class="hljs-keyword">if</span>(!(x.sc==y.sc)) <span class="hljs-keyword">return</span> x.sc&gt;y.sc;
+		<span class="hljs-keyword">return</span> x.fi&gt;y.fi;
+    });
+    <span class="hljs-built_in">sort</span>(dpos.<span class="hljs-built_in">begin</span>(),dpos.<span class="hljs-built_in">end</span>(),[&amp;](pair&lt;card,game&gt; x,pair&lt;card,game&gt; y)-&gt;<span class="hljs-type">bool</span>{
+        <span class="hljs-keyword">if</span>(!(x.sc==y.sc)) <span class="hljs-keyword">return</span> x.sc&gt;y.sc;
+		<span class="hljs-keyword">return</span> x.fi&gt;y.fi;
+    });
+	<span class="hljs-comment">/*
+	for(int i=0;i&lt;52;i++) cout&lt;&lt;num(wpos[i].fi)&lt;&lt;" "&lt;&lt;wpos[i].sc.level&lt;&lt;endl;
+	cout&lt;&lt;endl;
+	for(int i=0;i&lt;52;i++) cout&lt;&lt;num(dpos[i].fi)&lt;&lt;" "&lt;&lt;dpos[i].sc.level&lt;&lt;endl;
+	cout&lt;&lt;endl;
+	*/</span>
+    <span class="hljs-comment">//分类讨论</span>
+	
+	game dt=dpos[<span class="hljs-number">0</span>].sc;
+	game wt=wpos[<span class="hljs-number">0</span>].sc;
+	<span class="hljs-keyword">if</span>(dt&gt;wt){
+		cout&lt;&lt;<span class="hljs-string">"GeiWoCaPiXie"</span>&lt;&lt;endl;
+	}
+	<span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span>(dt==wt){
+		<span class="hljs-comment">//先比较我的最大和次大</span>
+		wo[<span class="hljs-number">4</span>]=wpos[<span class="hljs-number">0</span>].fi;
+		<span class="hljs-function">game <span class="hljs-title">pt</span><span class="hljs-params">(wo)</span></span>;
+		wo[<span class="hljs-number">4</span>]=wpos[<span class="hljs-number">1</span>].fi;
+		<span class="hljs-function">game <span class="hljs-title">qt</span><span class="hljs-params">(wo)</span></span>;
+		<span class="hljs-keyword">if</span>(pt&gt;qt){
+			<span class="hljs-keyword">if</span>(<span class="hljs-built_in">num</span>(dpos[<span class="hljs-number">0</span>].fi)==<span class="hljs-built_in">num</span>(wpos[<span class="hljs-number">0</span>].fi)){
+				cout&lt;&lt;<span class="hljs-string">"GeiWoCaPiXie"</span>&lt;&lt;endl;
+			}
+			<span class="hljs-keyword">else</span>{
+				cout&lt;&lt;<span class="hljs-string">"PaiMeiYouWenTi"</span>&lt;&lt;endl;
+			}
+		}
+		<span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span>(pt==qt){
+			cout&lt;&lt;<span class="hljs-string">"PaiMeiYouWenTi"</span>&lt;&lt;endl;
+		}
+	}
+	<span class="hljs-keyword">else</span>{
+		<span class="hljs-comment">//选择对方最大的</span>
+		dui[<span class="hljs-number">4</span>]=wpos[<span class="hljs-number">0</span>].fi;
+		dt.<span class="hljs-built_in">getl</span>(dui);
+		wo[<span class="hljs-number">4</span>]=wpos[<span class="hljs-number">1</span>].fi;
+	    wt.<span class="hljs-built_in">getl</span>(wo);
+		<span class="hljs-keyword">if</span>(dt&gt;wt){
+			cout&lt;&lt;<span class="hljs-string">"GeiWoCaPiXie"</span>&lt;&lt;endl;
+		}
+		<span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span>(dt==wt){
+			cout&lt;&lt;<span class="hljs-string">"PaiMeiYouWenTi"</span>&lt;&lt;endl;
+		}
+		<span class="hljs-keyword">else</span>{
+			cout&lt;&lt;<span class="hljs-string">"WoYaoYanPai"</span>&lt;&lt;endl;
+		}
+	}
+	
+}
+</code></pre>
+</div>
+</article><aside class="toc"><details open><summary>本文目录</summary><ol><li class="level-2"><a href="#section-%E6%9D%BF%E5%AD%90">板子</a></li><li class="level-2"><a href="#section-%E9%A2%98%E7%9B%AE%E7%A7%AF%E7%B4%AF">题目积累</a></li><li class="level-3"><a href="#section-show-hand">Show Hand</a></li></ol></details></aside></div></div></main>
+<footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a href="https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io">GitHub 仓库</a></div></footer>
+</body></html>

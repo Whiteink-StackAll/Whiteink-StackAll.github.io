@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>开源学习随记 · White Ink</title>
+<meta name="description" content="占坑。单纯收集一些看项目与开源时的小技术点。">
+<meta property="og:title" content="开源学习随记"><meta property="og:description" content="占坑。单纯收集一些看项目与开源时的小技术点。">
+<meta property="og:image" content="https://whiteink-stackall.github.io/ink/cover.webp">
+<link rel="icon" type="image/png" href="/ink/mark.png">
+<script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="/ink/style.css">
+<link rel="stylesheet" href="/ink/katex.min.css">
+<script src="/ink/site.js" defer></script>
+</head><body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="/"><img src="/ink/mark.png" alt="" width="34" height="34">White Ink</a>
+<nav aria-label="主导航"><a href="/">首页</a><a href="/#topics">分类</a><a href="/archives/">归档</a></nav>
+<div class="header-tools"><form class="search" action="/archives/" role="search"><input type="search" name="q" aria-label="搜索文章" placeholder="搜索文章"><button aria-label="提交搜索">⌕</button></form><button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button></div>
+</div></header>
+<main id="main" tabindex="-1"><div class="wrap page">
+<div class="breadcrumbs"><a href="/">首页</a> <span aria-hidden="true">/</span> <a href="/topics/computing/">计算机知识</a></div>
+<div class="reading with-toc"><article class="article">
+<header class="article-head"><h1>开源学习随记</h1></header>
+
+<div class="prose"><p>占坑。单纯收集一些看项目与开源时的小技术点。</p>
+<h3 id="section-cc和-cpp">.cc和.cpp</h3>
+<p>都是表示C++源代码文件<br>
+.cc一般给Unix和Linux使用<br>
+两者在使用上<strong>没有任何区别</strong>。</p>
+<h3 id="section-ansi转义序列">ANSI转义序列</h3>
+<p>控制终端输出的文本样式：颜色，粗体，下划线等</p>
+<pre class="hljs"><code># 关闭颜色
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> WHITE <span class="hljs-string">"\033[0m"</span>  </span>
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> YELLOW <span class="hljs-string">"\033[33m"</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> RED <span class="hljs-string">"\033[31m"</span></span>
+# 使用 <span class="hljs-number">256</span> 色扩展：
+# <span class="hljs-number">38</span>;<span class="hljs-number">5</span>;<span class="hljs-number">208</span> → <span class="hljs-number">38</span> 表示设置前景色，
+# <span class="hljs-number">5</span> 表示使用 <span class="hljs-number">256</span> 色索引模式，
+# <span class="hljs-number">208</span> 是橙色
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> ORANGE <span class="hljs-string">"\033[38;5;208m"</span>  </span>
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> DARK_RED <span class="hljs-string">"\033[38;5;88m"</span></span>
+</code></pre>
+<p>设置颜色，会一直<strong>持续到显式重置</strong>。<br>
+漏掉 WHITE 会导致后续日志（甚至 shell 提示符）也带着颜色。</p>
+<p>故使用方法为：<br>
+输出时先打印颜色代码，再打印文本，最后打印 WHITE恢复默认。</p>
+<pre class="hljs"><code>std::cout &lt;&lt; RED &lt;&lt; <span class="hljs-string">"错误信息"</span> &lt;&lt; WHITE &lt;&lt; std::endl;
+</code></pre>
+<h3 id="section-std-chrono">std::chrono</h3>
+<p><a href="https://www.runoob.com/cplusplus/cpp-libs-chrono.html">菜鸟教程</a></p>
+<p>(1) <strong>时间点</strong></p>
+<pre class="hljs"><code><span class="hljs-keyword">auto</span> now = std::chrono::system_clock::<span class="hljs-built_in">now</span>();
+</code></pre>
+<p>(2) <strong>持续时间</strong></p>
+<pre class="hljs"><code><span class="hljs-keyword">auto</span> duration = std::chrono::<span class="hljs-built_in">seconds</span>(<span class="hljs-number">5</span>);
+</code></pre>
+<p>(3) <strong>计算时间点</strong></p>
+<pre class="hljs"><code><span class="hljs-keyword">auto</span> future_time = now + duration;
+</code></pre>
+<p>示例</p>
+<pre class="hljs"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;chrono&gt;</span></span>
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">someFunction</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-comment">// 模拟一些操作</span>
+    std::this_thread::<span class="hljs-built_in">sleep_for</span>(std::chrono::<span class="hljs-built_in">seconds</span>(<span class="hljs-number">1</span>));
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-keyword">auto</span> start = std::chrono::high_resolution_clock::<span class="hljs-built_in">now</span>();
+
+    <span class="hljs-built_in">someFunction</span>();
+
+    <span class="hljs-keyword">auto</span> end = std::chrono::high_resolution_clock::<span class="hljs-built_in">now</span>();
+
+    <span class="hljs-comment">// cast格式化</span>
+    <span class="hljs-keyword">auto</span> duration = std::chrono::<span class="hljs-built_in">duration_cast</span>&lt;std::chrono::milliseconds&gt;(end - start);
+    std::cout &lt;&lt; <span class="hljs-string">"Function took "</span> &lt;&lt; duration.<span class="hljs-built_in">count</span>() &lt;&lt; <span class="hljs-string">" milliseconds to execute."</span> &lt;&lt; std::endl;
+
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}
+</code></pre>
+<p>(4) 处理日期和时间</p>
+<pre class="hljs"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;chrono&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;ctime&gt;</span></span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-keyword">auto</span> now = std::chrono::system_clock::<span class="hljs-built_in">now</span>();
+    std::<span class="hljs-type">time_t</span> now_c = std::chrono::system_clock::<span class="hljs-built_in">to_time_t</span>(now);
+
+    std::cout &lt;&lt; <span class="hljs-string">"Current date and time: "</span> &lt;&lt; std::<span class="hljs-built_in">ctime</span>(&amp;now_c);
+
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}
+</code></pre>
+<p>（5）<strong>格式化日期和时间</strong>【重要！】</p>
+<p><code>"%Y-%m-%d %H:%M:%S"</code></p>
+<pre class="hljs"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iomanip&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;chrono&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;ctime&gt;</span></span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-keyword">auto</span> now = std::chrono::system_clock::<span class="hljs-built_in">now</span>();
+    std::<span class="hljs-type">time_t</span> now_c = std::chrono::system_clock::<span class="hljs-built_in">to_time_t</span>(now);
+
+    std::cout &lt;&lt; std::<span class="hljs-built_in">put_time</span>(std::<span class="hljs-built_in">localtime</span>(&amp;now_c), <span class="hljs-string">"%Y-%m-%d %H:%M:%S"</span>);
+
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}
+</code></pre>
+<pre class="hljs"><code><span class="hljs-function">std::string <span class="hljs-title">getTime</span><span class="hljs-params">()</span> </span>{
+    std::chrono::zoned_time utc8{<span class="hljs-string">"Asia/Shanghai"</span>, std::chrono::system_clock::<span class="hljs-built_in">now</span>()};
+    <span class="hljs-keyword">auto</span> utc8_no_nanosec = std::chrono::<span class="hljs-built_in">floor</span>&lt;std::chrono::seconds&gt;(utc8.<span class="hljs-built_in">get_local_time</span>());
+    <span class="hljs-keyword">return</span> std::format(<span class="hljs-string">"[{:%Y-%m-%d %H:%M:%S}]"</span>, utc8_no_nanosec); 
+}
+</code></pre>
+<h3 id="section-谷歌开源项目规范">谷歌开源项目规范</h3>
+<p><a href="https://zh-google-styleguide.readthedocs.io/en/latest/">网页链接</a></p>
+<p>非常牛逼！</p>
+<p>记录一些我觉得很好的地方</p>
+<h4 id="section-头文件">头文件</h4>
+<p><strong>#include 的路径及顺序</strong></p>
+<pre class="hljs"><code><span class="hljs-comment">// 先是该文件对应的h/hpp</span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">"foo/server/fooserver.h"</span></span>
+
+<span class="hljs-comment">// C系统文件</span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;sys/types.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;unistd.h&gt;</span></span>
+
+<span class="hljs-comment">// C++系统文件</span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+
+<span class="hljs-comment">// 本项目的其他文件</span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">"base/basictypes.h"</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">"foo/server/bar.h"</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">"third_party/absl/flags/flag.h"</span></span>
+</code></pre>
+<p>有条件的导入头文件：</p>
+<pre class="hljs"><code><span class="hljs-meta">#<span class="hljs-keyword">ifdef</span> LANG_CXX11</span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;initializer_list&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span>  <span class="hljs-comment">// LANG_CXX11</span></span>
+</code></pre>
+<p><strong>内联函数<code>inline</code></strong>：不应超过10行</p>
+<h4 id="section-命名空间">命名空间</h4>
+<p><strong><code>using ::foo::Bar</code></strong>:<br>
+将<strong>全局命名空间</strong>（::）中的 <code>foo::Bar</code> 引入当前命名空间 <code>mynamespace</code> 的作用域。<br>
+之后在 mynamespace 内可以直接写 Bar 代替 <code>::foo::Bar</code>，简化代码</p>
+</div>
+</article><aside class="toc"><details open><summary>本文目录</summary><ol><li class="level-3"><a href="#section-cc%E5%92%8C-cpp">.cc和.cpp</a></li><li class="level-3"><a href="#section-ansi%E8%BD%AC%E4%B9%89%E5%BA%8F%E5%88%97">ANSI转义序列</a></li><li class="level-3"><a href="#section-std-chrono">std::chrono</a></li><li class="level-3"><a href="#section-%E8%B0%B7%E6%AD%8C%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE%E8%A7%84%E8%8C%83">谷歌开源项目规范</a></li></ol></details></aside></div></div></main>
+<footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a href="https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io">GitHub 仓库</a></div></footer>
+</body></html>

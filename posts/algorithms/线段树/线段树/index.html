@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>线段树 · White Ink</title>
+<meta name="description" content="线段树应用得最多的地方是区间问题">
+<meta property="og:title" content="线段树"><meta property="og:description" content="线段树应用得最多的地方是区间问题">
+<meta property="og:image" content="https://whiteink-stackall.github.io/ink/cover.webp">
+<link rel="icon" type="image/png" href="/ink/mark.png">
+<script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="/ink/style.css">
+<link rel="stylesheet" href="/ink/katex.min.css">
+<script src="/ink/site.js" defer></script>
+</head><body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="/"><img src="/ink/mark.png" alt="" width="34" height="34">White Ink</a>
+<nav aria-label="主导航"><a href="/">首页</a><a href="/#topics">分类</a><a href="/archives/">归档</a></nav>
+<div class="header-tools"><form class="search" action="/archives/" role="search"><input type="search" name="q" aria-label="搜索文章" placeholder="搜索文章"><button aria-label="提交搜索">⌕</button></form><button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button></div>
+</div></header>
+<main id="main" tabindex="-1"><div class="wrap page">
+<div class="breadcrumbs"><a href="/">首页</a> <span aria-hidden="true">/</span> <a href="/topics/algorithms/">算法竞赛</a></div>
+<div class="reading with-toc"><article class="article">
+<header class="article-head"><h1>线段树</h1></header>
+<div class="file-actions"><a class="primary" href="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E7%BA%BF%E6%AE%B5%E6%A0%91/%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf">打开 PDF</a><a href="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E7%BA%BF%E6%AE%B5%E6%A0%91/%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf" download>下载 PDF</a></div>
+<div class="prose"><blockquote>
+<p>线段树应用得最多的地方是<strong>区间问题</strong></p>
+</blockquote>
+<blockquote>
+<p>懒标记用来处理<strong>变化</strong>
+如果需要个性化val需要记得Node写重载<code>+</code>
+如果有多个懒标记且操作不同，需要分开写具体的pushdown函数然后统一下推</p>
+</blockquote>
+<h2 id="section-题目积累">题目积累</h2>
+<h3 id="section-div1-c-double-rift-dial">[div1 C] Double-Rift Dial</h3>
+<p><a href="https://codeforces.com/problemset/problem/2249/C">https://codeforces.com/problemset/problem/2249/C</a></p>
+<h4 id="section-题目大意">题目大意</h4>
+<p>给定一个长度为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 的排列 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 放在圆环上。
+从任意起点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 顺时针读取得到的循环序列中，如果其所有非空<strong>前缀</strong>所对应的集合 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span></span></span></span>，按照数值大小<strong>排序</strong>划分出的连续整数段（块数）始终 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\le 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>，则该 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 是好起点。
+求所有好起点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 的数量。</p>
+<h4 id="section-思路">思路</h4>
+<p>循环串-&gt;复制一份到后面</p>
+<p>枚举右端点<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>∈</mo><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo>∗</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">r \in [1,2*n)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span>，<strong>能够影响到的排列区间</strong> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mi>n</mi><mo>−</mo><mi>r</mi><mo>+</mo><mn>1</mn><mo separator="true">,</mo><mi>R</mi><mo>=</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">L=n-r+1,R=r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span></p>
+<p>（1）首先将其当成一个新的块-&gt;<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>L</mi><mo separator="true">,</mo><mi>R</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[L,R]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">L</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose">]</span></span></span></span>+1</p>
+<p>（2）然后进行合并：</p>
+<p>若x-1存在，则在<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>L</mi><mo separator="true">,</mo><mi>min</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>R</mi><mo separator="true">,</mo><mi>l</mi><mi>a</mi><mi>s</mi><msub><mi>t</mi><mrow><mi>x</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[L,\min(R,last_{x-1})]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">L</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">min</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mord mathnormal">a</span><span class="mord mathnormal">s</span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">x</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mclose">)]</span></span></span></span>内-1</p>
+<p>若x+1存在，则在<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>L</mi><mo separator="true">,</mo><mi>min</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>R</mi><mo separator="true">,</mo><mi>l</mi><mi>a</mi><mi>s</mi><msub><mi>t</mi><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[L,\min(R,last_{x+1})]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">L</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">min</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mord mathnormal">a</span><span class="mord mathnormal">s</span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">x</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mclose">)]</span></span></span></span>内-1</p>
+<p>然后查询全局最大的块，如果<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">&gt;2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>，则寻找大于的点，并将其删去（赋极小值）</p>
+<p>以上区间加减+单点赋值+区间最大值查询，用线段树维护即可</p>
+<h4 id="section-ac代码">AC代码</h4>
+<pre class="hljs"><code><span class="hljs-type">int</span> n;
+<span class="hljs-keyword">template</span>&lt;<span class="hljs-keyword">class</span> <span class="hljs-title class_">T</span>&gt; <span class="hljs-keyword">struct</span> <span class="hljs-title class_">Segt</span> {
+    <span class="hljs-keyword">struct</span> <span class="hljs-title class_">node</span> {
+        <span class="hljs-type">int</span> l, r;
+        T w, rmq, lazy;
+    };
+    vector&lt;T&gt; w;
+    vector&lt;node&gt; t;
+
+    <span class="hljs-built_in">Segt</span>() {}
+    <span class="hljs-built_in">Segt</span>(<span class="hljs-type">int</span> n) { <span class="hljs-built_in">init</span>(n); }
+    <span class="hljs-built_in">Segt</span>(vector&lt;<span class="hljs-type">int</span>&gt; in) {
+        <span class="hljs-type">int</span> n = in.<span class="hljs-built_in">size</span>() - <span class="hljs-number">1</span>;
+        w.<span class="hljs-built_in">resize</span>(n + <span class="hljs-number">1</span>);
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">1</span>; i &lt;= n; i++) {
+            w[i] = in[i];
+        }
+        <span class="hljs-built_in">init</span>(in.<span class="hljs-built_in">size</span>() - <span class="hljs-number">1</span>);
+    }
+    
+    <span class="hljs-meta">#<span class="hljs-keyword">define</span> GL (k &lt;&lt; 1)</span>
+    <span class="hljs-meta">#<span class="hljs-keyword">define</span> GR (k &lt;&lt; 1 | 1)</span>
+    
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">init</span><span class="hljs-params">(<span class="hljs-type">int</span> n)</span> </span>{
+        w.<span class="hljs-built_in">resize</span>(n + <span class="hljs-number">1</span>);
+        t.<span class="hljs-built_in">resize</span>(n * <span class="hljs-number">4</span> + <span class="hljs-number">1</span>);
+        <span class="hljs-keyword">auto</span> build = [&amp;](<span class="hljs-keyword">auto</span> self, <span class="hljs-type">int</span> l, <span class="hljs-type">int</span> r, <span class="hljs-type">int</span> k = <span class="hljs-number">1</span>) {
+            <span class="hljs-keyword">if</span> (l == r) {
+                t[k] = {l, r, w[l], w[l], <span class="hljs-number">-1</span>}; <span class="hljs-comment">// 如果有赋值为 0 的操作，则懒标记必须要 -1</span>
+                <span class="hljs-keyword">return</span>;
+            }
+            t[k] = {l, r, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">-1</span>};
+            <span class="hljs-type">int</span> mid = (l + r) / <span class="hljs-number">2</span>;
+            <span class="hljs-built_in">self</span>(self, l, mid, GL);
+            <span class="hljs-built_in">self</span>(self, mid + <span class="hljs-number">1</span>, r, GR);
+            <span class="hljs-built_in">pushup</span>(k);
+        };
+        <span class="hljs-built_in">build</span>(build, <span class="hljs-number">1</span>, n);
+    }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">pushdown</span><span class="hljs-params">(node &amp;p, T lazy)</span> </span>{ <span class="hljs-comment">/* 【在此更新下递函数】 */</span>
+        p.w += (p.r - p.l + <span class="hljs-number">1</span>) * lazy;
+        p.rmq += lazy;
+        p.lazy += lazy;
+    }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">pushdown</span><span class="hljs-params">(<span class="hljs-type">int</span> k)</span> </span>{
+        <span class="hljs-keyword">if</span> (t[k].lazy == <span class="hljs-number">-1</span>) <span class="hljs-keyword">return</span>;
+        <span class="hljs-built_in">pushdown</span>(t[GL], t[k].lazy);
+        <span class="hljs-built_in">pushdown</span>(t[GR], t[k].lazy);
+        t[k].lazy = <span class="hljs-number">-1</span>;
+    }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">pushup</span><span class="hljs-params">(<span class="hljs-type">int</span> k)</span> </span>{
+        <span class="hljs-keyword">auto</span> pushup = [&amp;](node &amp;p, node &amp;l, node &amp;r) { <span class="hljs-comment">/* 【在此更新上传函数】 */</span>
+            p.w = l.w + r.w;
+            p.rmq = <span class="hljs-built_in">max</span>(l.rmq, r.rmq); <span class="hljs-comment">// RMQ -&gt; min/max</span>
+        };
+        <span class="hljs-built_in">pushup</span>(t[k], t[GL], t[GR]);
+    }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">modify</span><span class="hljs-params">(<span class="hljs-type">int</span> l, <span class="hljs-type">int</span> r, T val, <span class="hljs-type">int</span> k = <span class="hljs-number">1</span>)</span> </span>{ <span class="hljs-comment">// 区间修改</span>
+        <span class="hljs-keyword">if</span> (l &lt;= t[k].l &amp;&amp; t[k].r &lt;= r) {
+            <span class="hljs-built_in">pushdown</span>(t[k], val);
+            <span class="hljs-keyword">return</span>;
+        }
+        <span class="hljs-built_in">pushdown</span>(k);
+        <span class="hljs-type">int</span> mid = (t[k].l + t[k].r) / <span class="hljs-number">2</span>;
+        <span class="hljs-keyword">if</span> (l &lt;= mid) <span class="hljs-built_in">modify</span>(l, r, val, GL);
+        <span class="hljs-keyword">if</span> (mid &lt; r) <span class="hljs-built_in">modify</span>(l, r, val, GR);
+        <span class="hljs-built_in">pushup</span>(k);
+    }
+    <span class="hljs-comment">//单点修改为最小值</span>
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">assign_point</span><span class="hljs-params">(<span class="hljs-type">int</span> pos, T val, <span class="hljs-type">int</span> k = <span class="hljs-number">1</span>)</span> </span>{
+        <span class="hljs-keyword">if</span> (t[k].l == t[k].r) {
+            t[k].w = val;     
+            t[k].rmq = val;   
+            t[k].lazy = <span class="hljs-number">-1</span>;    
+            <span class="hljs-keyword">return</span>;
+        }
+        <span class="hljs-built_in">pushdown</span>(k);
+        <span class="hljs-type">int</span> mid = (t[k].l + t[k].r) / <span class="hljs-number">2</span>;
+        <span class="hljs-keyword">if</span> (pos &lt;= mid) <span class="hljs-built_in">assign_point</span>(pos, val, GL);
+        <span class="hljs-keyword">else</span> <span class="hljs-built_in">assign_point</span>(pos, val, GR);
+        <span class="hljs-built_in">pushup</span>(k);
+    }
+    <span class="hljs-comment">//查询&gt;2</span>
+    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">find_bad</span><span class="hljs-params">(<span class="hljs-type">int</span> k = <span class="hljs-number">1</span>)</span> </span>{
+        <span class="hljs-keyword">if</span> (t[k].l == t[k].r) <span class="hljs-keyword">return</span> t[k].l; <span class="hljs-comment">// 找到叶子节点，返回起点位置</span>
+        <span class="hljs-built_in">pushdown</span>(k);
+        <span class="hljs-keyword">if</span> (t[GL].rmq &gt; <span class="hljs-number">2</span>) <span class="hljs-keyword">return</span> <span class="hljs-built_in">find_bad</span>(GL); 
+        <span class="hljs-keyword">return</span> <span class="hljs-built_in">find_bad</span>(GR);                    
+    }
+    <span class="hljs-function">T <span class="hljs-title">rmq</span><span class="hljs-params">(<span class="hljs-type">int</span> l, <span class="hljs-type">int</span> r, <span class="hljs-type">int</span> k = <span class="hljs-number">1</span>)</span> </span>{ <span class="hljs-comment">// 区间询问最小值</span>
+        <span class="hljs-keyword">if</span> (l &lt;= t[k].l &amp;&amp; t[k].r &lt;= r) {
+            <span class="hljs-keyword">return</span> t[k].rmq;
+        }
+        <span class="hljs-built_in">pushdown</span>(k);
+        <span class="hljs-type">int</span> mid = (t[k].l + t[k].r) / <span class="hljs-number">2</span>;
+        T ans = numeric_limits&lt;T&gt;::<span class="hljs-built_in">lowest</span>(); <span class="hljs-comment">// RMQ -&gt; 为 max 时需要修改为 ::lowest()</span>
+        <span class="hljs-keyword">if</span> (l &lt;= mid) ans = <span class="hljs-built_in">max</span>(ans, <span class="hljs-built_in">rmq</span>(l, r, GL)); <span class="hljs-comment">// RMQ -&gt; min/max</span>
+        <span class="hljs-keyword">if</span> (mid &lt; r) ans = <span class="hljs-built_in">max</span>(ans, <span class="hljs-built_in">rmq</span>(l, r, GR)); <span class="hljs-comment">// RMQ -&gt; min/max</span>
+        <span class="hljs-keyword">return</span> ans;
+    }
+    <span class="hljs-function">T <span class="hljs-title">ask</span><span class="hljs-params">(<span class="hljs-type">int</span> l, <span class="hljs-type">int</span> r, <span class="hljs-type">int</span> k = <span class="hljs-number">1</span>)</span> </span>{ <span class="hljs-comment">// 区间询问</span>
+        <span class="hljs-keyword">if</span> (l &lt;= t[k].l &amp;&amp; t[k].r &lt;= r) {
+            <span class="hljs-keyword">return</span> t[k].w;
+        }
+        <span class="hljs-built_in">pushdown</span>(k);
+        <span class="hljs-type">int</span> mid = (t[k].l + t[k].r) / <span class="hljs-number">2</span>;
+        T ans = <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">if</span> (l &lt;= mid) ans += <span class="hljs-built_in">ask</span>(l, r, GL);
+        <span class="hljs-keyword">if</span> (mid &lt; r) ans += <span class="hljs-built_in">ask</span>(l, r, GR);
+        <span class="hljs-keyword">return</span> ans;
+    }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">debug</span><span class="hljs-params">(<span class="hljs-type">int</span> k = <span class="hljs-number">1</span>)</span> </span>{
+        cout &lt;&lt; <span class="hljs-string">"["</span> &lt;&lt; t[k].l &lt;&lt; <span class="hljs-string">", "</span> &lt;&lt; t[k].r &lt;&lt; <span class="hljs-string">"]: "</span>;
+        cout &lt;&lt; <span class="hljs-string">"w = "</span> &lt;&lt; t[k].w &lt;&lt; <span class="hljs-string">", "</span>;
+        cout &lt;&lt; <span class="hljs-string">"Min = "</span> &lt;&lt; t[k].rmq &lt;&lt; <span class="hljs-string">", "</span>;
+        cout &lt;&lt; <span class="hljs-string">"lazy = "</span> &lt;&lt; t[k].lazy &lt;&lt; <span class="hljs-string">", "</span>;
+        cout &lt;&lt; endl;
+        <span class="hljs-keyword">if</span> (t[k].l == t[k].r) <span class="hljs-keyword">return</span>;
+        <span class="hljs-built_in">debug</span>(GL), <span class="hljs-built_in">debug</span>(GR);
+    }
+};
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">solve</span><span class="hljs-params">()</span></span>{
+    cin&gt;&gt;n;
+    <span class="hljs-function">vector&lt;<span class="hljs-type">int</span>&gt; <span class="hljs-title">p</span><span class="hljs-params">(<span class="hljs-number">2</span>*n<span class="hljs-number">+1</span>,<span class="hljs-number">0</span>)</span></span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">1</span>;i&lt;=n;i++) cin&gt;&gt;p[i];
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=n<span class="hljs-number">+1</span>;i&lt;=<span class="hljs-number">2</span>*n;i++) p[i]=p[i-n];
+    <span class="hljs-type">int</span> ans=n;
+    <span class="hljs-function">Segt&lt;<span class="hljs-type">int</span>&gt; <span class="hljs-title">seg</span><span class="hljs-params">(n)</span></span>;
+    <span class="hljs-function">vector&lt;<span class="hljs-type">int</span>&gt; <span class="hljs-title">last</span><span class="hljs-params">(n<span class="hljs-number">+1</span>,<span class="hljs-number">0</span>)</span></span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> r=<span class="hljs-number">1</span>;r&lt;<span class="hljs-number">2</span>*n;r++){
+        <span class="hljs-type">int</span> L=<span class="hljs-built_in">max</span>(<span class="hljs-number">1</span>,r-n<span class="hljs-number">+1</span>),R=<span class="hljs-built_in">min</span>(n,r);
+        <span class="hljs-type">int</span> x=p[r];
+        <span class="hljs-comment">//左右删块</span>
+        seg.<span class="hljs-built_in">modify</span>(L,R,<span class="hljs-number">1</span>);
+        <span class="hljs-keyword">if</span>(x&gt;<span class="hljs-number">1</span> &amp;&amp; last[x<span class="hljs-number">-1</span>]&gt;=L) seg.<span class="hljs-built_in">modify</span>(L,<span class="hljs-built_in">min</span>(R,last[x<span class="hljs-number">-1</span>]),<span class="hljs-number">-1</span>);
+        <span class="hljs-keyword">if</span>(x&lt;n &amp;&amp; last[x<span class="hljs-number">+1</span>]&gt;=L) seg.<span class="hljs-built_in">modify</span>(L,<span class="hljs-built_in">min</span>(R,last[x<span class="hljs-number">+1</span>]),<span class="hljs-number">-1</span>);
+        last[x]=r;
+        <span class="hljs-keyword">while</span>(seg.t[<span class="hljs-number">1</span>].rmq&gt;<span class="hljs-number">2</span>){<span class="hljs-comment">//查询整个序列的最值</span>
+            <span class="hljs-type">int</span> res=seg.<span class="hljs-built_in">find_bad</span>();
+            seg.<span class="hljs-built_in">assign_point</span>(res,<span class="hljs-number">-1e9</span>);
+            ans--;
+        }   
+    }
+    cout&lt;&lt;ans&lt;&lt;endl;
+}
+</code></pre>
+<h3 id="section-牛客周赛-f-小月的纸带">[牛客周赛 F] 小月的纸带</h3>
+<blockquote>
+<p>对<strong>懒标记</strong>进行修改，使得懒标记是一种可以被累积的过程而不是下推</p>
+</blockquote>
+<p><a href="https://ac.nowcoder.com/acm/contest/139206/F">https://ac.nowcoder.com/acm/contest/139206/F</a></p>
+<h4 id="section-题目大意-2">题目大意</h4>
+<p>有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 个位置，其颜色由字符串 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><msub><mi>s</mi><mn>1</mn></msub><msub><mi>s</mi><mn>2</mn></msub><mo>…</mo><msub><mi>s</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">s = s_1s_2\dots s_n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 表示，第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 个位置的颜色为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">s_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false">{</mo><mtext>A</mtext><mo separator="true">,</mo><mtext>B</mtext><mo separator="true">,</mo><mtext>C</mtext><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">s_i \in \{\text{A}, \text{B}, \text{C}\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6891em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord text"><span class="mord">A</span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">B</span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">C</span></span><span class="mclose">}</span></span></span></span>）。
+需要处理 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> 次操作：</p>
+<ul>
+<li>操作 1：给定 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo separator="true">,</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">l, r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span>，将区间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>l</mi><mo separator="true">,</mo><mi>r</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[l, r]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">]</span></span></span></span> 中每个位置的颜色同时<strong>循环变换</strong>（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>A</mtext><mo>→</mo><mtext>B</mtext></mrow><annotation encoding="application/x-tex">\text{A} \to \text{B}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">A</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">B</span></span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>B</mtext><mo>→</mo><mtext>C</mtext></mrow><annotation encoding="application/x-tex">\text{B} \to \text{C}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">B</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">C</span></span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>C</mtext><mo>→</mo><mtext>A</mtext></mrow><annotation encoding="application/x-tex">\text{C} \to \text{A}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">C</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">A</span></span></span></span></span>）一次。</li>
+<li>操作 2：查询当前整条纸带中仅由 A 组成的非空极大子串数量。</li>
+</ul>
+<h4 id="section-思路-2">思路</h4>
+<p>用线段树维护区间颜色段即可。</p>
+<p>对于区间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>L</mi><mo separator="true">,</mo><mi>R</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[L, R]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">L</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose">]</span></span></span></span>，记录其左端点颜色、右端点颜色、每种颜色的极大子串数量、懒标记翻转了多少次。</p>
+<p>合并区间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>L</mi><mo separator="true">,</mo><mi>M</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[L, M]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">L</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mclose">]</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>M</mi><mo>+</mo><mn>1</mn><mo separator="true">,</mo><mi>R</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[M + 1, R]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose">]</span></span></span></span> 时，更新 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>L</mi><mo separator="true">,</mo><mi>R</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[L, R]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">L</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose">]</span></span></span></span> 左端点颜色为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>L</mi><mo separator="true">,</mo><mi>M</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[L, M]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">L</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mclose">]</span></span></span></span> 左端点颜色；右端点颜色为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>M</mi><mo>+</mo><mn>1</mn><mo separator="true">,</mo><mi>R</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[M + 1, R]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose">]</span></span></span></span> 右端点颜色；对于每种颜色，新区间的极大子串数量为原先两个区间之和，但是如果 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>L</mi><mo separator="true">,</mo><mi>M</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[L, M]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">L</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mclose">]</span></span></span></span> 右端点颜色和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>M</mi><mo>+</mo><mn>1</mn><mo separator="true">,</mo><mi>R</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[M + 1, R]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose">]</span></span></span></span> 左端点颜色一致，需要对应颜色段数量减一。</p>
+<h4 id="section-ac代码-2">AC代码</h4>
+<blockquote>
+<p>看代码！需要修改线段树板子</p>
+</blockquote>
+<pre class="hljs"><code><span class="hljs-type">const</span> <span class="hljs-type">int</span> N=<span class="hljs-number">2e5</span><span class="hljs-number">+10</span>;
+<span class="hljs-comment">//要维护的：左端点颜色、右端点颜色、每种颜色子串数量、懒标记翻转了多少次</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Node</span>{
+    <span class="hljs-type">int</span> c[<span class="hljs-number">3</span>];<span class="hljs-comment">//连续段数量</span>
+    <span class="hljs-type">int</span> lc=<span class="hljs-number">0</span>,rc=<span class="hljs-number">0</span>;<span class="hljs-comment">//区间左端点、右端点颜色</span>
+    Node <span class="hljs-keyword">operator</span> + (<span class="hljs-type">const</span> Node &amp;o) <span class="hljs-type">const</span> {<span class="hljs-comment">//o代表右儿子</span>
+        Node res;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>;i&lt;<span class="hljs-number">3</span>;i++){<span class="hljs-comment">//左右儿子各颜色段数直接相加</span>
+            res.c[i]=c[i]+o.c[i];
+        }
+        <span class="hljs-keyword">if</span>(rc==o.lc){<span class="hljs-comment">//左边右端点=右边左端点颜色</span>
+            res.c[rc]--;
+        }
+        res.lc=lc;<span class="hljs-comment">//新的节点左端点</span>
+        res.rc=o.rc;<span class="hljs-comment">//新的节点右端点</span>
+        <span class="hljs-keyword">return</span> res;
+    }
+};
+<span class="hljs-comment">/*
+通过懒标记来记录节点区间整体被轮换的次数，
+当需要访问子节点或查询时再下传这些累积的操作
+*/</span>
+<span class="hljs-keyword">template</span>&lt;<span class="hljs-keyword">class</span> <span class="hljs-title class_">T</span>&gt; <span class="hljs-keyword">struct</span> <span class="hljs-title class_">Segt</span> {
+    <span class="hljs-keyword">struct</span> <span class="hljs-title class_">node</span> {
+        <span class="hljs-type">int</span> l, r;
+        T val;
+        <span class="hljs-type">int</span> lazy;
+    };
+
+    vector&lt;node&gt; t;
+
+    <span class="hljs-built_in">Segt</span>() {}
+    <span class="hljs-built_in">Segt</span>(string &amp;s) { <span class="hljs-built_in">init</span>(s); }
+    
+    <span class="hljs-meta">#<span class="hljs-keyword">define</span> GL (k &lt;&lt; 1)</span>
+    <span class="hljs-meta">#<span class="hljs-keyword">define</span> GR (k &lt;&lt; 1 | 1)</span>
+    
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">init</span><span class="hljs-params">(string &amp;s)</span> </span>{
+        <span class="hljs-type">int</span> n=s.<span class="hljs-built_in">size</span>()<span class="hljs-number">-1</span>;<span class="hljs-comment">//注意这里n要符合实际情况！</span>
+        t.<span class="hljs-built_in">resize</span>(n * <span class="hljs-number">4</span> + <span class="hljs-number">4</span>);
+        <span class="hljs-keyword">auto</span> build = [&amp;](<span class="hljs-keyword">auto</span> self, <span class="hljs-type">int</span> l, <span class="hljs-type">int</span> r, <span class="hljs-type">int</span> k = <span class="hljs-number">1</span>) {
+            t[k].l=l;
+            t[k].r=r;
+            t[k].lazy=<span class="hljs-number">0</span>;
+            
+            <span class="hljs-keyword">if</span> (l == r) {
+                <span class="hljs-type">int</span> ch=s[l]-<span class="hljs-string">'A'</span>;
+                t[k].val=Node{};
+                t[k].val.c[ch]=<span class="hljs-number">1</span>;
+                t[k].val.lc=t[k].val.rc=ch;
+                <span class="hljs-keyword">return</span>;
+            }
+
+            t[k].val=Node{};
+
+            <span class="hljs-type">int</span> mid = (l + r) / <span class="hljs-number">2</span>;
+            <span class="hljs-built_in">self</span>(self, l, mid, GL);
+            <span class="hljs-built_in">self</span>(self, mid + <span class="hljs-number">1</span>, r, GR);
+            <span class="hljs-built_in">pushup</span>(k);
+        };
+        <span class="hljs-built_in">build</span>(build, <span class="hljs-number">1</span>, n);
+    }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">pushdown</span><span class="hljs-params">(node &amp;p, <span class="hljs-type">int</span> lazy)</span> </span>{ <span class="hljs-comment">/* 【在此更新下递函数】 */</span>
+        <span class="hljs-keyword">if</span>(lazy==<span class="hljs-number">0</span>) <span class="hljs-keyword">return</span>;
+        lazy%=<span class="hljs-number">3</span>;
+        <span class="hljs-type">int</span> old[<span class="hljs-number">3</span>];
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>;i&lt;<span class="hljs-number">3</span>;i++) old[i]=p.val.c[i];
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>;i&lt;<span class="hljs-number">3</span>;i++){
+            p.val.c[i]=old[(i-lazy<span class="hljs-number">+3</span>*N)%<span class="hljs-number">3</span>];<span class="hljs-comment">//颜色整体轮换次数在懒标记上操作</span>
+        }
+        p.val.lc=(p.val.lc+lazy)%<span class="hljs-number">3</span>;
+        p.val.rc=(p.val.rc+lazy)%<span class="hljs-number">3</span>;
+        p.lazy=(p.lazy+lazy)%<span class="hljs-number">3</span>;
+    }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">pushdown</span><span class="hljs-params">(<span class="hljs-type">int</span> k)</span> </span>{
+        <span class="hljs-keyword">if</span> (t[k].lazy == <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span>;
+        <span class="hljs-built_in">pushdown</span>(t[GL], t[k].lazy);
+        <span class="hljs-built_in">pushdown</span>(t[GR], t[k].lazy);
+        t[k].lazy = <span class="hljs-number">0</span>;
+    }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">pushup</span><span class="hljs-params">(<span class="hljs-type">int</span> k)</span> </span>{
+        <span class="hljs-keyword">auto</span> pushup = [&amp;](node &amp;p, node &amp;l, node &amp;r) { <span class="hljs-comment">/* 【在此更新上传函数】 */</span>
+            p.val=l.val+r.val;
+        };
+        <span class="hljs-built_in">pushup</span>(t[k], t[GL], t[GR]);
+    }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">modify</span><span class="hljs-params">(<span class="hljs-type">int</span> l, <span class="hljs-type">int</span> r, <span class="hljs-type">int</span> k = <span class="hljs-number">1</span>)</span> </span>{ <span class="hljs-comment">// 区间修改</span>
+        <span class="hljs-keyword">if</span> (l &lt;= t[k].l &amp;&amp; t[k].r &lt;= r) {
+            <span class="hljs-built_in">pushdown</span>(t[k], <span class="hljs-number">1</span>);
+            <span class="hljs-keyword">return</span>;
+        }
+        <span class="hljs-built_in">pushdown</span>(k);
+        <span class="hljs-type">int</span> mid = (t[k].l + t[k].r) / <span class="hljs-number">2</span>;
+        <span class="hljs-keyword">if</span> (l &lt;= mid) <span class="hljs-built_in">modify</span>(l, r, GL);
+        <span class="hljs-keyword">if</span> (mid &lt; r) <span class="hljs-built_in">modify</span>(l, r, GR);
+        <span class="hljs-built_in">pushup</span>(k);
+    }
+    <span class="hljs-function">Node <span class="hljs-title">ask</span><span class="hljs-params">(<span class="hljs-type">int</span> l, <span class="hljs-type">int</span> r, <span class="hljs-type">int</span> k = <span class="hljs-number">1</span>)</span> </span>{ <span class="hljs-comment">// 区间询问</span>
+        <span class="hljs-keyword">if</span> (l &lt;= t[k].l &amp;&amp; t[k].r &lt;= r) {
+            <span class="hljs-keyword">return</span> t[k].val;
+        }
+        <span class="hljs-built_in">pushdown</span>(k);
+        <span class="hljs-type">int</span> mid = (t[k].l + t[k].r) / <span class="hljs-number">2</span>;
+        Node ans{};
+        <span class="hljs-type">bool</span> st=<span class="hljs-number">0</span>;
+
+        <span class="hljs-keyword">if</span> (l &lt;= mid){
+            ans = <span class="hljs-built_in">ask</span>(l, r, GL);
+            st=<span class="hljs-number">1</span>;
+        }
+        <span class="hljs-keyword">if</span> (mid &lt; r){
+            Node right=<span class="hljs-built_in">ask</span>(l,r,GR);
+            <span class="hljs-keyword">if</span>(st) ans=ans+right;
+            <span class="hljs-keyword">else</span> ans =right;
+        }
+        <span class="hljs-keyword">return</span> ans;
+    }
+};
+<span class="hljs-type">int</span> n,q;
+string s;
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">solve</span><span class="hljs-params">()</span></span>{
+    cin&gt;&gt;n&gt;&gt;q;
+    cin&gt;&gt;s;
+    s=<span class="hljs-string">' '</span>+s;
+    <span class="hljs-function">Segt&lt;Node&gt; <span class="hljs-title">seg</span><span class="hljs-params">(s)</span></span>;
+    <span class="hljs-keyword">while</span>(q--){
+        <span class="hljs-type">int</span> op;
+        cin&gt;&gt;op;
+        <span class="hljs-keyword">if</span>(op==<span class="hljs-number">1</span>){
+            <span class="hljs-type">int</span> l,r;
+            cin&gt;&gt;l&gt;&gt;r;
+            seg.<span class="hljs-built_in">modify</span>(l,r);
+        }
+        <span class="hljs-keyword">else</span>{
+            <span class="hljs-type">int</span> ans=seg.<span class="hljs-built_in">ask</span>(<span class="hljs-number">1</span>,n).c[<span class="hljs-number">0</span>];
+            cout&lt;&lt;ans&lt;&lt;endl;
+        }
+    }
+}
+</code></pre>
+<h3 id="section-2026杭电暑期多校10-恋恋的序列">[2026杭电暑期多校10] 恋恋的序列</h3>
+<p><a href="https://acm.hdu.edu.cn/contest/problem?cid=1238&amp;pid=1006">https://acm.hdu.edu.cn/contest/problem?cid=1238&amp;pid=1006</a></p>
+<h4 id="section-题目大意-3">题目大意</h4>
+<p>01序列，需要区间赋值，区间取反，区间查询交替次数</p>
+<h4 id="section-思路-3">思路</h4>
+<p>自定义val维护交替次数（答案），区间左端点和右端点</p>
+<p>维护赋值和取反分别两个懒标记</p>
+<p>赋值即取反标记为0，直接等于lazy</p>
+<p>取反时赋值标记不变，取反<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>o</mi><mi>d</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">mod 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">m</span><span class="mord mathnormal">o</span><span class="mord mathnormal">d</span><span class="mord">2</span></span></span></span></p>
+<p>取反如果在合并的时候，左右端点不同，需要给最后的值再加一个</p>
+<p>记得因为有赋值为0的操作，所以赋值的懒标记初始化需要为<code>-1</code></p>
+<h4 id="section-ac代码-3">AC代码</h4>
+<pre class="hljs"><code><span class="hljs-keyword">struct</span> <span class="hljs-title class_">Node</span>{
+    <span class="hljs-type">int</span> val;
+    <span class="hljs-type">int</span> lc=<span class="hljs-number">0</span>,rc=<span class="hljs-number">0</span>;
+    Node <span class="hljs-keyword">operator</span> + (<span class="hljs-type">const</span> Node &amp;o) <span class="hljs-type">const</span> {
+        Node res;
+        res.val=val+o.val;
+        <span class="hljs-keyword">if</span>(rc!=o.lc){
+            res.val++;
+        }
+        res.lc=lc;
+        res.rc=o.rc;
+        <span class="hljs-keyword">return</span> res;
+    }
+};
+<span class="hljs-keyword">template</span>&lt;<span class="hljs-keyword">class</span> <span class="hljs-title class_">T</span>&gt; <span class="hljs-keyword">struct</span> <span class="hljs-title class_">Segt</span> {
+    <span class="hljs-keyword">struct</span> <span class="hljs-title class_">node</span> {
+        <span class="hljs-type">int</span> l, r;
+        <span class="hljs-type">int</span> lazy1,lazy2;<span class="hljs-comment">//1 赋值 2 取反</span>
+        T val;
+    };
+
+    vector&lt;<span class="hljs-type">int</span>&gt; w;
+    vector&lt;node&gt; t;
+
+    <span class="hljs-built_in">Segt</span>() {}
+    <span class="hljs-built_in">Segt</span>(<span class="hljs-type">int</span> n) { <span class="hljs-built_in">init</span>(n); }
+    <span class="hljs-built_in">Segt</span>(vector&lt;<span class="hljs-type">int</span>&gt; in) {
+        <span class="hljs-type">int</span> n = in.<span class="hljs-built_in">size</span>() - <span class="hljs-number">1</span>;
+        w.<span class="hljs-built_in">resize</span>(n + <span class="hljs-number">1</span>);
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">1</span>; i &lt;= n; i++) {
+            w[i] = in[i];
+        }
+        <span class="hljs-built_in">init</span>(in.<span class="hljs-built_in">size</span>() - <span class="hljs-number">1</span>);
+    }
+    
+    <span class="hljs-meta">#<span class="hljs-keyword">define</span> GL (k &lt;&lt; 1)</span>
+    <span class="hljs-meta">#<span class="hljs-keyword">define</span> GR (k &lt;&lt; 1 | 1)</span>
+    
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">init</span><span class="hljs-params">(<span class="hljs-type">int</span> n)</span> </span>{
+        w.<span class="hljs-built_in">resize</span>(n + <span class="hljs-number">1</span>);
+        t.<span class="hljs-built_in">resize</span>(n * <span class="hljs-number">4</span> + <span class="hljs-number">1</span>);
+        <span class="hljs-keyword">auto</span> build = [&amp;](<span class="hljs-keyword">auto</span> self, <span class="hljs-type">int</span> l, <span class="hljs-type">int</span> r, <span class="hljs-type">int</span> k = <span class="hljs-number">1</span>) {
+            t[k].l=l;
+            t[k].r=r;
+            t[k].lazy1=<span class="hljs-number">-1</span>;
+            t[k].lazy2=<span class="hljs-number">0</span>;
+
+            <span class="hljs-keyword">if</span> (l == r) {
+                t[k].val=Node{}; <span class="hljs-comment">// 如果有赋值为 0 的操作，则懒标记必须要 -1</span>
+                t[k].val.val=<span class="hljs-number">0</span>;
+                t[k].val.lc=t[k].val.rc=w[l];
+                <span class="hljs-keyword">return</span>;
+            }
+            t[k].val=Node{};
+            <span class="hljs-type">int</span> mid = (l + r) / <span class="hljs-number">2</span>;
+            <span class="hljs-built_in">self</span>(self, l, mid, GL);
+            <span class="hljs-built_in">self</span>(self, mid + <span class="hljs-number">1</span>, r, GR);
+            <span class="hljs-built_in">pushup</span>(k);
+        };
+        <span class="hljs-built_in">build</span>(build, <span class="hljs-number">1</span>, n);
+    }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">pushdown2</span><span class="hljs-params">(node &amp;p, <span class="hljs-type">int</span> lazy)</span> </span>{ <span class="hljs-comment">//取反</span>
+        <span class="hljs-keyword">if</span>(lazy==<span class="hljs-number">0</span>) <span class="hljs-keyword">return</span>;
+        lazy%=<span class="hljs-number">2</span>;
+        p.val.lc=(p.val.lc+lazy)%<span class="hljs-number">2</span>;
+        p.val.rc=(p.val.rc+lazy)%<span class="hljs-number">2</span>;
+        p.lazy2=(p.lazy2+lazy)%<span class="hljs-number">2</span>;
+    }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">pushdown1</span><span class="hljs-params">(node &amp;p, <span class="hljs-type">int</span> lazy)</span> </span>{ <span class="hljs-comment">//赋值</span>
+        <span class="hljs-keyword">if</span>(lazy==<span class="hljs-number">-1</span>) <span class="hljs-keyword">return</span>;
+        p.val.lc=p.val.rc=lazy;
+        p.val.val=<span class="hljs-number">0</span>;
+        p.lazy2=<span class="hljs-number">0</span>;<span class="hljs-comment">//覆盖后清空取反</span>
+        p.lazy1=lazy;
+    }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">pushdown</span><span class="hljs-params">(<span class="hljs-type">int</span> k)</span> </span>{
+        <span class="hljs-keyword">if</span> (t[k].lazy1 != <span class="hljs-number">-1</span>){
+            <span class="hljs-built_in">pushdown1</span>(t[GL], t[k].lazy1);
+            <span class="hljs-built_in">pushdown1</span>(t[GR], t[k].lazy1);
+            t[k].lazy1 = <span class="hljs-number">-1</span>;
+        }
+        
+        <span class="hljs-keyword">if</span> (t[k].lazy2 != <span class="hljs-number">0</span>){
+            <span class="hljs-built_in">pushdown2</span>(t[GL], t[k].lazy2);
+            <span class="hljs-built_in">pushdown2</span>(t[GR], t[k].lazy2);
+            t[k].lazy2 = <span class="hljs-number">0</span>;
+        }
+        
+    }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">pushup</span><span class="hljs-params">(<span class="hljs-type">int</span> k)</span> </span>{
+        <span class="hljs-keyword">auto</span> pushup = [&amp;](node &amp;p, node &amp;l, node &amp;r) { <span class="hljs-comment">/* 【在此更新上传函数】 */</span>
+            p.val = l.val + r.val;
+        };
+        <span class="hljs-built_in">pushup</span>(t[k], t[GL], t[GR]);
+    }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">modify1</span><span class="hljs-params">(<span class="hljs-type">int</span> l, <span class="hljs-type">int</span> r, <span class="hljs-type">int</span> val, <span class="hljs-type">int</span> k = <span class="hljs-number">1</span>)</span> </span>{ <span class="hljs-comment">// 赋值</span>
+        <span class="hljs-keyword">if</span> (l &lt;= t[k].l &amp;&amp; t[k].r &lt;= r) {
+            <span class="hljs-built_in">pushdown1</span>(t[k],val);
+            <span class="hljs-keyword">return</span>;
+        }
+        <span class="hljs-built_in">pushdown</span>(k);
+        <span class="hljs-type">int</span> mid = (t[k].l + t[k].r) / <span class="hljs-number">2</span>;
+        <span class="hljs-keyword">if</span> (l &lt;= mid) <span class="hljs-built_in">modify1</span>(l, r, val, GL);
+        <span class="hljs-keyword">if</span> (mid &lt; r) <span class="hljs-built_in">modify1</span>(l, r, val, GR);
+        <span class="hljs-built_in">pushup</span>(k);
+    }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">modify2</span><span class="hljs-params">(<span class="hljs-type">int</span> l, <span class="hljs-type">int</span> r, <span class="hljs-type">int</span> val, <span class="hljs-type">int</span> k = <span class="hljs-number">1</span>)</span> </span>{ <span class="hljs-comment">// 取反</span>
+        <span class="hljs-keyword">if</span> (l &lt;= t[k].l &amp;&amp; t[k].r &lt;= r) {
+            <span class="hljs-built_in">pushdown2</span>(t[k], val);
+            <span class="hljs-keyword">return</span>;
+        }
+        <span class="hljs-built_in">pushdown</span>(k);
+        <span class="hljs-type">int</span> mid = (t[k].l + t[k].r) / <span class="hljs-number">2</span>;
+        <span class="hljs-keyword">if</span> (l &lt;= mid) <span class="hljs-built_in">modify2</span>(l, r, val, GL);
+        <span class="hljs-keyword">if</span> (mid &lt; r) <span class="hljs-built_in">modify2</span>(l, r, val, GR);
+        <span class="hljs-built_in">pushup</span>(k);
+    }
+    <span class="hljs-function">T <span class="hljs-title">ask</span><span class="hljs-params">(<span class="hljs-type">int</span> l, <span class="hljs-type">int</span> r, <span class="hljs-type">int</span> k = <span class="hljs-number">1</span>)</span> </span>{ <span class="hljs-comment">// 区间询问</span>
+        <span class="hljs-keyword">if</span> (l &lt;= t[k].l &amp;&amp; t[k].r &lt;= r) {
+            <span class="hljs-keyword">return</span> t[k].val;
+        }
+        <span class="hljs-built_in">pushdown</span>(k);
+        <span class="hljs-type">int</span> mid = (t[k].l + t[k].r) / <span class="hljs-number">2</span>;
+        T ans{};
+        <span class="hljs-type">bool</span> st=<span class="hljs-number">0</span>;
+        <span class="hljs-keyword">if</span> (l &lt;= mid){
+            ans = <span class="hljs-built_in">ask</span>(l, r, GL);
+            st=<span class="hljs-number">1</span>;
+        }
+        <span class="hljs-keyword">if</span> (mid &lt; r){
+            T right= <span class="hljs-built_in">ask</span>(l, r, GR);
+            <span class="hljs-keyword">if</span>(st) ans=ans+right;
+            <span class="hljs-keyword">else</span> ans=right;
+        }
+        <span class="hljs-keyword">return</span> ans;
+    }
+};
+</code></pre>
+<h3 id="section-abc-a-ab-insertion">[ABC] A/AB Insertion</h3>
+<h4 id="section-题目大意-4">题目大意</h4>
+<p>一个AB序列，两种操作：
+（1）单点修改
+（2）区间查询：从空序列，每次只能在任意位置插入<code>A</code>或<code>AB</code>，能不能还原到这个子串？</p>
+<h4 id="section-思路-4">思路</h4>
+<p>容易观察到：形如<code>AAAABBBB</code>，B前面的A要比B的个数多<br>
+因此，将<code>B</code>看做-1，<code>A</code>看做1，那么有前缀和，要求区间<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>L</mi><mo separator="true">,</mo><mi>R</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[L,R]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">L</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose">]</span></span></span></span>里面的所有前缀和不能<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">&lt;0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span></p>
+<p>那么使用线段树维护前缀和和区间前缀和最小值</p>
+<p>由于单点修改，我们只需维护<code>modify(pos,val)</code>和上递操作<code>pushup</code>即可</p>
+<h4 id="section-代码">代码</h4>
+<blockquote>
+<p>注意看Node里面前缀和最小的更新</p>
+</blockquote>
+<pre class="hljs"><code><span class="hljs-keyword">struct</span> <span class="hljs-title class_">Node</span>{
+    <span class="hljs-type">int</span> val,mn;
+    Node <span class="hljs-keyword">operator</span> + (<span class="hljs-type">const</span> Node &amp;o) <span class="hljs-type">const</span> {<span class="hljs-comment">//o代表右儿子</span>
+        Node res;
+        res.val=val+o.val;
+        res.mn=<span class="hljs-built_in">min</span>(mn,val+o.mn);<span class="hljs-comment">//右边儿子要加上左边的前缀和</span>
+        <span class="hljs-keyword">return</span> res;
+    }
+};
+
+<span class="hljs-keyword">template</span>&lt;<span class="hljs-keyword">class</span> <span class="hljs-title class_">T</span>&gt; <span class="hljs-keyword">struct</span> <span class="hljs-title class_">Segt</span> {
+    <span class="hljs-keyword">struct</span> <span class="hljs-title class_">node</span> {
+        <span class="hljs-type">int</span> l, r;
+        T val;
+        <span class="hljs-type">int</span> lazy;
+    };
+    vector&lt;T&gt; w;
+    vector&lt;node&gt; t;
+
+    <span class="hljs-built_in">Segt</span>() {}
+    <span class="hljs-built_in">Segt</span>(string n) { <span class="hljs-built_in">init</span>(n); }
+    
+    <span class="hljs-meta">#<span class="hljs-keyword">define</span> GL (k &lt;&lt; 1)</span>
+    <span class="hljs-meta">#<span class="hljs-keyword">define</span> GR (k &lt;&lt; 1 | 1)</span>
+    
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">init</span><span class="hljs-params">(string &amp;s)</span> </span>{
+        <span class="hljs-type">int</span> n=s.<span class="hljs-built_in">size</span>()<span class="hljs-number">-1</span>;<span class="hljs-comment">//注意这里n要符合实际情况！</span>
+        t.<span class="hljs-built_in">resize</span>(n * <span class="hljs-number">4</span> + <span class="hljs-number">4</span>);
+        <span class="hljs-keyword">auto</span> build = [&amp;](<span class="hljs-keyword">auto</span> self, <span class="hljs-type">int</span> l, <span class="hljs-type">int</span> r, <span class="hljs-type">int</span> k = <span class="hljs-number">1</span>) {
+            t[k].l=l;
+            t[k].r=r;
+            t[k].lazy=<span class="hljs-number">0</span>;
+            
+            <span class="hljs-keyword">if</span> (l == r) {
+                t[k].val=Node{};
+                <span class="hljs-keyword">if</span>(s[l]==<span class="hljs-string">'A'</span>){
+                    t[k].val.val=<span class="hljs-number">1</span>;
+                    t[k].val.mn=<span class="hljs-number">1</span>;
+                }
+                <span class="hljs-keyword">else</span>{
+                    t[k].val.val=<span class="hljs-number">-1</span>;
+                    t[k].val.mn=<span class="hljs-number">-1</span>;
+                }
+                <span class="hljs-keyword">return</span>;
+            }
+
+            t[k].val=Node{};
+
+            <span class="hljs-type">int</span> mid = (l + r) / <span class="hljs-number">2</span>;
+            <span class="hljs-built_in">self</span>(self, l, mid, GL);
+            <span class="hljs-built_in">self</span>(self, mid + <span class="hljs-number">1</span>, r, GR);
+            <span class="hljs-built_in">pushup</span>(k);
+        };
+        <span class="hljs-built_in">build</span>(build, <span class="hljs-number">1</span>, n);
+    }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">pushup</span><span class="hljs-params">(<span class="hljs-type">int</span> k)</span> </span>{
+        <span class="hljs-keyword">auto</span> pushup = [&amp;](node &amp;p, node &amp;l, node &amp;r) { <span class="hljs-comment">/* 【在此更新上传函数】 */</span>
+            p.val=l.val+r.val;
+        };
+        <span class="hljs-built_in">pushup</span>(t[k], t[GL], t[GR]);
+    }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">modify</span><span class="hljs-params">(<span class="hljs-type">int</span> pos, <span class="hljs-type">char</span> val, <span class="hljs-type">int</span> k = <span class="hljs-number">1</span>)</span> </span>{ <span class="hljs-comment">// 单点修改</span>
+        <span class="hljs-keyword">if</span> (t[k].l == t[k].r) {
+            <span class="hljs-keyword">if</span>(val==<span class="hljs-string">'A'</span>){
+                t[k].val={<span class="hljs-number">1</span>,<span class="hljs-number">1</span>};
+            }
+            <span class="hljs-keyword">else</span>{
+                t[k].val={<span class="hljs-number">-1</span>,<span class="hljs-number">-1</span>};
+            }
+            <span class="hljs-keyword">return</span>;
+        }
+        
+        <span class="hljs-type">int</span> mid = (t[k].l + t[k].r) / <span class="hljs-number">2</span>;
+        <span class="hljs-keyword">if</span> (pos &lt;= mid) <span class="hljs-built_in">modify</span>(pos, val, GL);
+    	<span class="hljs-keyword">else</span> <span class="hljs-built_in">modify</span>(pos, val, GR);
+        <span class="hljs-built_in">pushup</span>(k);<span class="hljs-comment">//注意这里要上递</span>
+    }
+    <span class="hljs-function">T <span class="hljs-title">ask</span><span class="hljs-params">(<span class="hljs-type">int</span> l, <span class="hljs-type">int</span> r, <span class="hljs-type">int</span> k = <span class="hljs-number">1</span>)</span> </span>{ <span class="hljs-comment">// 区间询问</span>
+        <span class="hljs-keyword">if</span> (l &lt;= t[k].l &amp;&amp; t[k].r &lt;= r) {
+            <span class="hljs-keyword">return</span> t[k].val;
+        }
+        <span class="hljs-type">int</span> mid = (t[k].l + t[k].r) / <span class="hljs-number">2</span>;
+        Node ans{};
+        <span class="hljs-type">bool</span> st=<span class="hljs-number">0</span>;
+
+        <span class="hljs-keyword">if</span> (l &lt;= mid){
+            ans = <span class="hljs-built_in">ask</span>(l, r, GL);
+            st=<span class="hljs-number">1</span>;
+        }
+        <span class="hljs-keyword">if</span> (mid &lt; r){
+            Node right=<span class="hljs-built_in">ask</span>(l,r,GR);
+            <span class="hljs-keyword">if</span>(st) ans=ans+right;
+            <span class="hljs-keyword">else</span> ans =right;
+        }
+        <span class="hljs-keyword">return</span> ans;
+    }
+};
+
+<span class="hljs-type">int</span> n;
+string s;
+<span class="hljs-type">int</span> q;
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">solve</span><span class="hljs-params">()</span></span>{
+    cin&gt;&gt;n;
+    cin&gt;&gt;s;
+    s=<span class="hljs-string">' '</span>+s;
+    cin&gt;&gt;q;
+    <span class="hljs-function">Segt&lt;Node&gt; <span class="hljs-title">seg</span><span class="hljs-params">(s)</span></span>;
+    <span class="hljs-keyword">while</span>(q--){
+        <span class="hljs-type">int</span> op;
+        cin&gt;&gt;op;
+        <span class="hljs-keyword">if</span>(op==<span class="hljs-number">1</span>){
+            <span class="hljs-type">int</span> i;<span class="hljs-type">char</span> ch;
+            cin&gt;&gt;i&gt;&gt;ch;
+            seg.<span class="hljs-built_in">modify</span>(i,ch);
+        }
+        <span class="hljs-keyword">else</span>{
+            <span class="hljs-type">int</span> l,r;
+            cin&gt;&gt;l&gt;&gt;r;
+            <span class="hljs-type">int</span> ans=seg.<span class="hljs-built_in">ask</span>(l,r).mn;
+            <span class="hljs-keyword">if</span>(ans&lt;<span class="hljs-number">0</span>) No;
+            <span class="hljs-keyword">else</span> Yes;
+        }
+    }
+    
+}
+</code></pre>
+</div>
+</article><aside class="toc"><details open><summary>本文目录</summary><ol><li class="level-2"><a href="#section-%E9%A2%98%E7%9B%AE%E7%A7%AF%E7%B4%AF">题目积累</a></li><li class="level-3"><a href="#section-div1-c-double-rift-dial">[div1 C] Double-Rift Dial</a></li><li class="level-3"><a href="#section-%E7%89%9B%E5%AE%A2%E5%91%A8%E8%B5%9B-f-%E5%B0%8F%E6%9C%88%E7%9A%84%E7%BA%B8%E5%B8%A6">[牛客周赛 F] 小月的纸带</a></li><li class="level-3"><a href="#section-2026%E6%9D%AD%E7%94%B5%E6%9A%91%E6%9C%9F%E5%A4%9A%E6%A0%A110-%E6%81%8B%E6%81%8B%E7%9A%84%E5%BA%8F%E5%88%97">[2026杭电暑期多校10] 恋恋的序列</a></li><li class="level-3"><a href="#section-abc-a-ab-insertion">[ABC] A/AB Insertion</a></li></ol></details></aside></div></div></main>
+<footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a href="https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io">GitHub 仓库</a></div></footer>
+</body></html>

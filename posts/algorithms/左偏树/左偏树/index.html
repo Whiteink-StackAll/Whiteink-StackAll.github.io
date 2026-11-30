@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>左偏树（可并堆） · White Ink</title>
+<meta name="description" content="需要维护多个集合">
+<meta property="og:title" content="左偏树（可并堆）"><meta property="og:description" content="需要维护多个集合">
+<meta property="og:image" content="https://whiteink-stackall.github.io/ink/cover.webp">
+<link rel="icon" type="image/png" href="/ink/mark.png">
+<script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="/ink/style.css">
+<link rel="stylesheet" href="/ink/katex.min.css">
+<script src="/ink/site.js" defer></script>
+</head><body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="/"><img src="/ink/mark.png" alt="" width="34" height="34">White Ink</a>
+<nav aria-label="主导航"><a href="/">首页</a><a href="/#topics">分类</a><a href="/archives/">归档</a></nav>
+<div class="header-tools"><form class="search" action="/archives/" role="search"><input type="search" name="q" aria-label="搜索文章" placeholder="搜索文章"><button aria-label="提交搜索">⌕</button></form><button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button></div>
+</div></header>
+<main id="main" tabindex="-1"><div class="wrap page">
+<div class="breadcrumbs"><a href="/">首页</a> <span aria-hidden="true">/</span> <a href="/topics/algorithms/">算法竞赛</a></div>
+<div class="reading with-toc"><article class="article">
+<header class="article-head"><h1>左偏树（可并堆）</h1></header>
+<div class="file-actions"><a class="primary" href="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E5%B7%A6%E5%81%8F%E6%A0%91/%E5%B7%A6%E5%81%8F%E6%A0%91.pdf">打开 PDF</a><a href="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E5%B7%A6%E5%81%8F%E6%A0%91/%E5%B7%A6%E5%81%8F%E6%A0%91.pdf" download>下载 PDF</a></div>
+<div class="prose"><h2 id="section-可实现的功能">可实现的功能</h2>
+<p>需要维护<strong>多个集合</strong></p>
+<p>每个集合都要能<strong>快速查询最值、删除最值</strong></p>
+<p>并且集合之间会不断发生<strong>合并</strong></p>
+<h2 id="section-模版代码">模版代码</h2>
+<pre class="hljs"><code><span class="hljs-keyword">template</span> &lt;<span class="hljs-keyword">typename</span> T, <span class="hljs-keyword">typename</span> Compare = less&lt;T&gt;, <span class="hljs-type">int</span> MAXN = <span class="hljs-number">500005</span>&gt;
+<span class="hljs-keyword">struct</span> LeftistHeap {
+    <span class="hljs-keyword">struct</span> Node {
+        T val;
+        <span class="hljs-type">int</span> ls, rs;
+        <span class="hljs-type">int</span> dist;
+    };
+
+    vector&lt;Node&gt; tr;
+    <span class="hljs-type">int</span> tot;
+    Compare cmp;
+
+    <span class="hljs-built_in">LeftistHeap</span>() : <span class="hljs-built_in">tot</span>(<span class="hljs-number">0</span>) {
+        tr.<span class="hljs-built_in">reserve</span>(MAXN);
+        tr.<span class="hljs-built_in">push_back</span>({<span class="hljs-built_in">T</span>(), <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>}); <span class="hljs-comment">// 哨兵节点</span>
+    }
+
+    <span class="hljs-built_in">LeftistHeap</span>(Compare c) : <span class="hljs-built_in">tot</span>(<span class="hljs-number">0</span>), <span class="hljs-built_in">cmp</span>(c) {
+        tr.<span class="hljs-built_in">reserve</span>(MAXN);
+        tr.<span class="hljs-built_in">push_back</span>({<span class="hljs-built_in">T</span>(), <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>});
+    }
+
+    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">newnode</span><span class="hljs-params">(<span class="hljs-type">const</span> T&amp; val)</span> </span>{
+        ++tot;
+        tr.<span class="hljs-built_in">push_back</span>({val, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>});
+        <span class="hljs-keyword">return</span> (<span class="hljs-type">int</span>)tr.<span class="hljs-built_in">size</span>() - <span class="hljs-number">1</span>;
+    }
+
+    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">merge</span><span class="hljs-params">(<span class="hljs-type">int</span> x, <span class="hljs-type">int</span> y)</span> </span>{
+        <span class="hljs-keyword">if</span> (!x || !y) <span class="hljs-keyword">return</span> x | y;
+        <span class="hljs-keyword">if</span> (<span class="hljs-built_in">cmp</span>(tr[y].val, tr[x].val)) <span class="hljs-built_in">swap</span>(x, y);
+        tr[x].rs = <span class="hljs-built_in">merge</span>(tr[x].rs, y);
+        <span class="hljs-keyword">if</span> (tr[tr[x].ls].dist &lt; tr[tr[x].rs].dist)
+            <span class="hljs-built_in">swap</span>(tr[x].ls, tr[x].rs);
+        tr[x].dist = tr[tr[x].rs].dist + <span class="hljs-number">1</span>;
+        <span class="hljs-keyword">return</span> x;
+    }
+
+    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">push</span><span class="hljs-params">(<span class="hljs-type">int</span> root, <span class="hljs-type">const</span> T&amp; val)</span> </span>{
+        <span class="hljs-keyword">return</span> <span class="hljs-built_in">merge</span>(root, newnode(val));
+    }
+
+    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">pop</span><span class="hljs-params">(<span class="hljs-type">int</span> root)</span> </span>{
+        <span class="hljs-keyword">return</span> <span class="hljs-built_in">merge</span>(tr[root].ls, tr[root].rs);
+    }
+
+    <span class="hljs-function">T <span class="hljs-title">top</span><span class="hljs-params">(<span class="hljs-type">int</span> root)</span> <span class="hljs-type">const</span> </span>{
+        <span class="hljs-keyword">return</span> tr[root].val;
+    }
+
+    <span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">empty</span><span class="hljs-params">(<span class="hljs-type">int</span> root)</span> <span class="hljs-type">const</span> </span>{
+        <span class="hljs-keyword">return</span> root == <span class="hljs-number">0</span>;
+    }
+};
+</code></pre>
+<h3 id="section-compare-自定义比较器写法"><code>Compare</code> 自定义比较器写法</h3>
+<pre class="hljs"><code><span class="hljs-keyword">struct</span> <span class="hljs-title class_">Item</span> {
+    <span class="hljs-type">int</span> val, id;
+};
+
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">ItemCmp</span> {
+    <span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">operator</span><span class="hljs-params">()</span><span class="hljs-params">(<span class="hljs-type">const</span> Item&amp; a, <span class="hljs-type">const</span> Item&amp; b)</span> <span class="hljs-type">const</span> </span>{
+        <span class="hljs-keyword">if</span> (a.val != b.val) <span class="hljs-keyword">return</span> a.val &lt; b.val; <span class="hljs-comment">// 按val小根堆</span>
+        <span class="hljs-keyword">return</span> a.id &lt; b.id;
+    }
+};
+
+<span class="hljs-comment">// 使用</span>
+LeftistHeap&lt;Item, ItemCmp&gt; heap;
+</code></pre>
+<p>或使用<strong>lambda函数</strong>：使用<code>decltype</code></p>
+<pre class="hljs"><code>vector&lt;<span class="hljs-type">int</span>&gt; depth;
+<span class="hljs-keyword">auto</span> cmp = [&amp;](<span class="hljs-type">int</span> a, <span class="hljs-type">int</span> b) {
+    <span class="hljs-keyword">return</span> depth[a] &gt; depth[b];
+};
+<span class="hljs-function">LeftistHeap&lt;<span class="hljs-type">int</span>, <span class="hljs-title">decltype</span><span class="hljs-params">(cmp)</span>&gt; <span class="hljs-title">heap</span><span class="hljs-params">(cmp)</span></span>;
+</code></pre>
+<h2 id="section-题目积累">题目积累</h2>
+<h3 id="section-2026牛客暑期多校3-tree-zip">【2026牛客暑期多校3】Tree.zip</h3>
+<p><a href="https://ac.nowcoder.com/acm/contest/133878/J">https://ac.nowcoder.com/acm/contest/133878/J</a></p>
+<h4 id="section-题目大意">题目大意</h4>
+<p>原树以 1 为根。</p>
+<p>需要构造一棵新树，其中每个点的父亲只能是它在原树中的严格<strong>祖先</strong>；（这里不是父亲）</p>
+<p>每条约束 (u,v) 要求 v 仍是 u 在新树中的祖先。</p>
+<p>目标是<strong>最小化</strong>新树的<strong>深度和</strong>。</p>
+<h4 id="section-思路">思路</h4>
+<p>为每个点<code>x</code>维护一个约束条件集合<code>need[x]</code>，在<code>need[x]</code>内的所有点都需要是<code>x</code>在新树中的祖先</p>
+<p>若当前处理点<code>u</code>:</p>
+<p>（1）若约束条件<code>need[x]</code>为空，新树中直接连接根节点1 -&gt; 深度和最小</p>
+<p>（2）否则，取<code>need[x]</code>中深度最大的点<code>deep</code>，让他成为u的父亲，然后需要删掉等于<code>deep</code>的重复要求，然后把约束条件往上合并 -&gt; 才能比较好的满足题目中“v 仍是 u 在新树中的祖先”的条件</p>
+<h4 id="section-ac代码">AC代码</h4>
+<pre class="hljs"><code><span class="hljs-type">int</span> n,q;
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">solve</span><span class="hljs-params">()</span></span>{
+    cin&gt;&gt;n&gt;&gt;q;
+    <span class="hljs-function">vector&lt;<span class="hljs-type">int</span>&gt; <span class="hljs-title">fa</span><span class="hljs-params">(n<span class="hljs-number">+1</span>,<span class="hljs-number">0</span>)</span>,<span class="hljs-title">dep</span><span class="hljs-params">(n<span class="hljs-number">+1</span>,<span class="hljs-number">-1</span>)</span></span>;
+    fa[<span class="hljs-number">1</span>]=<span class="hljs-number">-1</span>;dep[<span class="hljs-number">1</span>]=<span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">2</span>;i&lt;=n;i++){
+        cin&gt;&gt;fa[i];
+        dep[i]=dep[fa[i]]<span class="hljs-number">+1</span>;
+    }
+    <span class="hljs-keyword">auto</span> cmp = [&amp;](<span class="hljs-type">int</span> a, <span class="hljs-type">int</span> b) {
+        <span class="hljs-keyword">return</span> dep[a] &gt; dep[b];
+    };
+    <span class="hljs-function">LeftistHeap&lt;<span class="hljs-type">int</span>, <span class="hljs-title">decltype</span><span class="hljs-params">(cmp)</span>&gt; <span class="hljs-title">heap</span><span class="hljs-params">(cmp)</span></span>;
+    <span class="hljs-function">vector&lt;<span class="hljs-type">int</span>&gt; <span class="hljs-title">nheap</span><span class="hljs-params">(n<span class="hljs-number">+1</span>,<span class="hljs-number">0</span>)</span></span>;<span class="hljs-comment">//存储need[x]的堆索引</span>
+    <span class="hljs-comment">//约束条件</span>
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">1</span>;i&lt;=q;i++){
+        <span class="hljs-type">int</span> u,v;<span class="hljs-comment">//v是父亲</span>
+        cin&gt;&gt;u&gt;&gt;v;
+        nheap[u]=heap.<span class="hljs-built_in">merge</span>(nheap[u],heap.newnode(v));<span class="hljs-comment">//将v加入need[u]：插入到heap(u)这个堆里</span>
+    }
+    <span class="hljs-comment">//按原树深度从下到上</span>
+    <span class="hljs-function">vector&lt;PII&gt; <span class="hljs-title">pos</span><span class="hljs-params">(n<span class="hljs-number">+1</span>)</span></span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">1</span>;i&lt;=n;i++){
+        pos[i]={dep[i],i};
+    }
+    <span class="hljs-built_in">sort</span>(pos.<span class="hljs-built_in">begin</span>()<span class="hljs-number">+1</span>,pos.<span class="hljs-built_in">end</span>(),[&amp;](PII x,PII y)-&gt;<span class="hljs-type">bool</span>{
+        <span class="hljs-keyword">if</span>(x.fi!=y.fi) <span class="hljs-keyword">return</span> x.fi&gt;y.fi;
+        <span class="hljs-keyword">return</span> x.sc&lt;y.sc;
+    });
+    <span class="hljs-function">vector&lt;<span class="hljs-type">int</span>&gt; <span class="hljs-title">nfa</span><span class="hljs-params">(n<span class="hljs-number">+1</span>,<span class="hljs-number">1</span>)</span></span>;<span class="hljs-comment">//存每个点新父亲，初始都指向1</span>
+    nfa[<span class="hljs-number">1</span>]=<span class="hljs-number">-1</span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">1</span>;i&lt;=n;i++){
+        <span class="hljs-type">int</span> u=pos[i].sc;
+        <span class="hljs-keyword">if</span>(u==<span class="hljs-number">1</span>) <span class="hljs-keyword">continue</span>;
+        <span class="hljs-type">int</span> root=nheap[u];<span class="hljs-comment">//当前堆的索引</span>
+        <span class="hljs-comment">//如果没有约束条件</span>
+        <span class="hljs-keyword">if</span>(heap.<span class="hljs-built_in">empty</span>(root)){
+            nfa[u]=<span class="hljs-number">1</span>;
+            <span class="hljs-keyword">continue</span>;
+        }
+        <span class="hljs-comment">//找到当前在约束条件里的最深的节点</span>
+        <span class="hljs-type">int</span> deep=heap.<span class="hljs-built_in">top</span>(root);
+        nfa[u]=deep;
+        <span class="hljs-comment">//弹出所有重复约束：因为是最大堆所以会从头开始弹 不会很多次</span>
+        <span class="hljs-keyword">while</span>(!heap.<span class="hljs-built_in">empty</span>(root) &amp;&amp; heap.<span class="hljs-built_in">top</span>(root)==deep){
+            root=heap.<span class="hljs-built_in">pop</span>(root);<span class="hljs-comment">//返回的是新的堆根节点</span>
+        }   
+        <span class="hljs-comment">//合并约束条件到他父亲节点</span>
+        <span class="hljs-keyword">if</span>(!heap.<span class="hljs-built_in">empty</span>(root)){
+            nheap[deep]=heap.<span class="hljs-built_in">merge</span>(nheap[deep],root);
+        }
+    }   
+    <span class="hljs-comment">//计算新树深度：要从原树深度从小到大，以防没统计过</span>
+    <span class="hljs-built_in">sort</span>(pos.<span class="hljs-built_in">begin</span>()<span class="hljs-number">+1</span>,pos.<span class="hljs-built_in">end</span>(),[&amp;](PII x,PII y)-&gt;<span class="hljs-type">bool</span>{
+        <span class="hljs-keyword">if</span>(x.fi!=y.fi) <span class="hljs-keyword">return</span> x.fi&lt;y.fi;
+        <span class="hljs-keyword">return</span> x.sc&lt;y.sc;
+    });
+    <span class="hljs-function">vector&lt;<span class="hljs-type">int</span>&gt; <span class="hljs-title">ndep</span><span class="hljs-params">(n<span class="hljs-number">+1</span>,<span class="hljs-number">0</span>)</span></span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">2</span>;i&lt;=n;i++){
+        <span class="hljs-type">int</span> u=pos[i].sc;
+        ndep[u]=ndep[nfa[u]]<span class="hljs-number">+1</span>;
+    }
+    i64 ans=<span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">2</span>;i&lt;=n;i++){
+        ans+=ndep[i];
+    }
+    cout&lt;&lt;ans&lt;&lt;endl;
+}
+</code></pre>
+</div>
+</article><aside class="toc"><details open><summary>本文目录</summary><ol><li class="level-2"><a href="#section-%E5%8F%AF%E5%AE%9E%E7%8E%B0%E7%9A%84%E5%8A%9F%E8%83%BD">可实现的功能</a></li><li class="level-2"><a href="#section-%E6%A8%A1%E7%89%88%E4%BB%A3%E7%A0%81">模版代码</a></li><li class="level-3"><a href="#section-compare-%E8%87%AA%E5%AE%9A%E4%B9%89%E6%AF%94%E8%BE%83%E5%99%A8%E5%86%99%E6%B3%95">Compare 自定义比较器写法</a></li><li class="level-2"><a href="#section-%E9%A2%98%E7%9B%AE%E7%A7%AF%E7%B4%AF">题目积累</a></li><li class="level-3"><a href="#section-2026%E7%89%9B%E5%AE%A2%E6%9A%91%E6%9C%9F%E5%A4%9A%E6%A0%A13-tree-zip">【2026牛客暑期多校3】Tree.zip</a></li></ol></details></aside></div></div></main>
+<footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a href="https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io">GitHub 仓库</a></div></footer>
+</body></html>

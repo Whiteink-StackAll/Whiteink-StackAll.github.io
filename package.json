@@ -1,0 +1,25 @@
+{
+  "name": "white-ink-blog",
+  "version": "1.0.0",
+  "description": "White Ink GitHub Pages blog",
+  "scripts": {
+    "build": "node site/build.mjs",
+    "import": "node site/import.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io/issues"
+  },
+  "homepage": "https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io#readme",
+  "dependencies": {
+    "@mdit/plugin-katex": "1.2.1",
+    "cheerio": "1.2.0",
+    "highlight.js": "11.12.0",
+    "katex": "0.19.1",
+    "markdown-it": "15.0.3"
+  },
+  "private": true
+}

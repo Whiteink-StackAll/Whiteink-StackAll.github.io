@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kruskal重构树 · White Ink</title>
+<meta name="description" content="首先根据Kruskal构造最小生成树">
+<meta property="og:title" content="Kruskal重构树"><meta property="og:description" content="首先根据Kruskal构造最小生成树">
+<meta property="og:image" content="https://whiteink-stackall.github.io/ink/cover.webp">
+<link rel="icon" type="image/png" href="/ink/mark.png">
+<script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="/ink/style.css">
+<link rel="stylesheet" href="/ink/katex.min.css">
+<script src="/ink/site.js" defer></script>
+</head><body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="/"><img src="/ink/mark.png" alt="" width="34" height="34">White Ink</a>
+<nav aria-label="主导航"><a href="/">首页</a><a href="/#topics">分类</a><a href="/archives/">归档</a></nav>
+<div class="header-tools"><form class="search" action="/archives/" role="search"><input type="search" name="q" aria-label="搜索文章" placeholder="搜索文章"><button aria-label="提交搜索">⌕</button></form><button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button></div>
+</div></header>
+<main id="main" tabindex="-1"><div class="wrap page">
+<div class="breadcrumbs"><a href="/">首页</a> <span aria-hidden="true">/</span> <a href="/topics/algorithms/">算法竞赛</a></div>
+<div class="reading with-toc"><article class="article">
+<header class="article-head"><h1>Kruskal重构树</h1></header>
+<div class="file-actions"><a class="primary" href="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/Kruskal%E9%87%8D%E6%9E%84%E6%A0%91/Kruskal%E9%87%8D%E6%9E%84%E6%A0%91.pdf">打开 PDF</a><a href="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/Kruskal%E9%87%8D%E6%9E%84%E6%A0%91/Kruskal%E9%87%8D%E6%9E%84%E6%A0%91.pdf" download>下载 PDF</a></div>
+<div class="prose"><h2 id="section-概念">概念</h2>
+<p>首先根据Kruskal构造<strong>最小生成树</strong></p>
+<p>然后把最小生成树上的边从小到大取出来，构造新节点，形成<strong>二叉树</strong>-&gt;这个就叫做Kruskal重构树</p>
+<h4 id="section-举例">举例</h4>
+<p>一个无向带权图</p>
+<p><img src="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/Kruskal%E9%87%8D%E6%9E%84%E6%A0%91/image/1.png" alt="" loading="lazy" decoding="async"></p>
+<p>最小生成树</p>
+<p><img src="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/Kruskal%E9%87%8D%E6%9E%84%E6%A0%91/image/2.png" alt="" loading="lazy" decoding="async"></p>
+<p>按边权<strong>从小到大排序</strong>，按以下规则构造二叉树</p>
+<p><img src="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/Kruskal%E9%87%8D%E6%9E%84%E6%A0%91/image/3.png" alt="" loading="lazy" decoding="async">
+<img src="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/Kruskal%E9%87%8D%E6%9E%84%E6%A0%91/image/4.png" alt="" loading="lazy" decoding="async"></p>
+<p>这个就是<strong>Kruskal重构树</strong>
+<img src="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/Kruskal%E9%87%8D%E6%9E%84%E6%A0%91/image/5.png" alt="" loading="lazy" decoding="async"></p>
+<p>是一个<strong>二叉树，大根堆</strong></p>
+<h2 id="section-性质">性质</h2>
+<p>（1）原图中<strong>两个点间所有路径上的边最大权值的最小值</strong></p>
+<p>= 最小生成树上<strong>两点简单路径的边最大权值</strong></p>
+<p>= Kruskal 重构树上<strong>两点 LCA 的点权</strong></p>
+<p>-&gt; 可以在<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>l</mi><mi>o</mi><mi>g</mi><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(logn)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mord mathnormal">o</span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span>查询该问题</p>
+<p>（2）点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> 到其他点的简单路径上的边<strong>最大权值的最小值 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mi>v</mi><mi>a</mi><mi>l</mi></mrow><annotation encoding="application/x-tex">\leq val</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span></span></span></span></strong> 的所有点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span>：</p>
+<p>都在 Kruskal 重构树上的<strong>某一棵子树内</strong>，且恰好为该子树的<strong>所有叶节点</strong></p>
+<p>子树的<strong>根节点</strong>： <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> 到根的路径上权值 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mi>v</mi><mi>a</mi><mi>l</mi></mrow><annotation encoding="application/x-tex">\leq val</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span></span></span></span> 的<strong>最浅</strong>的节点</p>
+<p>（3）如果是最小权值最大值，那么做最大生成树即可：权值从大到小排序</p>
+<h2 id="section-板子">板子</h2>
+<p>注意这里的LCA只能用<strong>倍增法</strong>，以方便的解决图不连通问题的情况</p>
+<pre class="hljs"><code><span class="hljs-keyword">struct</span> <span class="hljs-title class_">DSU</span> {
+    vector&lt;<span class="hljs-type">int</span>&gt; fa;
+    <span class="hljs-built_in">DSU</span>(<span class="hljs-type">int</span> n) : <span class="hljs-built_in">fa</span>(n + <span class="hljs-number">1</span>) {
+        <span class="hljs-built_in">iota</span>(fa.<span class="hljs-built_in">begin</span>(), fa.<span class="hljs-built_in">end</span>(), <span class="hljs-number">0</span>);
+    }
+    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">get</span><span class="hljs-params">(<span class="hljs-type">int</span> x)</span> </span>{
+        <span class="hljs-keyword">while</span> (x != fa[x]) {
+            x = fa[x] = fa[fa[x]];
+        }
+        <span class="hljs-keyword">return</span> x;
+    }
+    <span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">merge</span><span class="hljs-params">(<span class="hljs-type">int</span> x, <span class="hljs-type">int</span> y)</span> </span>{ <span class="hljs-comment">// 设x是y的祖先</span>
+        x = <span class="hljs-built_in">get</span>(x), y = <span class="hljs-built_in">get</span>(y);
+        <span class="hljs-keyword">if</span> (x == y) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+        fa[y] = x;
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+    }
+    <span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">same</span><span class="hljs-params">(<span class="hljs-type">int</span> x, <span class="hljs-type">int</span> y)</span> </span>{
+        <span class="hljs-keyword">return</span> <span class="hljs-built_in">get</span>(x) == <span class="hljs-built_in">get</span>(y);
+    }
+};
+
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Tree</span> {
+    <span class="hljs-keyword">using</span> TII = tuple&lt;<span class="hljs-type">int</span>, <span class="hljs-type">int</span>, <span class="hljs-type">int</span>&gt;;
+    <span class="hljs-type">int</span> n, tot;                          <span class="hljs-comment">// 重构树节点总数</span>
+    priority_queue&lt;TII, vector&lt;TII&gt;, greater&lt;TII&gt;&gt; ver;
+
+    vector&lt;<span class="hljs-type">int</span>&gt; val;                     <span class="hljs-comment">// 节点权值（叶子为0或默认值，内部节点为边权）</span>
+    vector&lt;<span class="hljs-type">int</span>&gt; lc, rc;                  <span class="hljs-comment">// 左右儿子（重构树是二叉树）</span>
+    vector&lt;vector&lt;<span class="hljs-type">int</span>&gt;&gt; adj;             <span class="hljs-comment">// 邻接表形式的重构树</span>
+
+    <span class="hljs-built_in">Tree</span>(<span class="hljs-type">int</span> n) : <span class="hljs-built_in">n</span>(n), <span class="hljs-built_in">tot</span>(n) {
+        <span class="hljs-type">int</span> max_nodes = <span class="hljs-number">2</span> * n + <span class="hljs-number">1</span>;       
+        val.<span class="hljs-built_in">resize</span>(max_nodes);
+        lc.<span class="hljs-built_in">resize</span>(max_nodes);
+        rc.<span class="hljs-built_in">resize</span>(max_nodes);
+        adj.<span class="hljs-built_in">resize</span>(max_nodes);
+    }
+
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">add</span><span class="hljs-params">(<span class="hljs-type">int</span> x, <span class="hljs-type">int</span> y, <span class="hljs-type">int</span> w)</span> </span>{
+        ver.<span class="hljs-built_in">emplace</span>(w, x, y);
+    }
+
+    <span class="hljs-comment">// 构建 Kruskal 重构树，返回根节点编号；若图不连通返回 -1</span>
+    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">kruskal</span><span class="hljs-params">()</span> </span>{
+        <span class="hljs-function">DSU <span class="hljs-title">dsu</span><span class="hljs-params">(<span class="hljs-number">2</span> * n)</span></span>;   
+        <span class="hljs-type">int</span> cnt = <span class="hljs-number">0</span>;
+        tot = n;          
+
+        <span class="hljs-keyword">while</span> (!ver.<span class="hljs-built_in">empty</span>()) {
+            <span class="hljs-keyword">auto</span> [w, x, y] = ver.<span class="hljs-built_in">top</span>();
+            ver.<span class="hljs-built_in">pop</span>();
+            <span class="hljs-keyword">if</span> (dsu.<span class="hljs-built_in">same</span>(x, y)) <span class="hljs-keyword">continue</span>;
+
+            <span class="hljs-type">int</span> u = dsu.<span class="hljs-built_in">get</span>(x);
+            <span class="hljs-type">int</span> v = dsu.<span class="hljs-built_in">get</span>(y);
+
+            ++tot;
+            val[tot] = w;
+            lc[tot] = u;
+            rc[tot] = v;
+
+            <span class="hljs-comment">// 建立双向边</span>
+            adj[tot].<span class="hljs-built_in">push_back</span>(u);
+            adj[u].<span class="hljs-built_in">push_back</span>(tot);
+            adj[tot].<span class="hljs-built_in">push_back</span>(v);
+            adj[v].<span class="hljs-built_in">push_back</span>(tot);
+
+            dsu.fa[u] = tot;
+            dsu.fa[v] = tot;
+            dsu.fa[tot] = tot;   
+
+            ++cnt;
+        }
+
+        <span class="hljs-keyword">if</span> (cnt &lt; n - <span class="hljs-number">1</span>) <span class="hljs-keyword">return</span> <span class="hljs-number">-1</span>;  <span class="hljs-comment">// 原图不连通，无法建树</span>
+        <span class="hljs-keyword">return</span> tot;                  <span class="hljs-comment">// 根为最后创建的节点</span>
+    }
+};
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">HLD</span> {
+    <span class="hljs-type">int</span> n;
+    vector&lt;vector&lt;<span class="hljs-type">int</span>&gt;&gt; ver, val;
+    vector&lt;<span class="hljs-type">int</span>&gt; lg, dep;
+    <span class="hljs-built_in">HLD</span>(<span class="hljs-type">int</span> n) {
+        <span class="hljs-keyword">this</span>-&gt;n = n;
+        ver.<span class="hljs-built_in">resize</span>(n + <span class="hljs-number">1</span>);
+        val.<span class="hljs-built_in">resize</span>(n + <span class="hljs-number">1</span>, <span class="hljs-built_in">vector</span>&lt;<span class="hljs-type">int</span>&gt;(<span class="hljs-number">30</span>));
+        lg.<span class="hljs-built_in">resize</span>(n + <span class="hljs-number">1</span>);
+        dep.<span class="hljs-built_in">resize</span>(n + <span class="hljs-number">1</span>);
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">1</span>; i &lt;= n; i++) { <span class="hljs-comment">//预处理 log</span>
+            lg[i] = lg[i - <span class="hljs-number">1</span>] + (<span class="hljs-number">1</span> &lt;&lt; lg[i - <span class="hljs-number">1</span>] == i);
+        }
+    }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">add</span><span class="hljs-params">(<span class="hljs-type">int</span> x, <span class="hljs-type">int</span> y)</span> </span>{ <span class="hljs-comment">// 建立双向边</span>
+        ver[x].<span class="hljs-built_in">push_back</span>(y);
+        ver[y].<span class="hljs-built_in">push_back</span>(x);
+    }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">dfs</span><span class="hljs-params">(<span class="hljs-type">int</span> x, <span class="hljs-type">int</span> fa)</span> </span>{
+        val[x][<span class="hljs-number">0</span>] = fa; <span class="hljs-comment">// 储存 x 的父节点</span>
+        dep[x] = dep[fa] + <span class="hljs-number">1</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">1</span>; i &lt;= lg[dep[x]]; i++) {
+            val[x][i] = val[val[x][i - <span class="hljs-number">1</span>]][i - <span class="hljs-number">1</span>];
+        }
+        <span class="hljs-keyword">for</span> (<span class="hljs-keyword">auto</span> y : ver[x]) {
+            <span class="hljs-keyword">if</span> (y == fa) <span class="hljs-keyword">continue</span>;
+            <span class="hljs-built_in">dfs</span>(y, x);
+        }
+    }
+    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">lca</span><span class="hljs-params">(<span class="hljs-type">int</span> x, <span class="hljs-type">int</span> y)</span> </span>{
+        <span class="hljs-keyword">if</span> (dep[x] &lt; dep[y]) <span class="hljs-built_in">swap</span>(x, y);
+        <span class="hljs-keyword">while</span> (dep[x] &gt; dep[y]) {
+            x = val[x][lg[dep[x] - dep[y]] - <span class="hljs-number">1</span>];
+        }
+        <span class="hljs-keyword">if</span> (x == y) <span class="hljs-keyword">return</span> x;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> k = lg[dep[x]] - <span class="hljs-number">1</span>; k &gt;= <span class="hljs-number">0</span>; k--) {
+            <span class="hljs-keyword">if</span> (val[x][k] == val[y][k]) <span class="hljs-keyword">continue</span>;
+            x = val[x][k];
+            y = val[y][k];
+        }
+        <span class="hljs-keyword">return</span> val[x][<span class="hljs-number">0</span>];
+    }
+    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">clac</span><span class="hljs-params">(<span class="hljs-type">int</span> x, <span class="hljs-type">int</span> y)</span> </span>{ <span class="hljs-comment">// 倍增查询两点间距离</span>
+        <span class="hljs-keyword">return</span> dep[x] + dep[y] - <span class="hljs-number">2</span> * dep[<span class="hljs-built_in">lca</span>(x, y)];
+    }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">work</span><span class="hljs-params">(<span class="hljs-type">int</span> root = <span class="hljs-number">1</span>)</span> </span>{ <span class="hljs-comment">// 在此初始化</span>
+        <span class="hljs-built_in">dfs</span>(root, <span class="hljs-number">0</span>);
+    }
+};
+</code></pre>
+<h2 id="section-题目积累">题目积累</h2>
+<h3 id="section-模版题-最小瓶颈路">【模版题】最小瓶颈路</h3>
+<p>Kruskal+LCA，时间复杂度<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>m</mi><mi>l</mi><mi>o</mi><mi>g</mi><mi>m</mi><mo>+</mo><mi>n</mi><mi>l</mi><mi>o</mi><mi>g</mi><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(mlogm+nlogn)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal">m</span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mord mathnormal">o</span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">n</span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mord mathnormal">o</span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span></p>
+<h4 id="section-ac代码">AC代码</h4>
+<pre class="hljs"><code>int n,m,k;
+void solve(){
+    cin&gt;&gt;n&gt;&gt;m&gt;&gt;k;
+    Tree tree(n);
+    for(int i=1;i&lt;=m;i++){
+        int x,y,d;
+        cin&gt;&gt;x&gt;&gt;y&gt;&gt;d;
+        tree.add(x,y,d);
+    }
+    tree.kruskal();
+    HLD hld(tree.tot);
+    hld.ver=tree.adj;
+    hld.work(tree.tot);
+    while(k--){
+        int a,b;
+        cin&gt;&gt;a&gt;&gt;b;
+        int pos=hld.lca(a,b);
+        int ans=tree.val[pos];
+        cout&lt;&lt;ans&lt;&lt;endl;
+    }
+}
+</code></pre>
+<h2 id="section-致谢">致谢</h2>
+<p><a href="https://www.luogu.com.cn/article/jsyjaruc">洛谷博客</a></p>
+<p><a href="https://oi-wiki.org/graph/mst/#kruskal-%E9%87%8D%E6%9E%84%E6%A0%91">OIWiki</a></p>
+</div>
+</article><aside class="toc"><details open><summary>本文目录</summary><ol><li class="level-2"><a href="#section-%E6%A6%82%E5%BF%B5">概念</a></li><li class="level-2"><a href="#section-%E6%80%A7%E8%B4%A8">性质</a></li><li class="level-2"><a href="#section-%E6%9D%BF%E5%AD%90">板子</a></li><li class="level-2"><a href="#section-%E9%A2%98%E7%9B%AE%E7%A7%AF%E7%B4%AF">题目积累</a></li><li class="level-3"><a href="#section-%E6%A8%A1%E7%89%88%E9%A2%98-%E6%9C%80%E5%B0%8F%E7%93%B6%E9%A2%88%E8%B7%AF">【模版题】最小瓶颈路</a></li><li class="level-2"><a href="#section-%E8%87%B4%E8%B0%A2">致谢</a></li></ol></details></aside></div></div></main>
+<footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a href="https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io">GitHub 仓库</a></div></footer>
+</body></html>
