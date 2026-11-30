@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建模与仿真 · White Ink</title>
+<meta name="description" content="执行器，传感器，控制系统，环境">
+<meta property="og:title" content="建模与仿真"><meta property="og:description" content="执行器，传感器，控制系统，环境">
+<meta property="og:image" content="https://whiteink-stackall.github.io/ink/cover.webp">
+<link rel="icon" href="/favicon.ico?v=avatar" type="image/x-icon">
+<script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="/ink/style.css?v=django">
+<link rel="stylesheet" href="/ink/theme.css?v=1">
+
+<link rel="stylesheet" href="/ink/katex.min.css">
+<script src="/ink/site.js" defer></script>
+<script src="/ink/effects.js" defer></script>
+<script src="/ink/cursor-trail.js" defer></script>
+<script type="module" src="/ink/search-dropdown.mjs"></script>
+</head>
+<body class="page-">
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="/about/" aria-label="White Ink · 关于我">
+<img class="brand-avatar" src="/ink/avatar.jpg" alt="" width="34" height="34"><span>白墨阁<span class="brand-dot" aria-hidden="true">.</span></span></a>
+<nav aria-label="主导航">
+<a href="/">首页</a><a href="/archives/">分类</a><a href="/friends/">友链</a>
+</nav>
+<div class="header-tools">
+<div class="site-search">
+<form class="search" action="/archives/" role="search"><input type="search" name="q" maxlength="100" aria-label="搜索文章" aria-controls="search-panel" autocomplete="off" placeholder="搜索文章"><button type="submit" aria-label="打开搜索结果" aria-controls="search-panel" aria-expanded="false">⌕</button></form>
+<div id="search-panel" class="search-panel" aria-label="搜索结果" role="region" hidden>
+<a id="search-bing" class="search-bing" target="_blank" rel="noopener noreferrer" aria-disabled="true"><span class="search-bing-mark" aria-hidden="true">b</span><span class="search-bing-copy"><strong>在 Bing 搜索</strong><span class="search-bing-query">输入关键词后在网页中搜索</span></span></a>
+<p id="search-status" role="status"></p><ul id="search-results" hidden></ul>
+</div></div>
+<button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button>
+</div>
+</div></header>
+
+<main id="main" tabindex="-1">
+<div class="wrap page">
+<nav class="breadcrumbs" aria-label="文章路径"><a href="/">首页</a><span aria-hidden="true">/</span><a href="/topics/ros2/">ROS2</a></nav>
+<div class="reading with-toc"><article class="article">
+<header class="article-head"><h1>建模与仿真</h1><time datetime="2026-11-30T12:50:41.324Z">2026-11-30</time></header>
+
+<div class="prose"><p>执行器，传感器，控制系统，环境</p>
+<p>本文使用<strong>Gazebo</strong></p>
+<h2 id="section-urdf">URDF</h2>
+<p>Unified Robot Description Format，使用XML(Extensible Markup Language，可拓展标记语言)描述</p>
+<h3 id="section-xml-文件">XML 文件</h3>
+<p>定义了一个名称为<code>first_robot</code>的机器人，该机器人具有一个名为<code>base_link</code>的部件。</p>
+<pre class="hljs"><code><span class="hljs-meta">&lt;?xml version=<span class="hljs-string">"1.0"</span>?&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">robot</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"first_robot"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">link</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"base_link"</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">link</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">robot</span>&gt;</span>
+</code></pre>
+<p><code>&lt;robot&gt;&lt;/robot&gt;</code>是一个<strong>标签</strong><br>
+<code>name="first_robot"</code>是该<strong>标签</strong>的属性<br>
+<code>&lt;link&gt;&lt;/link&gt;</code>是robot标签的<strong>子标签</strong></p>
+<p>若没有子标签，可以进行简写：<code>&lt;link name="base_link" /&gt;</code></p>
+<h3 id="section-创建身体">创建身体</h3>
+<pre class="hljs"><code><span class="hljs-meta">&lt;?xml version=<span class="hljs-string">"1.0"</span>?&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">robot</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"first_robot"</span>&gt;</span>
+    <span class="hljs-comment">&lt;!-- 机器人身体部分 --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">link</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"base_link"</span>&gt;</span>
+        <span class="hljs-comment">&lt;!-- 部件外观描述 --&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">visual</span>&gt;</span>
+            <span class="hljs-comment">&lt;!-- 沿自己几何中心的偏移和旋转量 --&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">origin</span> <span class="hljs-attr">xyz</span>=<span class="hljs-string">"0 0 0"</span> <span class="hljs-attr">rpy</span>=<span class="hljs-string">"0 0 0"</span> /&gt;</span>
+            <span class="hljs-comment">&lt;!-- 几何形状 --&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">geometry</span>&gt;</span>
+                <span class="hljs-comment">&lt;!-- 圆柱体，半径为0.10m，高度为0.12m --&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">cylinder</span> <span class="hljs-attr">length</span>=<span class="hljs-string">"0.12"</span> <span class="hljs-attr">radius</span>=<span class="hljs-string">"0.10"</span>/&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">geometry</span>&gt;</span>
+            <span class="hljs-comment">&lt;!-- 材质子标签-白色 --&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">material</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"white"</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">color</span> <span class="hljs-attr">rgba</span>=<span class="hljs-string">"1.0 1.0 1.0 0.5"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">material</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">visual</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">link</span>&gt;</span>
+
+    <span class="hljs-comment">&lt;!-- 机器人IMU部件 --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">link</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"imu_link"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">visual</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">origin</span> <span class="hljs-attr">xyz</span>=<span class="hljs-string">"0 0 0"</span> <span class="hljs-attr">rpy</span>=<span class="hljs-string">"0 0 0"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">geometry</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">box</span> <span class="hljs-attr">size</span>=<span class="hljs-string">"0.02 0.02 0.02"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">geometry</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">material</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"black"</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">color</span> <span class="hljs-attr">rgba</span>=<span class="hljs-string">"0 0 0 0.5"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">material</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">visual</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">link</span>&gt;</span>
+
+    <span class="hljs-comment">&lt;!-- 机器人关节 --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">joint</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"imu_joint"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"fixed"</span>&gt;</span> <span class="hljs-comment">&lt;!-- fixed为固定关节 --&gt;</span>
+        <span class="hljs-comment">&lt;!-- 父部件 --&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">parent</span> <span class="hljs-attr">link</span>=<span class="hljs-string">"base_link"</span> /&gt;</span>
+        <span class="hljs-comment">&lt;!-- 子部件 --&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">child</span> <span class="hljs-attr">link</span>=<span class="hljs-string">"imu_link"</span> /&gt;</span>
+        <span class="hljs-comment">&lt;!-- 子部件相对父部件的平移和旋转 --&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">origin</span> <span class="hljs-attr">xyz</span>=<span class="hljs-string">"0 0 0.03"</span> <span class="hljs-attr">rpy</span>=<span class="hljs-string">"0 0 0"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">joint</span>&gt;</span>
+
+<span class="hljs-tag">&lt;/<span class="hljs-name">robot</span>&gt;</span>
+</code></pre>
+<p>使用<code>urdf_to_graphviz urdf/first_robot.urdf first_robot</code>生成结构图：</p>
+<p><img src="/media/ROS2/%E5%BB%BA%E6%A8%A1%E4%B8%8E%E4%BB%BF%E7%9C%9F/images/1.png" alt="" loading="lazy" decoding="async"></p>
+<h3 id="section-在rviz中显示机器人">在rviz中显示机器人</h3>
+<p><img src="/media/ROS2/%E5%BB%BA%E6%A8%A1%E4%B8%8E%E4%BB%BF%E7%9C%9F/images/2.png" alt="" loading="lazy" decoding="async"></p>
+<p><strong>出现ERROR？</strong><br>
+需要通过TF输入各部件之间的位姿关系</p>
+<p>-&gt; 使用<code>robot_state_publisher</code>和<code>joint_state_publisher</code>将URDF转化为话题并将关系发布为TF</p>
+</div>
+</article>
+<aside class="toc"><details open><summary>本文目录</summary><ol><li class="level-2"><a href="#section-urdf">URDF</a></li><li class="level-3"><a href="#section-xml-%E6%96%87%E4%BB%B6">XML 文件</a></li><li class="level-3"><a href="#section-%E5%88%9B%E5%BB%BA%E8%BA%AB%E4%BD%93">创建身体</a></li><li class="level-3"><a href="#section-%E5%9C%A8rviz%E4%B8%AD%E6%98%BE%E7%A4%BA%E6%9C%BA%E5%99%A8%E4%BA%BA">在rviz中显示机器人</a></li></ol></details></aside>
+</div></div>
+</main>
+<footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a href="https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io">GitHub 仓库</a></div></footer>
+<details id="site-music" class="music"><summary>♫ 网易云音乐</summary>
+<div class="music-panel">
+<div class="music-track"><img src="/ink/covers/particles.webp" alt="" width="52" height="52" loading="lazy"><div><a href="https://music.163.com/song?id=1368929712">Particles</a><span>Tony Anderson</span></div></div>
+<audio controls preload="none" loop aria-label="Particles" src="https://music.163.com/song/media/outer/url?id=1368929712.mp3"></audio>
+<details class="music-collection" data-embed="https://music.163.com/outchain/player?type=0&amp;id=60198&amp;auto=0&amp;height=240"><summary>更多歌曲</summary><div class="music-embed"></div><a href="https://music.163.com/playlist?id=60198" target="_blank" rel="noopener noreferrer">在网易云音乐打开歌单</a></details>
+</div></details>
+
+</body>
+</html>

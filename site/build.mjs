@@ -11,8 +11,17 @@ import { renderPages } from './pages.mjs';
 async function build() {
 const github = 'https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io';
 const settings = JSON.parse(fs.readFileSync('site/settings.json', 'utf8'));
-const groups = settings.categories;
-const primaryGroups = groups.filter(group => !group.parent);
+const categories = settings.categories;
+const uncategorized = { id: 'uncategorized', folder: '_uncategorized', label: '' };
+const groups = [...categories, uncategorized];
+const primaryGroups = categories.filter(group => !group.parent);
+const merges = JSON.parse(fs.readFileSync('site/pdf-merges.json', 'utf8'));
+const mergeInputsByOutput = new Map(merges.map(merge => [merge.output, merge.inputs]));
+const groupsByFolder = new Map(groups.map(group => [group.folder, group]));
+const sourceGroup = file => groupsByFolder.get(file.split('/')[0]);
+const legacySuffix = ' - White_ink - 博客园';
+const titleStem = value => value.replace(/ - White_ink - 博客园$/, '');
+const postUrl = (group, stem) => '/posts/' + group.id + '/' + encode(titleStem(stem)) + '/';
 const groupById = new Map(groups.map(group => [group.id, group]));
 for (const group of groups) {
   if (!group.parent) continue;
@@ -53,32 +62,37 @@ md.core.ruler.after('inline', 'bitwise_and', state => {
 });
 
 const entries = [];
-for (const group of groups.filter(group => group.folder)) {
-  const source = (group.pdf ? 'media/' : 'site/content/') + group.folder;
-  if (!fs.existsSync(source)) continue;
-  for (const file of list(source).filter(file => file.endsWith(group.pdf ? '.pdf' : '.md'))) {
-    const relative = file.slice(source.length + 1);
-    const stem = relative.slice(0, -path.extname(file).length);
-    const attachment = group.folder + '/' + stem + '.pdf';
-    const entry = {
-      group, relative: group.folder + '/' + relative,
+for (const group of groups) {
+  const textDir = 'site/content/' + group.folder;
+  const mediaDir = 'media/' + group.folder;
+  const textFiles = !group.pdf && fs.existsSync(textDir)
+    ? list(textDir).filter(file => /\.md$/i.test(file)) : [];
+  const pdfFiles = fs.existsSync(mediaDir)
+    ? list(mediaDir).filter(file => /\.pdf$/i.test(file)) : [];
+  const pdfByStem = new Map(pdfFiles.map(file => [file.slice(mediaDir.length + 1, -4), file]));
+  for (const file of textFiles) {
+    const relative = file.slice(textDir.length + 1);
+    const stem = relative.slice(0, -3);
+    const pdfFile = pdfByStem.get(stem);
+    pdfByStem.delete(stem);
+    let markdown = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+    const heading = /^#\s+(.+?)\s*\r?\n/.exec(markdown);
+    if (heading) markdown = markdown.slice(heading[0].length);
+    entries.push({
+      group, relative: group.folder + '/' + relative, markdown, is_pdf: false,
       subgroup: path.posix.dirname(stem) === '.' ? '' : path.posix.dirname(stem),
-      title: path.posix.basename(stem).replace(/ - White_ink - 博客园$/, ''),
-      url: '/posts/' + group.id + '/' + encode(stem.replace(/ - White_ink - 博客园$/, '')) + '/',
-      pdf: fs.existsSync('media/' + attachment) ? media(attachment) : '',
-    };
-    if (group.pdf) {
-      entry.pdfFile = file;
-    } else {
-      entry.modified = dates[entry.relative] || '';
-      entry.markdown = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
-      const titleHeading = /^#\s+(.+?)\s*\r?\n/.exec(entry.markdown);
-      if (titleHeading) {
-        entry.title = titleHeading[1].trim();
-        entry.markdown = entry.markdown.slice(titleHeading[0].length);
-      }
-    }
-    entries.push(entry);
+      title: heading ? heading[1].trim() : path.posix.basename(stem),
+      modified: dates[group.folder + '/' + relative] || '',
+      url: postUrl(group, stem), pdf: pdfFile ? media(pdfFile.slice(6)) : '',
+      pdfFile: pdfFile && mergeInputsByOutput.has(pdfFile.slice(6)) ? pdfFile : '',
+    });
+  }
+  for (const [stem, pdfFile] of pdfByStem) {
+    const relative = pdfFile.slice(6);
+    entries.push({
+      group, relative, pdfFile, is_pdf: true, subgroup: '',
+      title: titleStem(path.posix.basename(stem)), url: postUrl(group, stem), pdf: media(relative),
+    });
   }
 }
 const byRelative = new Map(entries.filter(entry => entry.relative).map(entry => [entry.relative, entry]));
@@ -120,17 +134,15 @@ for (const entry of entries) {
   entry.summary = description ? description.slice(0, 100) + (description.length > 100 ? '…' : '') : '';
 }
 for (const entry of entries) {
+  const $ = load(entry.html, null, false);
+  $('.katex, .katex-error').remove();
+  entry.body = $.root().text();
   if (entry.pdfFile) {
     try {
-      entry.body = await searchablePdf(entry.pdfFile);
+      entry.body += ' ' + await searchablePdf(entry.pdfFile);
     } catch {
       console.warn('PDF 正文无法提取：' + entry.relative);
-      entry.body = '';
     }
-  } else {
-    const $ = load(entry.html, null, false);
-    $('.katex, .katex-error').remove();
-    entry.body = $.root().text();
   }
   entry.body = entry.body.replace(/\s+/g, ' ').trim();
 }
@@ -182,23 +194,24 @@ function page(url, template, title, options = {}) {
 }
 
 for (const entry of entries) {
-  entry.is_pdf = Boolean(entry.group.pdf);
   entry.display_date = entry.is_pdf ? 'PDF' : entry.modified ? formatDate.format(new Date(entry.modified)) : '文章';
   for (const heading of entry.headings) heading.anchor = encodeURIComponent(heading.id);
 }
 const section = (id, title, items, subheading = false) => ({ id, title, items, subheading });
-const entriesIn = group => entries.filter(entry => entry.group === group);
+for (const entry of entries) {
+  const sources = mergeInputsByOutput.get(entry.pdfFile?.slice(6)) || [];
+  entry.categories = [...new Set([entry.group, ...sources.map(sourceGroup)])];
+}
+const inCategory = (entry, group) => entry.categories.includes(group);
 const childrenOf = group => groups.filter(child => child.parent === group.id);
-const childSections = (group, subheading = false) => childrenOf(group).map(child =>
-  section(child.id, child.label, entriesIn(child), subheading)
-);
 const cards = primaryGroups.filter(group => group.folder).map(group => ({
   ...group, url: topic(group),
-  count: entriesIn(group).length + entries.filter(entry => entry.group.parent === group.id).length,
+  count: entries.filter(entry => entry.categories.some(item => item === group || item.parent === group.id)).length,
 }));
-const latest = entries.filter(entry => !entry.is_pdf)
-  .sort((a, b) => (Date.parse(b.modified) || 0) - (Date.parse(a.modified) || 0) || sortText(a.title, b.title))
-  .slice(0, 5);
+const newest = (a, b) => (Date.parse(b.modified) || 0) - (Date.parse(a.modified) || 0) || sortText(a.title, b.title);
+const notes = entries.filter(entry => !entry.is_pdf).sort(newest);
+const pdfs = entries.filter(entry => entry.is_pdf).sort((a, b) => sortText(a.title, b.title));
+const latest = notes.slice(0, 5);
 const hero = settings.hero;
 if (!hero.images.length || !Number.isSafeInteger(hero.intervalMs) || hero.intervalMs < 3000) {
   throw new Error('首页轮播至少需要一张图，切换间隔至少为 3000 毫秒');
@@ -221,9 +234,8 @@ page('/', 'home', 'White Ink', {
 
 page('/archives/', 'archive', '文章分类', {
   active: 'categories', cards, total: entries.length,
-  sections: primaryGroups.flatMap(group => [
-    section(group.id, group.label, entriesIn(group)), ...childSections(group, true),
-  ]),
+  sections: [section('written', '笔记', notes, true), section('pdf-archive', 'PDF 博文', pdfs, true)]
+    .filter(group => group.items.length),
 });
 
 page('/search/', 'redirect', '白墨阁', { target: '/', link_label: '前往白墨阁首页搜索', keep_query: true });
@@ -253,28 +265,59 @@ const friends = settings.friendLinks.map(link => {
 });
 page('/friends/', 'friends', '友链', { active: 'friends', friends });
 
-for (const group of groups) {
+for (const group of categories) {
   if (group.parent) {
     page(topic(group), 'redirect', group.label, { target: groupLocation(group), link_label: '打开' + group.label });
     continue;
   }
-  const headings = new Map();
-  for (const entry of entriesIn(group)) {
-    const label = entry.subgroup?.split('/')[0] === '套题练习' ? '套题练习' : group.label;
-    if (!headings.has(label)) headings.set(label, []);
-    headings.get(label).push(entry);
+  const ownNotes = notes.filter(entry => inCategory(entry, group));
+  const ownPdfs = pdfs.filter(entry => inCategory(entry, group));
+  const children = childrenOf(group);
+  const childNotes = children.map(child => section(child.id, child.label, notes.filter(entry => inCategory(entry, child))));
+  const childPdfs = children.map((child, i) =>
+    section(childNotes[i].items.length ? child.id + '-pdf' : child.id, child.label + ' · PDF', pdfs.filter(entry => inCategory(entry, child)))
+  );
+  const sections = [
+    section('notes', '笔记', ownNotes), ...childNotes,
+    section(group.id === 'algorithms' ? 'cnblogs' : 'pdf-archive', 'PDF 博文', ownPdfs), ...childPdfs,
+  ].filter(group => group.items.length);
+  page(topic(group), 'topic', group.label, { active: 'categories', topic_description: group.description, sections });
+}
+
+const algorithms = groupById.get('algorithms');
+page('/topics/cnblogs/', 'redirect', 'PDF 博文', { target: topic(algorithms) + '#cnblogs', link_label: '查看算法竞赛 PDF' });
+const urls = new Set(entries.map(entry => entry.url));
+function redirectPost(url, entry) {
+  if (urls.has(url)) return;
+  urls.add(url);
+  page(url, 'redirect', entry.title, { target: entry.url, link_label: '阅读' + entry.title });
+}
+for (const entry of pdfs) {
+  if (entry.group === algorithms && !entry.relative.slice(algorithms.folder.length + 1).includes('/') &&
+      entry.relative.endsWith(legacySuffix + '.pdf')) {
+    redirectPost(entry.url.replace('/posts/algorithms/', '/posts/cnblogs/'), entry);
   }
-  page(topic(group), 'topic', group.label, {
-    active: 'categories', topic_description: group.description,
-    sections: [...Array.from(headings, ([title, items], i) => section('list-' + i, title, items)), ...childSections(group)],
-  });
+}
+const entriesByPdf = new Map(entries.filter(entry => entry.pdf).map(entry => [decodeURIComponent(entry.pdf).slice(7), entry]));
+for (const merge of merges) {
+  const target = entriesByPdf.get(merge.output);
+  if (!target) throw new Error('找不到合并 PDF，请先导入原稿：' + merge.output);
+  for (const file of merge.inputs) {
+    const slash = file.indexOf('/');
+    const group = sourceGroup(file);
+    const stem = file.slice(slash + 1, -4);
+    redirectPost(postUrl(group, stem), target);
+    if (group === algorithms && !stem.includes('/')) {
+      redirectPost(postUrl({ id: 'cnblogs' }, stem), target);
+    }
+  }
 }
 
 for (const entry of entries) {
   const parent = groupById.get(entry.group.parent);
   const crumbs = [];
   if (parent) crumbs.push({ url: topic(parent), label: parent.label });
-  crumbs.push({ url: groupLocation(entry.group), label: entry.group.label });
+  if (entry.group.label) crumbs.push({ url: groupLocation(entry.group), label: entry.group.label });
   if (entry.subgroup?.split('/')[0] === '套题练习') crumbs.push({ label: '套题练习' });
   page(entry.url, 'article', entry.title, { post: entry, crumbs, math: !entry.is_pdf, description: entry.summary });
 }
@@ -282,7 +325,8 @@ page('/404.html', 'error', '页面未找到');
 renderPages(pages);
 
 fs.writeFileSync('ink/search-index.json', JSON.stringify(entries.map(entry => ({
-  title: entry.title, url: entry.url, category: [groupById.get(entry.group.parent)?.label, entry.group.label].filter(Boolean).join(' · '), summary: entry.summary,
+  title: entry.title, url: entry.url, category: [...new Set(entry.categories.flatMap(group =>
+    [groupById.get(group.parent)?.label, group.label]).filter(Boolean))].join(' · '), summary: entry.summary,
   headings: [entry.subgroup, ...entry.headings.map(heading => heading.text)].filter(Boolean).join(' '),
   body: entry.body
 }))) + '\n');

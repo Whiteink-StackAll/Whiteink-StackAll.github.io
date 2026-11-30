@@ -6,7 +6,7 @@ from django.db import transaction
 from django.utils.text import slugify
 
 from blog.models import Article, Category, Links
-from blog.publishing import ABOUT_PATH, digest, inside, parse_post, safe_component, write_text
+from blog.publishing import ABOUT_PATH, UNCATEGORIZED_FOLDER, digest, inside, parse_post, safe_component, write_text
 
 
 class Command(BaseCommand):
@@ -51,13 +51,14 @@ class Command(BaseCommand):
         for article in Article.objects.filter(status='p').select_related('category').order_by('pk'):
             source_path = article.source_path
             is_about = source_path == ABOUT_PATH
-            if article.category.pdf_only and not is_about:
+            if article.category_id and article.category.pdf_only:
                 raise CommandError(f'PDF 归档分类从文件导入：{article.title}')
             if not source_path:
                 basename = slugify(article.title, allow_unicode=True)
                 if not safe_component(basename):
                     raise CommandError(f'请为文章添加可用于文件名的标题：{article.title}')
-                source_path = f'{article.category.source_folder}/{basename}.md'
+                folder = article.category.source_folder if article.category_id else UNCATEGORIZED_FOLDER
+                source_path = f'{folder}/{basename}.md'
             file = root / ABOUT_PATH if is_about else inside(files, source_path)
             if file in changes or (not article.source_path and file.exists()):
                 raise CommandError(f'文章文件已存在：{source_path}')

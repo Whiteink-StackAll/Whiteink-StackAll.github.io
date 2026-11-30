@@ -1,0 +1,72 @@
+[
+  {
+    "output": "计算机知识/Linux 基本操作.pdf",
+    "inputs": [
+      "计算机知识/【Linux实用操作】（持续更新） - White_ink - 博客园.pdf",
+      "计算机知识/【Linux操作随记】 - White_ink - 博客园.pdf"
+    ]
+  },
+  {
+    "output": "算法竞赛/哈希/哈希.pdf",
+    "inputs": [
+      "算法竞赛/哈希/哈希.pdf",
+      "算法竞赛/【哈希】 - White_ink - 博客园.pdf"
+    ]
+  },
+  {
+    "output": "算法竞赛/计数题/计数题.pdf",
+    "inputs": [
+      "算法竞赛/计数题/计数题.pdf",
+      "算法竞赛/【计数题】 - White_ink - 博客园.pdf"
+    ]
+  },
+  {
+    "output": "算法竞赛/线性DP/线性DP.pdf",
+    "inputs": [
+      "算法竞赛/线性DP/线性DP.pdf",
+      "算法竞赛/【线性DP】 - White_ink - 博客园.pdf"
+    ]
+  },
+  {
+    "output": "OpenCV/OpenCV 常见库函数.pdf",
+    "inputs": [
+      "OpenCV/OpenCV常见库函数（上）：色彩、二值化、边缘操作、形态学操作 - White_ink - 博客园.pdf",
+      "OpenCV/OpenCV常见库函数（下）：轮廓、变换、video类、输入输出 - White_ink - 博客园.pdf"
+    ]
+  },
+  {
+    "output": "自瞄与计算机视觉/位姿解算.pdf",
+    "inputs": [
+      "自瞄与计算机视觉/【位姿解算】 - White_ink - 博客园.pdf",
+      "OpenCV/OpenCV装甲板位姿解算 - White_ink - 博客园.pdf"
+    ]
+  },
+  {
+    "output": "自瞄与计算机视觉/卡尔曼滤波.pdf",
+    "inputs": [
+      "自瞄与计算机视觉/【卡尔曼滤波器】 - White_ink - 博客园.pdf",
+      "自瞄与计算机视觉/【扩展卡尔曼滤波器】extended kalman fliter - White_ink - 博客园.pdf"
+    ]
+  },
+  {
+    "output": "ROS2/ROS2 同进程多节点与组件.pdf",
+    "inputs": [
+      "ROS2/【同一进程组织多个节点】 - White_ink - 博客园.pdf",
+      "ROS2/【可组合节点】 - White_ink - 博客园.pdf"
+    ]
+  },
+  {
+    "output": "电控/STM32 GPIO 输入与输出.pdf",
+    "inputs": [
+      "电控/GPIO输入 - White_ink - 博客园.pdf",
+      "电控/GPIO输出 - White_ink - 博客园.pdf"
+    ]
+  },
+  {
+    "output": "电控/STM32 TIM 定时器.pdf",
+    "inputs": [
+      "电控/TIM定时中断 - White_ink - 博客园.pdf",
+      "电控/TIM输出比较【OC】 - White_ink - 博客园.pdf"
+    ]
+  }
+]

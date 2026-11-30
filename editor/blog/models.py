@@ -74,9 +74,9 @@ class Article(BaseModel):
     category = models.ForeignKey(
         'Category',
         verbose_name=_('category'),
-        on_delete=models.CASCADE,
-        blank=False,
-        null=False)
+        on_delete=models.PROTECT,
+        blank=True,
+        null=True)
     tags = models.ManyToManyField('Tag', verbose_name=_('tag'), blank=True)
 
     def body_to_string(self):

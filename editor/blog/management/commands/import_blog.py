@@ -9,7 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from blog.models import Article, Category, Links
-from blog.publishing import ABOUT_PATH, digest, parse_post
+from blog.publishing import ABOUT_PATH, UNCATEGORIZED_FOLDER, digest, parse_post
 
 
 class Command(BaseCommand):
@@ -46,10 +46,9 @@ class Command(BaseCommand):
 
         count = 0
         source = site / 'site/content'
-        for category in groups.values():
-            if category.pdf_only:
-                continue
-            for file in (source / category.source_folder).rglob('*.md'):
+        folders = [(category.source_folder, category) for category in groups.values() if not category.pdf_only]
+        for folder, category in [*folders, (UNCATEGORIZED_FOLDER, None)]:
+            for file in (source / folder).rglob('*.md'):
                 relative = file.relative_to(source).as_posix()
                 title, body = parse_post(file)
                 modified = datetime.fromisoformat(dates[relative]) if relative in dates else timezone.now()
@@ -63,10 +62,9 @@ class Command(BaseCommand):
                 count += int(created)
 
         about = (site / ABOUT_PATH).read_text(encoding='utf-8-sig')
-        category = next(category for category in groups.values() if not category.pdf_only)
         Article.objects.get_or_create(source_path=ABOUT_PATH, defaults={
             'title': '关于我', 'body': about, 'source_digest': digest('关于我', about),
-            'category': category, 'author': author, 'status': 'p', 'comment_status': 'c', 'type': 'p',
+            'category': None, 'author': author, 'status': 'p', 'comment_status': 'c', 'type': 'p',
         })
         sequence = ((Links.objects.order_by('-sequence').values_list('sequence', flat=True).first() or 0) // 10 + 1) * 10
         for friend in config['friendLinks']:

@@ -3,6 +3,7 @@ import re
 from pathlib import Path
 
 ABOUT_PATH = 'site/about.md'
+UNCATEGORIZED_FOLDER = '_uncategorized'
 TITLE = re.compile(r'^#\s+(.+?)\s*\n')
 PORTABLE_COMPONENT = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 WINDOWS_DEVICE = re.compile(r'(?i)^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)')
