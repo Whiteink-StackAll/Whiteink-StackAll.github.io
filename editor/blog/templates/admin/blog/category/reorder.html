@@ -1,0 +1,22 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'blog/category-order.js' %}" defer></script>{% endblock %}
+{% block content %}
+<p>拖动分类，或使用上移和下移按钮。保存后，按正常流程导出并发布。</p>
+<form method="post" id="category-order-form">
+  {% csrf_token %}
+  <ol id="category-order-list">
+  {% for category in categories %}
+    <li draggable="true" data-id="{{ category.pk }}" style="cursor:grab;padding:8px 4px;max-width:35rem;border-bottom:1px solid var(--hairline-color)">
+      <span aria-hidden="true">⠿</span>
+      {{ category.name }}{% if category.parent_category %}（{{ category.parent_category.name }}）{% endif %}
+      <button type="button" data-direction="up" aria-label="上移 {{ category.name }}">↑</button>
+      <button type="button" data-direction="down" aria-label="下移 {{ category.name }}">↓</button>
+    </li>
+  {% endfor %}
+  </ol>
+  <input type="hidden" name="order" value="{{ order }}">
+  <button type="submit" class="button default">保存排序</button>
+  <a href="{% url 'admin:blog_category_changelist' %}">返回分类列表</a>
+</form>
+{% endblock %}

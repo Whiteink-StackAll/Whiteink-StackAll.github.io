@@ -1,6 +1,13 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="wrap page"><header class="page-title"><a href="/archives/#topics">全部分类</a><h1>{{ title }}</h1><p>{{ topic_description }}</p></header>
+<div class="wrap page">
+<header class="page-title">
+<nav class="breadcrumbs" aria-label="目录路径"><a href="/archives/#topics">全部分类</a>{% for crumb in folder_crumbs %}<span aria-hidden="true">/</span><a href="{{ crumb.url }}">{{ crumb.label }}</a>{% endfor %}</nav>
+<h1>{{ title }}</h1>{% if topic_description %}<p>{{ topic_description }}</p>{% endif %}
+</header>
+{% if folders %}<section class="category-box folder-box"><div class="section-head"><h2>子目录</h2></div>
+<div class="topic-grid">{% for folder in folders %}<a{% if folder.anchor %} id="{{ folder.anchor }}"{% endif %} class="topic-card folder-card" href="{{ folder.url }}"><span class="glyph" aria-hidden="true">▤</span><h3>{{ folder.label }}</h3><span class="card-count">{{ folder.count }} 篇</span></a>{% endfor %}</div>
+</section>{% endif %}
 {% include "partials/listing.html" %}
 </div>
 {% endblock %}

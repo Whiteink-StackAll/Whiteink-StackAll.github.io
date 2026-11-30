@@ -1,0 +1,5 @@
+{% extends "admin/change_list.html" %}
+{% block object-tools-items %}
+<li><a href="{% url 'admin:blog_category_reorder' %}">拖动排序</a></li>
+{{ block.super }}
+{% endblock %}

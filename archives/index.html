@@ -9,12 +9,12 @@
 <link rel="icon" href="/favicon.ico?v=avatar" type="image/x-icon">
 <script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <link rel="stylesheet" href="/ink/style.css?v=django">
-<link rel="stylesheet" href="/ink/theme.css?v=1">
+<link rel="stylesheet" href="/ink/theme.css?v=2">
 
 
 <script src="/ink/site.js" defer></script>
 <script src="/ink/effects.js" defer></script>
-<script src="/ink/cursor-trail.js" defer></script>
+<script src="/ink/cursor-trail.js?v=2" defer></script>
 <script type="module" src="/ink/search-dropdown.mjs"></script>
 </head>
 <body class="page-categories">
@@ -42,8 +42,8 @@
 <div class="topic-grid"><a class="topic-card algorithms" href="/topics/algorithms/"><span class="glyph" aria-hidden="true">⌘</span><h3>算法竞赛</h3><p>算法笔记、数据结构、竞赛题解与套题练习。</p><span class="card-count">64 篇</span></a><a class="topic-card computing" href="/topics/computing/"><span class="glyph" aria-hidden="true">⌗</span><h3>计算机知识</h3><p>计算机基础、工程实践和开源学习随记。</p><span class="card-count">9 篇</span></a><a class="topic-card navigation" href="/topics/navigation/"><span class="glyph" aria-hidden="true">◇</span><h3>Navigation</h3><p>导航框架、技术栈和相关资料。</p><span class="card-count">2 篇</span></a><a class="topic-card ros2" href="/topics/ros2/"><span class="glyph" aria-hidden="true">◇</span><h3>ROS2</h3><p>通信、节点、工具与建模仿真。</p><span class="card-count">16 篇</span></a><a class="topic-card opencv" href="/topics/opencv/"><span class="glyph" aria-hidden="true">◉</span><h3>OpenCV</h3><p>图像处理、数据结构和常用库函数。</p><span class="card-count">6 篇</span></a><a class="topic-card vision" href="/topics/vision/"><span class="glyph" aria-hidden="true">◈</span><h3>自瞄与计算机视觉</h3><p>RoboMaster 视觉笔记、三维视觉和滤波。</p><span class="card-count">13 篇</span></a><a class="topic-card control" href="/topics/control/"><span class="glyph" aria-hidden="true">⎍</span><h3>电控</h3><p>STM32、外设接口与控制笔记。</p><span class="card-count">10 篇</span></a><a class="topic-card deep-learning" href="/topics/deep-learning/"><span class="glyph" aria-hidden="true">∴</span><h3>深度学习</h3><p>NumPy、模型部署等学习笔记。</p><span class="card-count">2 篇</span></a></div>
 </section>
 <div id="all-articles"><div class="section-head"><h2>全部文章</h2></div>
-<section class="listing" id="written">
-<div class="section-head"><h3>笔记</h3><span>26 篇</span></div>
+<section class="listing" id="articles">
+
 <ul class="entries">
 
 <li class="entry"><a href="/posts/ros2/%E5%BB%BA%E6%A8%A1%E4%B8%8E%E4%BB%BF%E7%9C%9F/%E5%BB%BA%E6%A8%A1%E4%B8%8E%E4%BB%BF%E7%9C%9F/"><div><strong>建模与仿真</strong><span class="summary">执行器，传感器，控制系统，环境</span></div><span class="entry-type">2026-11-30</span></a></li>
@@ -97,12 +97,6 @@
 <li class="entry"><a href="/posts/algorithms/%E7%BA%BF%E6%80%A7DP/%E7%BA%BF%E6%80%A7DP/"><div><strong>线性DP</strong><span class="summary">选区间做操作：考虑以下标为结尾+次数</span></div><span class="entry-type">2026-07-13</span></a></li>
 
 <li class="entry"><a href="/posts/computing/%E5%BC%80%E6%BA%90%E5%AD%A6%E4%B9%A0%E9%9A%8F%E8%AE%B0/%E5%BC%80%E6%BA%90%E5%AD%A6%E4%B9%A0%E9%9A%8F%E8%AE%B0/"><div><strong>开源学习随记</strong><span class="summary">占坑。单纯收集一些看项目与开源时的小技术点。</span></div><span class="entry-type">2026-06-14</span></a></li>
-</ul>
-</section>
-
-<section class="listing" id="pdf-archive">
-<div class="section-head"><h3>PDF 博文</h3><span>97 篇</span></div>
-<ul class="entries">
 
 <li class="entry"><a href="/posts/vision/%E4%B8%89%E7%BB%B4%E8%A7%86%E8%A7%89/%EF%BC%88RoboMaster%EF%BC%89%E3%80%90%E4%B8%89%E7%BB%B4%E8%A7%86%E8%A7%89%E5%9F%BA%E7%A1%80%E3%80%91/"><div><strong>（RoboMaster）【三维视觉基础】</strong></div><span class="entry-type">PDF</span></a></li>
 
@@ -303,12 +297,11 @@
 </div>
 </div>
 </main>
-<footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a href="https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io">GitHub 仓库</a></div></footer>
-<details id="site-music" class="music"><summary>♫ 网易云音乐</summary>
+<footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a class="repository-link" href="https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io">GitHub 仓库 <span aria-hidden="true">↗</span></a></div></footer>
+<details id="site-music" class="music"><summary>听歌🎧</summary>
 <div class="music-panel">
 <div class="music-track"><img src="/ink/covers/particles.webp" alt="" width="52" height="52" loading="lazy"><div><a href="https://music.163.com/song?id=1368929712">Particles</a><span>Tony Anderson</span></div></div>
 <audio controls preload="none" loop aria-label="Particles" src="https://music.163.com/song/media/outer/url?id=1368929712.mp3"></audio>
-<details class="music-collection" data-embed="https://music.163.com/outchain/player?type=0&amp;id=60198&amp;auto=0&amp;height=240"><summary>更多歌曲</summary><div class="music-embed"></div><a href="https://music.163.com/playlist?id=60198" target="_blank" rel="noopener noreferrer">在网易云音乐打开歌单</a></details>
 </div></details>
 
 </body>

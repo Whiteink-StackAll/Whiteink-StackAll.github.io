@@ -106,3 +106,27 @@ body {background:var(--bg)}
   .home-grid {margin-top:25px;gap:14px}
   .topic-grid {grid-template-columns:minmax(0,1fr)}
 }
+
+.section-head h2 {margin-block:0}
+.folder-box {margin-block:20px 28px}
+.folder-card {scroll-margin-top:96px}
+.folder-card:is(:hover,:focus-visible) {border-color:var(--accent)}
+.page-title .breadcrumbs {margin-bottom:12px}
+.entry[id] {scroll-margin-top:96px}
+.pinned-listing .entries {border-color:color-mix(in srgb,var(--accent) 38%,var(--line))}
+.pinned-listing .entry strong {color:var(--accent)}
+.friend-grid {margin:0;padding:0;list-style:none}
+.friend-grid li {min-width:0}
+.friend-card {display:flex;position:relative;align-items:center;gap:16px;min-height:128px;padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--paper);color:var(--ink);text-decoration:none;transition:background .18s,border-color .18s}
+.friend-card:is(:hover,:focus-visible) {background:var(--soft);border-color:var(--accent);color:var(--ink);text-decoration:none}
+.friend-avatar {width:70px;height:70px;flex:none;display:grid;place-items:center;border-radius:50%;object-fit:cover;border:2px solid var(--paper);outline:1px solid var(--line);background:var(--soft);color:var(--accent);font-weight:700}
+.friend-info {display:grid;gap:3px;overflow-wrap:anywhere;min-width:0}
+.friend-info strong {font-size:1.05rem}
+.friend-info span {font-size:.84rem;color:var(--muted)}
+.friend-description {margin-top:4px}
+.friend-arrow {align-self:flex-start;margin-left:auto;color:var(--accent)}
+.site-footer .repository-link {display:inline-flex;align-items:center;gap:7px;border-radius:10px;padding:6px 10px;background:var(--soft);color:var(--accent);text-decoration:none;font-weight:650}
+.site-footer .repository-link:hover {background:var(--accent);color:var(--paper)}
+.about-prose a {color:var(--accent);text-decoration:none;font-weight:600;border-radius:.2rem;box-shadow:inset 0 -.28em 0 var(--soft)}
+.about-prose a:hover {background:var(--soft)}
+@media(max-width:420px){.friend-card{padding:14px;gap:12px}.friend-avatar{width:54px;height:54px}}

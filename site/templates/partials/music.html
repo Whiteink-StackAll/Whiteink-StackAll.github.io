@@ -1,6 +1,5 @@
-<details id="site-music" class="music"><summary>♫ {{ music_label }}</summary>
+<details id="site-music" class="music"><summary>听歌🎧</summary>
 <div class="music-panel">
 <div class="music-track"><img src="{{ track.cover }}" alt="" width="52" height="52" loading="lazy"><div><a href="{{ track.link }}">{{ track.title }}</a><span>{{ track.artist }}</span></div></div>
 <audio controls preload="none" loop aria-label="{{ track.title }}" src="{{ track.audio }}"></audio>
-<details class="music-collection" data-embed="{{ playlist_embed }}"><summary>更多歌曲</summary><div class="music-embed"></div><a href="{{ playlist_link }}" target="_blank" rel="noopener noreferrer">在网易云音乐打开歌单</a></details>
 </div></details>

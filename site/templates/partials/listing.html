@@ -1,9 +1,9 @@
 {% for section in sections %}
-<section class="listing" id="{{ section.id }}">
-<div class="section-head">{% if section.subheading %}<h3>{{ section.title }}</h3>{% else %}<h2>{{ section.title }}</h2>{% endif %}<span>{{ section.items|length }} 篇</span></div>
+<section class="listing{% if section.id == 'pinned' %} pinned-listing{% endif %}" id="{{ section.id }}">
+{% if section.title %}<div class="section-head">{% if section.subheading %}<h3>{{ section.title }}</h3>{% else %}<h2>{{ section.title }}</h2>{% endif %}<span>{{ section.items|length }} 篇</span></div>{% endif %}
 {% if section.items %}<ul class="entries">
 {% for post in section.items %}
-<li class="entry"><a href="{{ post.url }}"><div><strong>{{ post.title }}</strong>{% if post.summary %}<span class="summary">{{ post.summary }}</span>{% endif %}</div><span class="entry-type">{{ post.display_date }}</span></a></li>
+<li class="entry"{% if post.anchor %} id="{{ post.anchor }}"{% endif %}><a href="{{ post.url }}"><div><strong>{{ post.title }}</strong>{% if post.summary %}<span class="summary">{{ post.summary }}</span>{% endif %}</div><span class="entry-type">{{ post.display_date }}</span></a></li>
 {% endfor %}</ul>{% else %}<p class="empty-note">这个分类暂时没有文章。</p>{% endif %}
 </section>
 {% endfor %}

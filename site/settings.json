@@ -7,7 +7,6 @@
     "description": "White Ink 的算法竞赛、计算机学习与技术笔记。"
   },
   "music": {
-    "playlistId": "60198",
     "track": {
       "id": "1368929712",
       "title": "Particles",
@@ -22,15 +21,18 @@
   "friendLinks": [
     {
       "name": "wentaozhao",
-      "url": "https://wentzhao.github.io/"
+      "url": "https://wentzhao.github.io/",
+      "avatar": "/ink/friends/wentaozhao.png"
     },
     {
       "name": "Mio_qh",
-      "url": "https://l-mio-qh.github.io/"
+      "url": "https://l-mio-qh.github.io/",
+      "avatar": "/ink/friends/mio_qh.png"
     },
     {
       "name": "coperlm",
-      "url": "https://coperlm.github.io/"
+      "url": "https://coperlm.github.io/",
+      "avatar": "/ink/friends/coperlm.png"
     }
   ],
   "hero": {
@@ -127,5 +129,6 @@
     "/posts/vision/位姿解算/": "/posts/vision/三维视觉/位姿解算/",
     "/posts/vision/卡尔曼滤波/": "/posts/vision/滤波器、观测器与预测器/卡尔曼滤波/",
     "/posts/vision/（RoboMaster）【三维视觉基础】/": "/posts/vision/三维视觉/（RoboMaster）【三维视觉基础】/"
-  }
+  },
+  "pinnedPosts": []
 }

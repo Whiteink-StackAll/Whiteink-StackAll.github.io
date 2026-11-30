@@ -9,12 +9,3 @@ theme?.addEventListener('click', () => {
 
 const track = document.querySelector('#site-music audio');
 if (track) track.volume = 0.2;
-
-const music = document.querySelector('.music-collection');
-music?.addEventListener('toggle', () => {
-  if (!music.open || music.querySelector('iframe')) return;
-  const player = document.createElement('iframe');
-  player.title = '网易云音乐播放器';
-  player.src = music.dataset.embed;
-  music.querySelector('.music-embed').append(player);
-});

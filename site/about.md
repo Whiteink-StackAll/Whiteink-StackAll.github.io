@@ -34,3 +34,19 @@ ACMer · RMer
 
 - **Email** [wukaidong7621@163.com](mailto:wukaidong7621@163.com)、[whiteink996@gmail.com](mailto:whiteink996@gmail.com)
 - **GitHub** [Whiteink-StackAll](https://github.com/Whiteink-StackAll)
+
+## 开源致谢
+
+感谢 [DjangoBlog](https://github.com/liangliangyy/DjangoBlog) 开源。白墨阁的文章模型和本地编辑后台基于该项目适配。
+
+## 版权
+
+### GitHub 仓库
+
+白墨阁的站点代码以 [MIT 许可证](https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io/blob/main/LICENSE) 发布，源码见 [GitHub 仓库](https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io)。
+
+### 文章转载
+
+除另有声明外，博客内的原创文章采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 许可。第三方素材按原权利人的许可使用。
+
+转载请署名 White_ink，并注明来自 [白墨阁 · White Ink](https://whiteink-stackall.github.io/) 及原文链接。

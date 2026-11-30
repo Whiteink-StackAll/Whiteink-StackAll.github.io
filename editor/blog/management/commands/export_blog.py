@@ -5,7 +5,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils.text import slugify
 
-from blog.models import Article, Category, Links
+from blog.models import Article, Category, Links, PinnedPost
 from blog.publishing import ABOUT_PATH, UNCATEGORIZED_FOLDER, digest, inside, parse_post, safe_component, write_text
 
 
@@ -82,8 +82,10 @@ class Command(BaseCommand):
 
         updated = config | {
             'categories': new_groups,
+            'pinnedPosts': list(PinnedPost.objects.values_list('source_path', flat=True)),
             'friendLinks': [
-                {'name': item.name, 'url': item.link, **({'description': item.description} if item.description else {})}
+                {'name': item.name, 'url': item.link, **({'avatar': item.avatar} if item.avatar else {}),
+                 **({'description': item.description} if item.description else {})}
                 for item in Links.objects.filter(is_enable=True)
             ],
         }

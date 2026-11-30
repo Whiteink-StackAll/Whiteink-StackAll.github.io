@@ -141,12 +141,25 @@ class Tag(BaseModel):
         verbose_name_plural = verbose_name
 
 
+class PinnedPost(models.Model):
+    source_path = models.CharField('文章', max_length=500, unique=True)
+
+    class Meta:
+        verbose_name = '置顶博文'
+        verbose_name_plural = '置顶博文'
+        ordering = ['id']
+
+    def __str__(self):
+        return self.source_path
+
+
 class Links(models.Model):
     """友情链接"""
 
     name = models.CharField(_('link name'), max_length=30, unique=True)
     link = models.URLField(_('link'))
     description = models.CharField('简介', max_length=250, blank=True)
+    avatar = models.CharField('头像路径', max_length=250, blank=True, help_text='例如 /ink/friends/name.png')
     sequence = models.IntegerField(_('order'), unique=True)
     is_enable = models.BooleanField(
         _('is show'), default=True, blank=False, null=False)

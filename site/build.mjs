@@ -33,7 +33,7 @@ const origin = 'https://whiteink-stackall.github.io';
 const esc = MarkdownIt().utils.escapeHtml;
 const encode = value => value.split('/').map(encodeURIComponent).join('/');
 const topic = group => '/topics/' + group.id + '/';
-const groupLocation = group => group.parent ? topic(groupById.get(group.parent)) + '#' + group.id : topic(group);
+const groupLocation = group => topic(group);
 const media = relative => '/media/' + encode(relative);
 const disk = value => value.replaceAll('\\', '/');
 const formatDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' });
@@ -151,20 +151,14 @@ if (unresolved.length) throw new Error('无法解析文章中的本地资源：\
 const unique = new Set(entries.map(entry => entry.url));
 if (unique.size !== entries.length) throw new Error('文章路径冲突');
 
-const playlist = new URL('https://music.163.com/playlist');
-const player = new URL('https://music.163.com/outchain/player');
 const track = settings.music.track;
-if (!/^\d+$/.test(settings.music.playlistId) || !/^\d+$/.test(track.id)) {
-  throw new Error('网易云歌曲与歌单 ID 应为数字');
-}
+if (!/^\d+$/.test(track.id)) throw new Error('网易云歌曲 ID 应为数字');
 function imagePath(source) {
   if (!source.startsWith('/ink/') || !fs.statSync('.' + source, { throwIfNoEntry: false })?.isFile()) {
     throw new Error('找不到图片：' + source);
   }
   return '/' + encode(source.slice(1));
 }
-playlist.searchParams.set('id', settings.music.playlistId);
-player.search = new URLSearchParams({ type: '0', id: settings.music.playlistId, auto: '0', height: '240' });
 const shared = {
   github, origin,
   navigation: [
@@ -177,8 +171,6 @@ const shared = {
     link: 'https://music.163.com/song?id=' + track.id,
     audio: 'https://music.163.com/song/media/outer/url?id=' + track.id + '.mp3'
   },
-  playlist_link: playlist.href,
-  playlist_embed: player.href,
 };
 const siteCopy = settings.copy || {};
 const pages = [];
@@ -188,7 +180,6 @@ function page(url, template, title, options = {}) {
     ...shared, title, active,
     page_title: title === 'White Ink' ? title : title + ' · White Ink',
     description: options.description || siteCopy.description || 'White Ink 的算法竞赛、计算机学习与技术笔记。',
-    music_label: active === 'home' ? '听歌🎧' : '网易云音乐',
     is_about: active === 'about',
     ...options
   } });
@@ -204,20 +195,9 @@ for (const entry of entries) {
   entry.categories = [...new Set([entry.group, ...sources.map(sourceGroup)])];
 }
 const inCategory = (entry, group) => entry.categories.includes(group);
-const folderLabel = (entry, group) => group.sectionsFromFolders && entry.group === group
-  ? entry.subgroup.split('/')[0] : '';
-const folderSectionId = (base, folder) => folder ? base + '-' + folder : base;
-function sectionsForFolders(group, base, title, items) {
-  const folders = new Map();
-  for (const entry of items) {
-    const folder = folderLabel(entry, group);
-    if (!folders.has(folder)) folders.set(folder, []);
-    folders.get(folder).push(entry);
-  }
-  return [...folders.keys()].sort(sortText).map(folder =>
-    section(folderSectionId(base, folder), folder || title, folders.get(folder))
-  );
-}
+const folderUrl = (group, segments) => topic(group) + encode(segments.join('/')) + '/';
+const foldersFor = (entry, group) => group.sectionsFromFolders && entry.group === group && entry.subgroup
+  ? entry.subgroup.split('/') : [];
 const childrenOf = group => groups.filter(child => child.parent === group.id);
 const cards = primaryGroups.filter(group => group.folder).map(group => ({
   ...group, url: topic(group),
@@ -226,7 +206,12 @@ const cards = primaryGroups.filter(group => group.folder).map(group => ({
 const newest = (a, b) => (Date.parse(b.modified) || 0) - (Date.parse(a.modified) || 0) || sortText(a.title, b.title);
 const notes = entries.filter(entry => !entry.is_pdf).sort(newest);
 const pdfs = entries.filter(entry => entry.is_pdf).sort((a, b) => sortText(a.title, b.title));
-const latest = notes.slice(0, 5);
+const ordered = [...notes, ...pdfs];
+const pinnedPaths = new Set(settings.pinnedPosts || []);
+const pins = items => items.filter(entry => pinnedPaths.has(entry.relative));
+const ordinary = items => items.filter(entry => !pinnedPaths.has(entry.relative));
+const pinnedSection = items => pins(items).length ? [section('pinned', '置顶博文', pins(items))] : [];
+const latest = ordinary(notes).slice(0, 5);
 const hero = settings.hero;
 if (!hero.images.length || !Number.isSafeInteger(hero.intervalMs) || hero.intervalMs < 3000) {
   throw new Error('首页轮播至少需要一张图，切换间隔至少为 3000 毫秒');
@@ -244,13 +229,12 @@ page('/', 'home', 'White Ink', {
     title: siteCopy.heroTitle || 'White Ink', kicker: siteCopy.heroKicker || '白墨阁',
     tagline: siteCopy.heroTagline || '远方盛大。', interval: hero.intervalMs, slides, motes,
   },
-  sections: [section('latest', '最新笔记', latest)],
+  sections: [...pinnedSection(ordered), section('latest', '最新笔记', latest)],
 });
 
 page('/archives/', 'archive', '文章分类', {
   active: 'categories', cards, total: entries.length,
-  sections: [section('written', '笔记', notes, true), section('pdf-archive', 'PDF 博文', pdfs, true)]
-    .filter(group => group.items.length),
+  sections: [section('articles', '', ordered)],
 });
 
 page('/search/', 'redirect', '白墨阁', { target: '/', link_label: '前往白墨阁首页搜索', keep_query: true });
@@ -276,29 +260,54 @@ page('/about/', 'about', '关于我', {
 const friends = settings.friendLinks.map(link => {
   const url = new URL(link.url);
   if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error('友链必须是 HTTP 或 HTTPS 地址');
-  return { ...link, url: url.href };
+  return { ...link, url: url.href, host: url.hostname, initial: link.name.slice(0, 1).toUpperCase(),
+    avatar: link.avatar ? imagePath(link.avatar) : '' };
 });
 page('/friends/', 'friends', '友链', { active: 'friends', friends });
 
-for (const group of categories) {
-  if (group.parent) {
-    page(topic(group), 'redirect', group.label, { target: groupLocation(group), link_label: '打开' + group.label });
-    continue;
+function renderTopic(group, items, segments = []) {
+  const folder = segments.at(-1);
+  const title = folder || group.label;
+  const folders = new Map();
+  for (const entry of items) {
+    const child = foldersFor(entry, group)[segments.length];
+    if (!child) continue;
+    if (!folders.has(child)) folders.set(child, []);
+    folders.get(child).push(entry);
   }
-  const ownNotes = notes.filter(entry => inCategory(entry, group));
-  const ownPdfs = pdfs.filter(entry => inCategory(entry, group));
-  const children = childrenOf(group);
-  const childNotes = children.map(child => section(child.id, child.label, notes.filter(entry => inCategory(entry, child))));
-  const childPdfs = children.map((child, i) =>
-    section(childNotes[i].items.length ? child.id + '-pdf' : child.id, child.label + ' · PDF', pdfs.filter(entry => inCategory(entry, child)))
-  );
-  const sections = [
-    ...sectionsForFolders(group, 'notes', '笔记', ownNotes), ...childNotes,
-    ...sectionsForFolders(group, group.id === 'algorithms' ? 'cnblogs' : 'pdf-archive', 'PDF 博文', ownPdfs), ...childPdfs,
-  ].filter(group => group.items.length);
-  page(topic(group), 'topic', group.label, { active: 'categories', topic_description: group.description, sections });
+
+  const folderCards = [];
+  for (const name of [...folders.keys()].sort(sortText)) {
+    const childItems = folders.get(name);
+    const childPath = [...segments, name];
+    folderCards.push({
+      label: name, count: childItems.length, url: folderUrl(group, childPath),
+      anchor: segments.length === 0 ? 'pdf-archive-' + name : '',
+    });
+    renderTopic(group, childItems, childPath);
+  }
+
+  const list = ordinary(items);
+  if (group.id === 'algorithms' && !folder) {
+    const firstPdf = list.findIndex(entry => entry.is_pdf);
+    if (firstPdf >= 0) list[firstPdf] = { ...list[firstPdf], anchor: 'cnblogs' };
+  }
+  const crumbs = folder ? [{ label: group.label, url: topic(group) }] : [];
+  for (const [index, label] of segments.slice(0, -1).entries()) {
+    crumbs.push({ label, url: folderUrl(group, segments.slice(0, index + 1)) });
+  }
+  page(folder ? folderUrl(group, segments) : topic(group), 'topic', title, {
+    active: 'categories', topic_description: folder ? '' : group.description,
+    folder_crumbs: crumbs, folders: folderCards,
+    sections: [...pinnedSection(items), section('articles', '全部文章', list)],
+  });
 }
 
+for (const group of categories) {
+  const children = childrenOf(group);
+  const items = ordered.filter(entry => inCategory(entry, group) || children.some(child => inCategory(entry, child)));
+  renderTopic(group, items);
+}
 const algorithms = groupById.get('algorithms');
 page('/topics/cnblogs/', 'redirect', 'PDF 博文', { target: topic(algorithms) + '#cnblogs', link_label: '查看算法竞赛 PDF' });
 const urls = new Set(entries.map(entry => entry.url));
@@ -340,10 +349,9 @@ for (const entry of entries) {
   const crumbs = [];
   if (parent) crumbs.push({ url: topic(parent), label: parent.label });
   if (entry.group.label) crumbs.push({ url: groupLocation(entry.group), label: entry.group.label });
-  const folder = folderLabel(entry, entry.group);
-  if (folder) {
-    const id = folderSectionId(entry.is_pdf ? 'pdf-archive' : 'notes', folder);
-    crumbs.push({ url: topic(entry.group) + '#' + encodeURIComponent(id), label: folder });
+  const folders = foldersFor(entry, entry.group);
+  for (const [index, label] of folders.entries()) {
+    crumbs.push({ url: folderUrl(entry.group, folders.slice(0, index + 1)), label });
   }
   if (entry.subgroup?.split('/')[0] === '套题练习') crumbs.push({ label: '套题练习' });
   page(entry.url, 'article', entry.title, { post: entry, crumbs, math: !entry.is_pdf, description: entry.summary });
@@ -352,7 +360,7 @@ page('/404.html', 'error', '页面未找到');
 renderPages(pages);
 
 fs.writeFileSync('ink/search-index.json', JSON.stringify(entries.map(entry => ({
-  title: entry.title, url: entry.url, category: [...new Set(entry.categories.flatMap(group =>
+  title: entry.title, url: entry.url, source: entry.relative, category: [...new Set(entry.categories.flatMap(group =>
     [groupById.get(group.parent)?.label, group.label]).filter(Boolean))].join(' · '), summary: entry.summary,
   headings: [entry.subgroup, ...entry.headings.map(heading => heading.text)].filter(Boolean).join(' '),
   body: entry.body

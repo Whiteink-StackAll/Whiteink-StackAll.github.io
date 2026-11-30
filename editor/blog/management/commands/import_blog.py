@@ -8,7 +8,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from blog.models import Article, Category, Links
+from blog.models import Article, Category, Links, PinnedPost
 from blog.publishing import ABOUT_PATH, UNCATEGORIZED_FOLDER, digest, parse_post
 
 
@@ -62,14 +62,22 @@ class Command(BaseCommand):
                 count += int(created)
 
         about = (site / ABOUT_PATH).read_text(encoding='utf-8-sig')
-        Article.objects.get_or_create(source_path=ABOUT_PATH, defaults={
+        about_record, created = Article.objects.get_or_create(source_path=ABOUT_PATH, defaults={
             'title': '关于我', 'body': about, 'source_digest': digest('关于我', about),
             'category': None, 'author': author, 'status': 'p', 'comment_status': 'c', 'type': 'p',
         })
+        source_about = digest('关于我', about)
+        if not created and digest('关于我', about_record.body) == about_record.source_digest != source_about:
+            Article.objects.filter(pk=about_record.pk).update(body=about, source_digest=source_about)
+        for source_path in config.get('pinnedPosts', []):
+            PinnedPost.objects.get_or_create(source_path=source_path)
         sequence = ((Links.objects.order_by('-sequence').values_list('sequence', flat=True).first() or 0) // 10 + 1) * 10
         for friend in config['friendLinks']:
-            _, created = Links.objects.get_or_create(name=friend['name'], defaults={
-                'link': friend['url'], 'description': friend.get('description', ''), 'sequence': sequence,
+            item, created = Links.objects.get_or_create(name=friend['name'], defaults={
+                'link': friend['url'], 'description': friend.get('description', ''),
+                'avatar': friend.get('avatar', ''), 'sequence': sequence,
             })
+            if not created and not item.avatar and friend.get('avatar'):
+                Links.objects.filter(pk=item.pk).update(avatar=friend['avatar'])
             sequence += int(created) * 10
         self.stdout.write(self.style.SUCCESS(f'新增导入 {count} 篇 Markdown；另有独立页面「关于我」。'))
