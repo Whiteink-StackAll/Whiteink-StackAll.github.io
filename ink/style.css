@@ -83,7 +83,8 @@ button{cursor:pointer}
 .prose :is(p,ul,ol){margin:0 0 1em}
 .prose img{display:block;height:auto;max-width:100%;margin:1em auto;border-radius:8px}
 .prose pre{white-space:pre;overflow:auto;background:var(--code);border:1px solid var(--line);padding:14px;border-radius:10px;line-height:1.52}
-.prose code{font:0.875em/1.55 "Cascadia Code",Consolas,monospace}
+.prose pre,.prose code{font-family:var(--code-font,monospace);font-feature-settings:var(--code-ligatures,normal)}
+.prose code{font-size:0.875em;line-height:1.55}
 .prose :not(pre)>code{background:var(--code);padding:2px 4px;border-radius:4px}
 .prose table{display:block;width:100%;overflow:auto;border-collapse:collapse}
 .prose td,.prose th{border:1px solid var(--line);padding:6px 10px}
