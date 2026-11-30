@@ -19,7 +19,20 @@
     "github": "https://github.com/Whiteink-StackAll",
     "bilibili": "https://space.bilibili.com/95964272"
   },
-  "friendLinks": [],
+  "friendLinks": [
+    {
+      "name": "wentaozhao",
+      "url": "https://wentzhao.github.io/"
+    },
+    {
+      "name": "Mio_qh",
+      "url": "https://l-mio-qh.github.io/"
+    },
+    {
+      "name": "coperlm",
+      "url": "https://coperlm.github.io/"
+    }
+  ],
   "hero": {
     "intervalMs": 8000,
     "images": [
@@ -62,11 +75,10 @@
     {
       "id": "cnblogs",
       "folder": "旧博客PDF",
-      "label": "旧博客归档",
+      "label": "ROS2",
       "glyph": "▤",
-      "description": "从博客园保存的原始 PDF，可在线阅读和下载。",
-      "pdf": true,
-      "parent": "algorithms"
+      "description": "",
+      "pdf": true
     }
   ]
 }
