@@ -253,7 +253,7 @@ ${taglineHtml ? '<p class="about-profile-tagline">' + taglineHtml + '</p>' : ''}
 <div class="about-stats"><a href="/archives/#all-articles"><strong>${entries.length}</strong>文章</a><a href="/archives/#topics"><strong>${groups.length}</strong>分类</a></div>
 ${contactLinks.length ? '<div class="about-profile-links">' + contactLinks.map(([label, href]) => '<a href="' + esc(href) + '">' + label + '</a>').join('') + '</div>' : ''}
 </aside>
-<article class="about-content"><h1>关于我</h1><div class="prose about-prose">${about.html()}</div></article>
+<article class="about-content" aria-label="关于我"><div class="prose about-prose">${about.html()}</div></article>
 </div>`, { active: 'about', article: true, description: aboutDescription }));
 
 const friends = settings.friendLinks.map(link => {
