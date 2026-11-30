@@ -54,8 +54,8 @@ for (const group of groups.filter(group => group.folder)) {
     const entry = {
       group, relative: group.folder + '/' + relative,
       subgroup: path.posix.dirname(stem) === '.' ? '' : path.posix.dirname(stem),
-      title: path.posix.basename(stem).replace(/ - White_ink - 博客园$/, ''),
-      url: '/posts/' + group.id + '/' + encode(stem.replace(/ - White_ink - 博客园$/, '')) + '/',
+      title: path.posix.basename(stem).replace(/ - White_ink $/, ''),
+      url: '/posts/' + group.id + '/' + encode(stem.replace(/ - White_ink $/, '')) + '/',
       pdf: fs.existsSync('media/' + attachment) ? media(attachment) : '',
     };
     if (group.pdf) {
