@@ -6,6 +6,13 @@
 <header class="article-head"><h1>{{ post.title }}</h1>{% if post.modified %}<time datetime="{{ post.modified }}">{{ post.display_date }}</time>{% endif %}</header>
 {% if post.pdf %}<div class="file-actions"><a class="primary" href="{{ post.pdf }}">打开 PDF</a><a href="{{ post.pdf }}" download>下载 PDF</a></div>{% endif %}
 {% if post.is_pdf %}<iframe class="pdf-frame" title="{{ post.title }} PDF" src="{{ post.pdf }}" loading="lazy"></iframe>{% else %}<div class="prose">{{ post.html|safe }}</div>{% endif %}
+<footer class="article-credit" aria-label="文章署名与版权">
+<dl>
+<dt>文章作者</dt><dd><a href="/about/">White_ink</a></dd>
+<dt>文章链接</dt><dd><a href="{{ origin }}{{ post.url }}">{{ article_display_url }}</a></dd>
+<dt>版权声明</dt><dd>除另有声明外，本文原创内容采用 <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans">CC BY-NC-SA 4.0</a> 许可。转载或改编请署名 White_ink，并注明来源 <a href="/">白墨阁</a>及原文链接。引用素材按原权利人的许可使用。</dd>
+</dl>
+</footer>
 </article>
 {% if post.headings %}<aside class="toc"><details open><summary>本文目录</summary><ol>{% for item in post.headings %}<li class="level-{{ item.level }}"><a href="#{{ item.anchor }}">{{ item.text }}</a></li>{% endfor %}</ol></details></aside>{% endif %}
 </div></div>

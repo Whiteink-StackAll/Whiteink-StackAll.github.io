@@ -151,3 +151,29 @@ body {background:var(--bg)}
 .about-prose a {color:var(--accent);text-decoration:none;font-weight:600;border-radius:.2rem;box-shadow:inset 0 -.28em 0 var(--soft)}
 .about-prose a:hover {background:var(--soft)}
 @media(max-width:420px){.friend-card{padding:14px;gap:12px}.friend-avatar{width:54px;height:54px}}
+
+.article-credit {
+  margin-top:clamp(28px,5vw,48px);
+  padding:clamp(16px,3vw,25px);
+  border:1px solid var(--line);
+  border-inline-start:3px solid var(--accent);
+  border-radius:var(--radius);
+  background:color-mix(in srgb,var(--soft) 68%,var(--paper));
+  color:var(--ink);
+  font-size:.92rem;
+  line-height:1.65;
+}
+.article-credit dl {
+  display:grid;
+  grid-template-columns:max-content minmax(0,1fr);
+  gap:6px 14px;
+  margin:0;
+}
+.article-credit dt {color:var(--accent);font-weight:700}
+.article-credit dd {margin:0;overflow-wrap:anywhere}
+.article-credit a {color:var(--accent);text-underline-offset:.18em}
+.article-credit a:hover {text-decoration-thickness:2px}
+@media(max-width:520px) {
+  .article-credit dl {grid-template-columns:1fr;gap:2px}
+  .article-credit dd:not(:last-child) {margin-bottom:8px}
+}

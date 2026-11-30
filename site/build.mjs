@@ -354,7 +354,10 @@ for (const entry of entries) {
     crumbs.push({ url: folderUrl(entry.group, folders.slice(0, index + 1)), label });
   }
   if (entry.subgroup?.split('/')[0] === '套题练习') crumbs.push({ label: '套题练习' });
-  page(entry.url, 'article', entry.title, { post: entry, crumbs, math: !entry.is_pdf, description: entry.summary });
+  page(entry.url, 'article', entry.title, {
+    post: entry, crumbs, math: !entry.is_pdf, description: entry.summary,
+    article_display_url: origin + decodeURIComponent(entry.url),
+  });
 }
 page('/404.html', 'error', '页面未找到');
 renderPages(pages);
