@@ -8,14 +8,9 @@ import hljs from 'highlight.js';
 import { load } from 'cheerio';
 
 async function build() {
-const groups = [
-  { id: 'algorithms', folder: '算法竞赛', label: '算法竞赛', glyph: '⌘', description: '算法笔记、数据结构、竞赛题解与套题练习。' },
-  { id: 'computing', folder: '计算机知识学习', label: '计算机知识', glyph: '⌗', description: '计算机基础、工程实践和开源学习随记。' },
-  { id: 'navigation', folder: 'Navigation', label: 'Navigation', glyph: '◇', description: '导航框架、技术栈和相关资料。' },
-  { id: 'cnblogs', folder: '旧博客PDF', label: '旧博客归档', glyph: '▤', description: '从博客园保存的原始 PDF，可在线阅读和下载。', pdf: true },
-];
 const github = 'https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io';
 const settings = JSON.parse(fs.readFileSync('site/settings.json', 'utf8'));
+const groups = settings.categories;
 const dates = JSON.parse(fs.readFileSync('site/post-dates.json', 'utf8'));
 const origin = 'https://whiteink-stackall.github.io';
 const esc = MarkdownIt().utils.escapeHtml;
@@ -51,6 +46,7 @@ md.core.ruler.after('inline', 'bitwise_and', state => {
 const entries = [];
 for (const group of groups.filter(group => group.folder)) {
   const source = (group.pdf ? 'media/' : 'site/content/') + group.folder;
+  if (!fs.existsSync(source)) continue;
   for (const file of list(source).filter(file => file.endsWith(group.pdf ? '.pdf' : '.md'))) {
     const relative = file.slice(source.length + 1);
     const stem = relative.slice(0, -path.extname(file).length);
@@ -164,10 +160,11 @@ function frame(title, main, options = {}) {
 <meta property="og:image" content="${origin}/ink/cover.webp">
 <link rel="icon" type="image/x-icon" href="/favicon.ico?v=avatar">
 <script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
-<link rel="stylesheet" href="/ink/style.css">
+<link rel="stylesheet" href="/ink/style.css?v=white-ink">
 ${options.article ? '<link rel="stylesheet" href="/ink/katex.min.css">' : ''}
 <script src="/ink/site.js" defer></script>
 <script src="/ink/effects.js" defer></script>
+<script src="/ink/cursor-trail.js" defer></script>
 ${options.search ? '<script type="module" src="/ink/search-page.mjs"></script>' : ''}
 </head><body>
 <a class="skip" href="#main">跳到正文</a>

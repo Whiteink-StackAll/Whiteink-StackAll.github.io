@@ -29,5 +29,36 @@
         "position": "50% 72%"
       }
     ]
-  }
+  },
+  "categories": [
+    {
+      "id": "algorithms",
+      "folder": "算法竞赛",
+      "label": "算法竞赛",
+      "glyph": "⌘",
+      "description": "算法笔记、数据结构、竞赛题解与套题练习。"
+    },
+    {
+      "id": "computing",
+      "folder": "计算机知识学习",
+      "label": "计算机知识",
+      "glyph": "⌗",
+      "description": "计算机基础、工程实践和开源学习随记。"
+    },
+    {
+      "id": "navigation",
+      "folder": "Navigation",
+      "label": "Navigation",
+      "glyph": "◇",
+      "description": "导航框架、技术栈和相关资料。"
+    },
+    {
+      "id": "cnblogs",
+      "folder": "旧博客PDF",
+      "label": "旧博客归档",
+      "glyph": "▤",
+      "description": "从博客园保存的原始 PDF，可在线阅读和下载。",
+      "pdf": true
+    }
+  ]
 }
