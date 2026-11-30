@@ -139,7 +139,16 @@ if (!/^\d+$/.test(settings.music.playlistId)) throw new Error('网易云歌单 I
 playlist.searchParams.set('id', settings.music.playlistId);
 const player = new URL('https://music.163.com/outchain/player');
 player.search = new URLSearchParams({ type: '0', id: settings.music.playlistId, auto: '0', height: '240' });
-const music = '<details id="site-music" class="music" data-embed="' + esc(player.href) + '"><summary>♫ 网易云音乐</summary><div class="music-panel"><div class="music-embed"></div><a href="' + esc(playlist.href) + '" target="_blank" rel="noopener noreferrer">在网易云音乐打开歌单</a></div></details>';
+const track = settings.music.track;
+if (!/^\d+$/.test(track.id)) throw new Error('网易云歌曲 ID 必须为数字');
+const trackPage = 'https://music.163.com/song?id=' + track.id;
+const audioUrl = 'https://music.163.com/song/media/outer/url?id=' + track.id + '.mp3';
+const music = `<details id="site-music" class="music"><summary>♫ 网易云音乐</summary>
+<div class="music-panel">
+<div class="music-track"><img src="${esc(track.cover)}" alt="" width="52" height="52" loading="lazy"><div><a href="${trackPage}">${esc(track.title)}</a><span>${esc(track.artist)}</span></div></div>
+<audio controls preload="none" loop aria-label="${esc(track.title)}" src="${audioUrl}"></audio>
+<details class="music-collection" data-embed="${esc(player.href)}"><summary>更多歌曲</summary><div class="music-embed"></div><a href="${esc(playlist.href)}" target="_blank" rel="noopener noreferrer">在网易云音乐打开歌单</a></details>
+</div></details>`;
 const navigation = [
   ['home', '/', '首页'], ['categories', '/archives/', '分类'],
   ['friends', '/friends/', '友链'],
@@ -158,6 +167,7 @@ function frame(title, main, options = {}) {
 <link rel="stylesheet" href="/ink/style.css">
 ${options.article ? '<link rel="stylesheet" href="/ink/katex.min.css">' : ''}
 <script src="/ink/site.js" defer></script>
+<script src="/ink/effects.js" defer></script>
 ${options.search ? '<script type="module" src="/ink/search-page.mjs"></script>' : ''}
 </head><body>
 <a class="skip" href="#main">跳到正文</a>
@@ -189,8 +199,22 @@ const cards = groups.filter(group => group.folder).map(group => `<a class="topic
 const latest = entries.filter(entry => !entry.group.pdf)
   .sort((a, b) => (Date.parse(b.modified) || 0) - (Date.parse(a.modified) || 0) || sortText(a.title, b.title))
   .slice(0, 5);
+const hero = settings.hero;
+if (!hero.images.length || !Number.isSafeInteger(hero.intervalMs) || hero.intervalMs < 3000) {
+  throw new Error('首页轮播至少需要一张图，切换间隔至少为 3000 毫秒');
+}
+const slides = hero.images.map(({src, position = '50% 50%'}, index) => {
+  if (!src.startsWith('/ink/') || !fs.statSync('.' + src, { throwIfNoEntry: false })?.isFile()) {
+    throw new Error('找不到首页封面：' + src);
+  }
+  if (!/^\d{1,3}% \d{1,3}%$/.test(position)) throw new Error('封面裁切位置应为两个百分比');
+  const url = '/' + encode(src.slice(1));
+  return `<img class="hero-slide${index === 0 ? ' is-current' : ''}" ${index === 0 ? 'src' : 'data-src'}="${url}" style="object-position:${position}" alt="" decoding="async">`;
+}).join('');
+const motes = Array.from({ length: 12 }, (_, index) => `<i style="--x:${38 + index * 5}%;--y:${12 + (index * 17) % 79}%;--delay:-${index * 1.7}s;--duration:${9 + index % 6}s"></i>`).join('');
+const heroControls = '<div class="hero-controls" role="group" aria-label="封面轮播" hidden><button type="button" data-slide="previous" aria-label="上一张封面">‹</button><button type="button" data-slide="toggle" aria-label="暂停自动轮播">Ⅱ</button><button type="button" data-slide="next" aria-label="下一张封面">›</button></div>';
 write('/', frame('White Ink', `
-<section class="hero wrap"><div class="hero-copy"><p class="hero-kicker">WHITE INK / 技术博客</p><h1>White Ink<span>.</span></h1><p>算法竞赛、计算机学习与技术笔记。</p><a class="primary" href="/archives/">浏览全部文章</a></div></section>
+<section class="hero wrap" data-interval="${hero.intervalMs}"><div class="hero-gallery" aria-hidden="true">${slides}</div><div class="hero-motes" aria-hidden="true">${motes}</div><div class="hero-copy"><p class="hero-kicker">白墨阁</p><h1>White Ink<span>.</span></h1><p>远方盛大。</p></div>${heroControls}</section>
 <div class="wrap section">${listSection('latest', '最新笔记', latest)}</div>`, { active: 'home' }));
 
 const archive = `<div class="wrap page">

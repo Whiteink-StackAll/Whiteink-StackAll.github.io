@@ -1,6 +1,33 @@
 {
   "music": {
-    "playlistId": "60198"
+    "playlistId": "60198",
+    "track": {
+      "id": "1368929712",
+      "title": "Particles",
+      "artist": "Tony Anderson",
+      "cover": "/ink/covers/particles.webp"
+    }
   },
-  "friendLinks": []
+  "friendLinks": [],
+  "hero": {
+    "intervalMs": 8000,
+    "images": [
+      {
+        "src": "/ink/cover.webp",
+        "position": "50% 56%"
+      },
+      {
+        "src": "/ink/covers/kazuha-seabirds.webp",
+        "position": "62% 60%"
+      },
+      {
+        "src": "/ink/covers/kazuha-maples.webp",
+        "position": "57% 58%"
+      },
+      {
+        "src": "/ink/covers/particles.webp",
+        "position": "50% 72%"
+      }
+    ]
+  }
 }

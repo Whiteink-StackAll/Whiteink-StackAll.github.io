@@ -7,7 +7,10 @@ theme?.addEventListener('click', () => {
   try { localStorage.setItem('white-ink-theme', next); } catch {}
 });
 
-const music = document.querySelector('#site-music');
+const track = document.querySelector('#site-music audio');
+if (track) track.volume = 0.2;
+
+const music = document.querySelector('.music-collection');
 music?.addEventListener('toggle', () => {
   if (!music.open || music.querySelector('iframe')) return;
   const player = document.createElement('iframe');
