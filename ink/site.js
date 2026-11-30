@@ -18,8 +18,3 @@ music?.addEventListener('toggle', () => {
   player.src = music.dataset.embed;
   music.querySelector('.music-embed').append(player);
 });
-
-if (location.pathname === '/archives/' || location.pathname === '/archives/index.html') {
-  const query = new URLSearchParams(location.search).get('q');
-  if (query?.trim()) location.replace('/search/?' + new URLSearchParams({ q: query }));
-}

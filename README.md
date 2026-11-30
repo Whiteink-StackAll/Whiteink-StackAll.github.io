@@ -19,7 +19,7 @@ python -m http.server 8765 --bind 127.0.0.1
 
 ## 修改页面文字
 
-生成的 `index.html`、`about/index.html`、`archives/index.html`、`friends/index.html`、`search/index.html`、`topics/` 和 `posts/` 随构建更新。下表标出相应的源文件与搜索关键词。
+生成的 `index.html`、`about/index.html`、`archives/index.html`、`friends/index.html`、`topics/` 和 `posts/` 随构建更新。下表标出相应的源文件与搜索关键词。
 
 | 要改的位置 | 源文件 | 在文件里找什么 |
 | --- | --- | --- |
@@ -31,8 +31,8 @@ python -m http.server 8765 --bind 127.0.0.1
 | 分类名称、描述和图标 | [site/settings.json](site/settings.json) | `categories` 中的 `label`、`description`、`glyph` |
 | 友链页面、空列表提示 | [site/build.mjs](site/build.mjs) | `write('/friends/'` |
 | 友链条目 | [site/settings.json](site/settings.json) | 给 `friendLinks` 加入 `{"name":"站点名称","url":"https://example.com/","description":"一句介绍"}` |
-| 搜索页标题、输入提示、按钮 | [site/build.mjs](site/build.mjs) | `write('/search/'` 和 `const search` |
-| 搜索结果、无结果和加载提示 | [ink/search-page.mjs](ink/search-page.mjs) | `status.textContent` |
+| 顶栏搜索框、下拉框、Bing 入口 | [site/build.mjs](site/build.mjs) | `const search` |
+| 搜索结果、无结果和加载提示 | [ink/search-dropdown.mjs](ink/search-dropdown.mjs) | `status.textContent` |
 | 文章标题和正文 | 原稿 `博客文章\分类文件夹\...` 或 [site/content](site/content) | Markdown 的首个一级标题和后面的正文。缺少开头一级标题时使用文件名 |
 | 文章目录、PDF 按钮、面包屑和 404 文案 | [site/build.mjs](site/build.mjs) | `本文目录`、`打开 PDF`、`breadcrumbs`、`write('/404.html'` |
 

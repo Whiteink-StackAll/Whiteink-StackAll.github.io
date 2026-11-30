@@ -7,18 +7,23 @@
 <meta property="og:image" content="https://whiteink-stackall.github.io/ink/cover.webp">
 <link rel="icon" type="image/x-icon" href="/favicon.ico?v=avatar">
 <script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
-<link rel="stylesheet" href="/ink/style.css?v=white-ink">
+<link rel="stylesheet" href="/ink/style.css?v=search-dropdown">
 
 <script src="/ink/site.js" defer></script>
 <script src="/ink/effects.js" defer></script>
 <script src="/ink/cursor-trail.js" defer></script>
-
+<script type="module" src="/ink/search-dropdown.mjs"></script>
 </head><body>
 <a class="skip" href="#main">跳到正文</a>
 <header class="site-header"><div class="wrap header-inner">
 <a class="brand" href="/about/" aria-label="White Ink · 关于我"><img class="brand-avatar" src="/ink/avatar.jpg" alt="" width="34" height="34">White Ink</a>
 <nav aria-label="主导航"><a href="/" aria-current="page">首页</a><a href="/archives/">分类</a><a href="/friends/">友链</a></nav>
-<div class="header-tools"><form class="search" action="/search/" role="search"><input type="search" name="q" maxlength="100" aria-label="搜索文章" placeholder="搜索文章"><button aria-label="提交搜索">⌕</button></form><button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button></div>
+<div class="header-tools"><div class="site-search">
+<form class="search" action="/archives/" role="search"><input type="search" name="q" maxlength="100" aria-label="搜索文章" aria-controls="search-panel" autocomplete="off" placeholder="搜索文章"><button type="submit" aria-label="打开搜索结果" aria-controls="search-panel" aria-expanded="false">⌕</button></form>
+<div id="search-panel" class="search-panel" aria-label="搜索结果" role="region" hidden>
+<a id="search-bing" class="search-bing" target="_blank" rel="noopener noreferrer" aria-disabled="true"><span class="search-bing-mark" aria-hidden="true">b</span><span class="search-bing-copy"><strong>在 Bing 搜索</strong><span class="search-bing-query">输入关键词后在网页中搜索</span></span></a>
+<p id="search-status" role="status"></p><ul id="search-results" hidden></ul>
+</div></div><button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button></div>
 </div></header>
 <main id="main" tabindex="-1">
 <section class="hero wrap" data-interval="8000"><div class="hero-gallery" aria-hidden="true"><img class="hero-slide is-current" src="/ink/cover.webp" style="object-position:50% 56%" alt="" decoding="async"><img class="hero-slide" data-src="/ink/covers/kazuha-seabirds.webp" style="object-position:62% 60%" alt="" decoding="async"><img class="hero-slide" data-src="/ink/covers/kazuha-maples.webp" style="object-position:57% 58%" alt="" decoding="async"><img class="hero-slide" data-src="/ink/covers/particles.webp" style="object-position:50% 72%" alt="" decoding="async"></div><div class="hero-motes" aria-hidden="true"><i style="--x:38%;--y:12%;--delay:-0s;--duration:9s"></i><i style="--x:43%;--y:29%;--delay:-1.7s;--duration:10s"></i><i style="--x:48%;--y:46%;--delay:-3.4s;--duration:11s"></i><i style="--x:53%;--y:63%;--delay:-5.1s;--duration:12s"></i><i style="--x:58%;--y:80%;--delay:-6.8s;--duration:13s"></i><i style="--x:63%;--y:18%;--delay:-8.5s;--duration:14s"></i><i style="--x:68%;--y:35%;--delay:-10.2s;--duration:9s"></i><i style="--x:73%;--y:52%;--delay:-11.9s;--duration:10s"></i><i style="--x:78%;--y:69%;--delay:-13.6s;--duration:11s"></i><i style="--x:83%;--y:86%;--delay:-15.299999999999999s;--duration:12s"></i><i style="--x:88%;--y:24%;--delay:-17s;--duration:13s"></i><i style="--x:93%;--y:41%;--delay:-18.7s;--duration:14s"></i></div><div class="hero-copy"><p class="hero-kicker">白墨阁</p><h1>White Ink<span>.</span></h1><p>远方盛大。</p></div><div class="hero-controls" role="group" aria-label="封面轮播" hidden><button type="button" data-slide="previous" aria-label="上一张封面">‹</button><button type="button" data-slide="toggle" aria-label="暂停自动轮播">Ⅱ</button><button type="button" data-slide="next" aria-label="下一张封面">›</button></div></section>

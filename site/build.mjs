@@ -129,7 +129,12 @@ if (unresolved.length) throw new Error('无法解析文章中的本地资源：\
 const unique = new Set(entries.map(entry => entry.url));
 if (unique.size !== entries.length) throw new Error('文章路径冲突');
 
-const search = '<form class="search" action="/search/" role="search"><input type="search" name="q" maxlength="100" aria-label="搜索文章" placeholder="搜索文章"><button aria-label="提交搜索">⌕</button></form>';
+const search = `<div class="site-search">
+<form class="search" action="/archives/" role="search"><input type="search" name="q" maxlength="100" aria-label="搜索文章" aria-controls="search-panel" autocomplete="off" placeholder="搜索文章"><button type="submit" aria-label="打开搜索结果" aria-controls="search-panel" aria-expanded="false">⌕</button></form>
+<div id="search-panel" class="search-panel" aria-label="搜索结果" role="region" hidden>
+<a id="search-bing" class="search-bing" target="_blank" rel="noopener noreferrer" aria-disabled="true"><span class="search-bing-mark" aria-hidden="true">b</span><span class="search-bing-copy"><strong>在 Bing 搜索</strong><span class="search-bing-query">输入关键词后在网页中搜索</span></span></a>
+<p id="search-status" role="status"></p><ul id="search-results" hidden></ul>
+</div></div>`;
 const playlist = new URL('https://music.163.com/playlist');
 if (!/^\d+$/.test(settings.music.playlistId)) throw new Error('网易云歌单 ID 必须为数字');
 playlist.searchParams.set('id', settings.music.playlistId);
@@ -160,12 +165,12 @@ function frame(title, main, options = {}) {
 <meta property="og:image" content="${origin}/ink/cover.webp">
 <link rel="icon" type="image/x-icon" href="/favicon.ico?v=avatar">
 <script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
-<link rel="stylesheet" href="/ink/style.css?v=white-ink">
+<link rel="stylesheet" href="/ink/style.css?v=search-dropdown">
 ${options.article ? '<link rel="stylesheet" href="/ink/katex.min.css">' : ''}
 <script src="/ink/site.js" defer></script>
 <script src="/ink/effects.js" defer></script>
 <script src="/ink/cursor-trail.js" defer></script>
-${options.search ? '<script type="module" src="/ink/search-page.mjs"></script>' : ''}
+<script type="module" src="/ink/search-dropdown.mjs"></script>
 </head><body>
 <a class="skip" href="#main">跳到正文</a>
 <header class="site-header"><div class="wrap header-inner">
@@ -221,15 +226,10 @@ const archive = `<div class="wrap page">
 </div>`;
 write('/archives/', frame('文章分类', archive, { active: 'categories' }));
 
-write('/search/', frame('搜索', `<div class="wrap page">
-<div class="page-title"><h1>搜索文章</h1></div>
-<form class="search-page-form" action="/search/" role="search"><label for="article-query">搜索关键词</label>
-<div class="search-controls"><input id="article-query" type="search" name="q" maxlength="100" placeholder="例如：线段、状态转移" required>
-<button class="primary" type="submit">站内搜索</button><button class="secondary" type="submit" formaction="https://www.bing.com/search">Bing 搜索</button></div></form>
-<p id="search-status" class="search-status" role="status">输入文章标题、正文片段或分类关键词。</p>
-<noscript>站内搜索需要启用 JavaScript。<a href="/archives/">浏览全部文章</a></noscript>
-<ul id="search-results" class="entries" hidden></ul>
-</div>`, { search: true }));
+write('/search/', `<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>白墨阁</title><link rel="canonical" href="${origin}/">
+<script>location.replace('/'+location.search)</script></head>
+<body><a href="/">前往白墨阁首页搜索</a></body></html>`);
 
 write('/about/', frame('关于我', `<div class="wrap page">
 <div class="page-title"><h1>关于我</h1></div>
