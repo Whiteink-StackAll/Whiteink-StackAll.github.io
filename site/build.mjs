@@ -162,7 +162,7 @@ ${options.search ? '<script type="module" src="/ink/search-page.mjs"></script>' 
 </head><body>
 <a class="skip" href="#main">跳到正文</a>
 <header class="site-header"><div class="wrap header-inner">
-<a class="brand" href="/"><img class="brand-avatar" src="/ink/avatar.jpg" alt="" width="34" height="34">White Ink</a>
+<div class="brand-group"><a class="avatar-link" href="/about/" aria-label="关于我"><img class="brand-avatar" src="/ink/avatar.jpg" alt="" width="34" height="34"></a><a class="brand" href="/">White Ink</a></div>
 <nav aria-label="主导航">${navigation.map(([id, href, label]) => '<a href="' + href + '"' + (options.active === id ? ' aria-current="page"' : '') + '>' + label + '</a>').join('')}</nav>
 <div class="header-tools">${search}<button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button></div>
 </div></header>

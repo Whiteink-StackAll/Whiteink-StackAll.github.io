@@ -14,6 +14,8 @@ button{cursor:pointer}
 .site-header{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
 .header-inner{min-height:68px;display:flex;gap:40px;align-items:center}
 .brand{color:var(--ink);display:inline-flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.025em;white-space:nowrap;text-decoration:none}
+.brand-group{display:flex;align-items:center;gap:10px}
+.avatar-link{display:block;flex:none;border-radius:50%}
 .brand-avatar{display:block;object-fit:cover;border-radius:50%}
 .site-header nav{display:flex;align-items:center;gap:25px;white-space:nowrap}
 .site-header nav a{font-size:.9rem;text-decoration:none;color:var(--muted)}
