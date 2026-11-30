@@ -7,7 +7,15 @@ if (hero) {
   let current = 0;
   let requested = 0;
   let timer;
+  let idleTimer;
   let paused = motion.matches;
+
+  function reveal() {
+    clearTimeout(idleTimer);
+    hero.classList.remove('is-quiet');
+    if (motion.matches || hero.querySelector(':focus-visible')) return;
+    idleTimer = setTimeout(() => hero.classList.add('is-quiet'), 4200);
+  }
 
   function schedule() {
     clearTimeout(timer);
@@ -53,12 +61,19 @@ if (hero) {
       show(action === 'previous' ? -1 : 1);
     }
   });
+  hero.addEventListener('pointerenter', reveal);
+  hero.addEventListener('pointermove', reveal, { passive: true });
+  hero.addEventListener('pointerdown', reveal, { passive: true });
+  hero.addEventListener('focusin', reveal);
+  hero.addEventListener('focusout', () => queueMicrotask(reveal));
   motion.addEventListener('change', event => {
     paused = event.matches;
+    reveal();
     updateToggle();
   });
   document.addEventListener('visibilitychange', schedule);
   updateToggle();
+  reveal();
 }
 
 const words = ['QAQ', 'QWQ', 'QVQ'];

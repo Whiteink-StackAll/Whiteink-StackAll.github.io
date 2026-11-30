@@ -37,13 +37,35 @@ body {background:var(--bg)}
              linear-gradient(0deg,#0717136e,transparent 54%);
 }
 .hero-copy {padding:48px clamp(27px,7vw,84px)}
-.hero .hero-kicker {color:#d7ead8;font-size:.89rem;letter-spacing:.20em}
-.hero-kicker::before {width:23px;background:#a8dac5}
+.hero .hero-kicker {color:#e4f3e7;font-size:clamp(1.18rem,2.2vw,1.6rem);letter-spacing:.26em}
 .hero h1 {font-size:clamp(3.7rem,8.8vw,7.1rem);letter-spacing:-.058em}
 .hero h1 span,.hero h1:hover {color:#c6e9ce}
 .hero p {color:#e5eee6}
-.hero-controls {background:#101f1bbd;border-color:#b3d7bf6b;border-radius:10px}
-.hero-controls button {border-radius:6px}
+.hero-copy,.hero-gallery::after {transition:opacity .8s ease,transform .8s ease}
+.hero.is-quiet .hero-copy {opacity:0;transform:translateY(9px)}
+.hero.is-quiet .hero-gallery::after {opacity:.28}
+.hero-controls {
+  position:absolute;inset-inline:clamp(12px,3vw,34px);bottom:clamp(10px,2vw,20px);
+  display:flex;align-items:center;justify-content:space-between;pointer-events:none;
+}
+.hero-controls[hidden] {display:none}
+.hero-controls button {
+  display:grid;place-items:center;inline-size:44px;block-size:44px;padding:0;
+  border:0;background:none;color:#fff;font:400 2rem/1 Georgia,serif;
+  opacity:.76;text-shadow:0 1px 5px #000,0 2px 14px #000;
+  transition:opacity .28s ease,transform .28s ease;pointer-events:auto;
+}
+.hero-controls [data-slide="toggle"] {font-size:.95rem;opacity:.56}
+.hero.is-quiet .hero-controls button {opacity:.44}
+.hero.is-quiet .hero-controls [data-slide="toggle"] {opacity:.24}
+.hero-controls button:hover,.hero-controls button:focus-visible {opacity:1}
+.hero-controls button:focus-visible {outline:2px solid #d7ead8;outline-offset:-3px;border-radius:10px}
+.hero-controls [data-slide="previous"]:hover {transform:translateX(-3px)}
+.hero-controls [data-slide="next"]:hover {transform:translateX(3px)}
+@media(prefers-reduced-motion:reduce) {
+  .hero-copy,.hero-gallery::after,.hero-controls button {transition:none}
+  .hero-controls button:hover {transform:none}
+}
 .home-grid {
   display:grid;
   grid-template-columns:minmax(0,1fr) minmax(230px,280px);
@@ -102,7 +124,6 @@ body {background:var(--bg)}
   .hero {min-height:300px;margin-top:16px;border-radius:13px}
   .hero-copy {padding:33px 21px 63px}
   .hero h1 {font-size:clamp(3.1rem,12vw,4.3rem)}
-  .hero-controls {bottom:12px;right:12px}
   .home-grid {margin-top:25px;gap:14px}
   .topic-grid {grid-template-columns:minmax(0,1fr)}
 }

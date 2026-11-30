@@ -68,7 +68,7 @@ npm run build
 
 - 封面图片放进 [ink/covers](ink/covers)。在 [site/settings.json](site/settings.json) 的 `hero.images` 中按轮播顺序填写路径，例如 `{"src":"/ink/covers/new.jpg","position":"50% 60%"}`。`position` 控制裁切焦点，`hero.intervalMs` 设定间隔，最少 3000 毫秒。移除封面时先删掉配置里的条目，再删除图片文件。
 - 网站头像是 `ink/avatar.jpg`，标签页和书签图标是根目录的 `favicon.ico`。更新图标后，可在基础模板里改 favicon 地址的 `v=` 值，让浏览器重新读取它。
-- 桌面光标使用浏览器原生样式，橙色连线拖尾参考 [coperlm 的博客](https://coperlm.github.io/)。拖尾长度可通过 [拖尾脚本](ink/cursor-trail.js) 的 `lifetime` 调整。鼠标点击和轮播效果在 [效果脚本](ink/effects.js) 中。
+- 鼠标点击仍会显示短暂图标。封面文字默认在 4.2 秒无操作后淡出，移动鼠标、触摸或用键盘聚焦轮播时会重新显示。停留时长与点击特效在 [效果脚本](ink/effects.js) 中调整。
 - 网易云单曲用 `music.track` 设置。ID 使用网易云链接中 `id=` 后的数字。如果单曲封面也用过某张轮播图，删除文件前请一并修改 `music.track.cover`。
 
 ## 构建及发布
