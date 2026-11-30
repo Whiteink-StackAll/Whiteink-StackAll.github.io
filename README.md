@@ -26,7 +26,7 @@ python -m http.server 8765 --bind 127.0.0.1
 | 全站导航、昵称、页脚、默认网页简介 | [site/build.mjs](site/build.mjs) | `const navigation`、`function frame`、`og:title`、`site-footer` |
 | 首页封面文字和最新笔记标题 | [site/build.mjs](site/build.mjs) | `write('/', frame`、`白墨阁`、`远方盛大。`、`最新笔记` |
 | 首页展示多少篇最新笔记 | [site/build.mjs](site/build.mjs) | `const latest` 下的 `.slice(0, 5)` |
-| 关于我页面的名字、介绍和个人链接 | [site/build.mjs](site/build.mjs) | `write('/about/'` |
+| 关于我页面的昵称、简介、经历、竞赛账号和联系方式 | [site/about.md](site/about.md) | 一级标题和紧随的段落用于左侧名片，其余 Markdown 渲染到右侧正文 |
 | 分类页的选择区、全部文章标题 | [site/build.mjs](site/build.mjs) | `const archive` |
 | 分类名称、描述和图标 | [site/settings.json](site/settings.json) | `categories` 中的 `label`、`description`、`glyph` |
 | 友链页面、空列表提示 | [site/build.mjs](site/build.mjs) | `write('/friends/'` |

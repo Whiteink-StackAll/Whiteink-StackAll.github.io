@@ -165,7 +165,7 @@ function frame(title, main, options = {}) {
 <meta property="og:image" content="${origin}/ink/cover.webp">
 <link rel="icon" type="image/x-icon" href="/favicon.ico?v=avatar">
 <script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
-<link rel="stylesheet" href="/ink/style.css?v=search-dropdown">
+<link rel="stylesheet" href="/ink/style.css?v=search-dropdown">${options.active === 'about' ? '\n<link rel="stylesheet" href="/ink/about.css">' : ''}
 ${options.article ? '<link rel="stylesheet" href="/ink/katex.min.css">' : ''}
 <script src="/ink/site.js" defer></script>
 <script src="/ink/effects.js" defer></script>
@@ -231,12 +231,30 @@ write('/search/', `<!doctype html>
 <script>location.replace('/'+location.search)</script></head>
 <body><a href="/">前往白墨阁首页搜索</a></body></html>`);
 
-write('/about/', frame('关于我', `<div class="wrap page">
-<div class="page-title"><h1>关于我</h1></div>
-<section class="profile article"><img src="/ink/avatar.jpg" alt="White Ink 的头像" width="104" height="104"><div>
-<h2>White Ink</h2><p>我在这里记录算法竞赛、计算机学习与技术笔记，整理做过的题、学到的工程知识和导航相关资料。</p>
-<div class="profile-links"><a class="primary" href="https://github.com/Whiteink-StackAll">GitHub 个人主页</a><a href="/archives/">浏览文章</a></div>
-</div></section></div>`, { active: 'about' }));
+const aboutMarkdown = fs.readFileSync('site/about.md', 'utf8');
+const about = load(md.render(aboutMarkdown), null, false);
+const identity = about('h1').first();
+const tagline = identity.next('p');
+const name = identity.text().trim();
+const taglineHtml = tagline.html() || '';
+identity.remove();
+tagline.remove();
+about('h3').filter((_, heading) => about(heading).text() === '平台账号').next('ul').addClass('about-platforms');
+const contactLinks = [
+  ['GitHub', about('a[href^="https://github.com/"]').first().attr('href')],
+  ['Email', about('a[href^="mailto:"]').first().attr('href')],
+].filter(([, href]) => href);
+const aboutDescription = about('blockquote').first().text().trim();
+write('/about/', frame('关于我', `<div class="wrap about-layout">
+<aside class="about-profile" aria-label="博主资料">
+<img class="about-profile-avatar" src="/ink/avatar.jpg" alt="" width="90" height="90">
+<h2>${esc(name)}</h2>
+${taglineHtml ? '<p class="about-profile-tagline">' + taglineHtml + '</p>' : ''}
+<div class="about-stats"><a href="/archives/#all-articles"><strong>${entries.length}</strong>文章</a><a href="/archives/#topics"><strong>${groups.length}</strong>分类</a></div>
+${contactLinks.length ? '<div class="about-profile-links">' + contactLinks.map(([label, href]) => '<a href="' + esc(href) + '">' + label + '</a>').join('') + '</div>' : ''}
+</aside>
+<article class="about-content"><h1>关于我</h1><div class="prose about-prose">${about.html()}</div></article>
+</div>`, { active: 'about', article: true, description: aboutDescription }));
 
 const friends = settings.friendLinks.map(link => {
   const url = new URL(link.url);
