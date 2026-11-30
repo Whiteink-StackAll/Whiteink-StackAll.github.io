@@ -91,7 +91,8 @@
       "folder": "自瞄与计算机视觉",
       "label": "自瞄与计算机视觉",
       "glyph": "◈",
-      "description": "RoboMaster 视觉笔记、三维视觉和滤波。"
+      "description": "RoboMaster 视觉笔记、三维视觉和滤波。",
+      "sectionsFromFolders": true
     },
     {
       "id": "control",
@@ -107,5 +108,24 @@
       "glyph": "∴",
       "description": "NumPy、模型部署等学习笔记。"
     }
-  ]
+  ],
+  "postRedirects": {
+    "/posts/computing/开源学习随记/": "/posts/computing/开源学习随记/开源学习随记/",
+    "/posts/vision/【armor_detect__number_classifier】/": "/posts/vision/2025赛季旧代码/【armor_detect__number_classifier】/",
+    "/posts/vision/【rm_auto_aim__armor_solver】/": "/posts/vision/2025赛季旧代码/【rm_auto_aim__armor_solver】/",
+    "/posts/vision/【一些定义_规范】/": "/posts/vision/2025赛季旧代码/【一些定义_规范】/",
+    "/posts/vision/【一欧元滤波器】/": "/posts/vision/滤波器、观测器与预测器/【一欧元滤波器】/",
+    "/posts/vision/【三维空间刚体运动】/": "/posts/vision/三维视觉/【三维空间刚体运动】/",
+    "/posts/vision/【位姿解算】/": "/posts/vision/三维视觉/位姿解算/",
+    "/posts/vision/【卡尔曼滤波器】/": "/posts/vision/滤波器、观测器与预测器/卡尔曼滤波/",
+    "/posts/vision/【可视化标记visualization_msgs_msg__Marker】/": "/posts/vision/2025赛季旧代码/【可视化标记visualization_msgs_msg__Marker】/",
+    "/posts/vision/【弹道补偿】/": "/posts/vision/2025赛季旧代码/【弹道补偿】/",
+    "/posts/vision/【扩展卡尔曼滤波器】extended kalman fliter/": "/posts/vision/滤波器、观测器与预测器/卡尔曼滤波/",
+    "/posts/vision/【抛体运动】/": "/posts/vision/弹道解算/【抛体运动】/",
+    "/posts/vision/【旋转向量】/": "/posts/vision/三维视觉/【旋转向量】/",
+    "/posts/vision/【视觉电控联调步骤】/": "/posts/vision/2025赛季旧代码/【视觉电控联调步骤】/",
+    "/posts/vision/位姿解算/": "/posts/vision/三维视觉/位姿解算/",
+    "/posts/vision/卡尔曼滤波/": "/posts/vision/滤波器、观测器与预测器/卡尔曼滤波/",
+    "/posts/vision/（RoboMaster）【三维视觉基础】/": "/posts/vision/三维视觉/（RoboMaster）【三维视觉基础】/"
+  }
 }

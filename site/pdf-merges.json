@@ -35,17 +35,17 @@
     ]
   },
   {
-    "output": "自瞄与计算机视觉/位姿解算.pdf",
+    "output": "自瞄与计算机视觉/三维视觉/位姿解算.pdf",
     "inputs": [
-      "自瞄与计算机视觉/【位姿解算】 - White_ink - 博客园.pdf",
+      "自瞄与计算机视觉/三维视觉/【位姿解算】 - White_ink - 博客园.pdf",
       "OpenCV/OpenCV装甲板位姿解算 - White_ink - 博客园.pdf"
     ]
   },
   {
-    "output": "自瞄与计算机视觉/卡尔曼滤波.pdf",
+    "output": "自瞄与计算机视觉/滤波器、观测器与预测器/卡尔曼滤波.pdf",
     "inputs": [
-      "自瞄与计算机视觉/【卡尔曼滤波器】 - White_ink - 博客园.pdf",
-      "自瞄与计算机视觉/【扩展卡尔曼滤波器】extended kalman fliter - White_ink - 博客园.pdf"
+      "自瞄与计算机视觉/滤波器、观测器与预测器/【卡尔曼滤波器】 - White_ink - 博客园.pdf",
+      "自瞄与计算机视觉/滤波器、观测器与预测器/【扩展卡尔曼滤波器】extended kalman fliter - White_ink - 博客园.pdf"
     ]
   },
   {

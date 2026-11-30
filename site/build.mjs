@@ -61,6 +61,7 @@ md.core.ruler.after('inline', 'bitwise_and', state => {
   }
 });
 
+const subfolder = stem => stem.includes('/') ? path.posix.dirname(stem) : '';
 const entries = [];
 for (const group of groups) {
   const textDir = 'site/content/' + group.folder;
@@ -80,7 +81,7 @@ for (const group of groups) {
     if (heading) markdown = markdown.slice(heading[0].length);
     entries.push({
       group, relative: group.folder + '/' + relative, markdown, is_pdf: false,
-      subgroup: path.posix.dirname(stem) === '.' ? '' : path.posix.dirname(stem),
+      subgroup: subfolder(stem),
       title: heading ? heading[1].trim() : path.posix.basename(stem),
       modified: dates[group.folder + '/' + relative] || '',
       url: postUrl(group, stem), pdf: pdfFile ? media(pdfFile.slice(6)) : '',
@@ -90,7 +91,7 @@ for (const group of groups) {
   for (const [stem, pdfFile] of pdfByStem) {
     const relative = pdfFile.slice(6);
     entries.push({
-      group, relative, pdfFile, is_pdf: true, subgroup: '',
+      group, relative, pdfFile, is_pdf: true, subgroup: subfolder(stem),
       title: titleStem(path.posix.basename(stem)), url: postUrl(group, stem), pdf: media(relative),
     });
   }
@@ -203,6 +204,20 @@ for (const entry of entries) {
   entry.categories = [...new Set([entry.group, ...sources.map(sourceGroup)])];
 }
 const inCategory = (entry, group) => entry.categories.includes(group);
+const folderLabel = (entry, group) => group.sectionsFromFolders && entry.group === group
+  ? entry.subgroup.split('/')[0] : '';
+const folderSectionId = (base, folder) => folder ? base + '-' + folder : base;
+function sectionsForFolders(group, base, title, items) {
+  const folders = new Map();
+  for (const entry of items) {
+    const folder = folderLabel(entry, group);
+    if (!folders.has(folder)) folders.set(folder, []);
+    folders.get(folder).push(entry);
+  }
+  return [...folders.keys()].sort(sortText).map(folder =>
+    section(folderSectionId(base, folder), folder || title, folders.get(folder))
+  );
+}
 const childrenOf = group => groups.filter(child => child.parent === group.id);
 const cards = primaryGroups.filter(group => group.folder).map(group => ({
   ...group, url: topic(group),
@@ -278,8 +293,8 @@ for (const group of categories) {
     section(childNotes[i].items.length ? child.id + '-pdf' : child.id, child.label + ' · PDF', pdfs.filter(entry => inCategory(entry, child)))
   );
   const sections = [
-    section('notes', '笔记', ownNotes), ...childNotes,
-    section(group.id === 'algorithms' ? 'cnblogs' : 'pdf-archive', 'PDF 博文', ownPdfs), ...childPdfs,
+    ...sectionsForFolders(group, 'notes', '笔记', ownNotes), ...childNotes,
+    ...sectionsForFolders(group, group.id === 'algorithms' ? 'cnblogs' : 'pdf-archive', 'PDF 博文', ownPdfs), ...childPdfs,
   ].filter(group => group.items.length);
   page(topic(group), 'topic', group.label, { active: 'categories', topic_description: group.description, sections });
 }
@@ -313,11 +328,23 @@ for (const merge of merges) {
   }
 }
 
+const entriesByUrl = new Map(entries.map(entry => [entry.url, entry]));
+for (const [oldPath, newPath] of Object.entries(settings.postRedirects || {})) {
+  const entry = entriesByUrl.get(encode(newPath));
+  if (!entry) throw new Error('文章跳转的目标不存在：' + newPath);
+  redirectPost(encode(oldPath), entry);
+}
+
 for (const entry of entries) {
   const parent = groupById.get(entry.group.parent);
   const crumbs = [];
   if (parent) crumbs.push({ url: topic(parent), label: parent.label });
   if (entry.group.label) crumbs.push({ url: groupLocation(entry.group), label: entry.group.label });
+  const folder = folderLabel(entry, entry.group);
+  if (folder) {
+    const id = folderSectionId(entry.is_pdf ? 'pdf-archive' : 'notes', folder);
+    crumbs.push({ url: topic(entry.group) + '#' + encodeURIComponent(id), label: folder });
+  }
   if (entry.subgroup?.split('/')[0] === '套题练习') crumbs.push({ label: '套题练习' });
   page(entry.url, 'article', entry.title, { post: entry, crumbs, math: !entry.is_pdf, description: entry.summary });
 }
