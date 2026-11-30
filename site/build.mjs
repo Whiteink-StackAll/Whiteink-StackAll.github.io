@@ -153,7 +153,7 @@ const cards = groups.filter(group => group.folder).map(group => `<a class="topic
 const featuredTitles = ['扫描线', '线段树', '开源学习随记', '导航框架与技术栈'];
 const featured = featuredTitles.map(title => entries.find(entry => entry.relative?.split('/').at(-1) === title + '.md')).filter(Boolean);
 write('/', frame('White Ink', `
-<section class="hero wrap"><div class="hero-copy"><p class="hero-kicker">WHITE INK / 技术博客</p><h1>White Ink<span>.</span></h1><p>算法竞赛、计算机学习与技术笔记。</p><a class="primary" href="/archives/">浏览全部文章</a></div><img class="hero-avatar" src="/ink/avatar.jpg" alt="White Ink 的头像" width="116" height="116"></section>
+<section class="hero wrap"><div class="hero-copy"><p class="hero-kicker">WHITE INK / 技术博客</p><h1>White Ink<span>.</span></h1><p>算法竞赛、计算机学习与技术笔记。</p><a class="primary" href="/archives/">浏览全部文章</a></div></section>
 <section id="topics" class="wrap section"><div class="section-head"><h2>按主题浏览</h2></div><div class="topic-grid">${cards}</div></section>
 <div class="wrap section">${listSection('selected', '精选笔记', featured)}</div>`, { active: 'home' }));
 
