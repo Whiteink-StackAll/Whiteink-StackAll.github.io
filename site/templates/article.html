@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap page">
+<nav class="breadcrumbs" aria-label="文章路径"><a href="/">首页</a>{% for crumb in crumbs %}<span aria-hidden="true">/</span>{% if crumb.url %}<a href="{{ crumb.url }}">{{ crumb.label }}</a>{% else %}{{ crumb.label }}{% endif %}{% endfor %}</nav>
+<div class="reading{% if post.headings %} with-toc{% endif %}"><article class="article">
+<header class="article-head"><h1>{{ post.title }}</h1>{% if post.modified %}<time datetime="{{ post.modified }}">{{ post.display_date }}</time>{% endif %}</header>
+{% if post.pdf %}<div class="file-actions"><a class="primary" href="{{ post.pdf }}">打开 PDF</a><a href="{{ post.pdf }}" download>下载 PDF</a></div>{% endif %}
+{% if post.is_pdf %}<iframe class="pdf-frame" title="{{ post.title }} PDF" src="{{ post.pdf }}" loading="lazy"></iframe>{% else %}<div class="prose">{{ post.html|safe }}</div>{% endif %}
+</article>
+{% if post.headings %}<aside class="toc"><details open><summary>本文目录</summary><ol>{% for item in post.headings %}<li class="level-{{ item.level }}"><a href="#{{ item.anchor }}">{{ item.text }}</a></li>{% endfor %}</ol></details></aside>{% endif %}
+</div></div>
+{% endblock %}

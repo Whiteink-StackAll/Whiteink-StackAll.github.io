@@ -1,4 +1,11 @@
 {
+  "copy": {
+    "heroTitle": "White Ink",
+    "heroKicker": "白墨阁",
+    "heroTagline": "远方盛大。",
+    "homeDescription": "White_ink 的博客。",
+    "description": "White Ink 的算法竞赛、计算机学习与技术笔记。"
+  },
   "music": {
     "playlistId": "60198",
     "track": {
@@ -7,6 +14,10 @@
       "artist": "Tony Anderson",
       "cover": "/ink/covers/particles.webp"
     }
+  },
+  "profile": {
+    "github": "https://github.com/Whiteink-StackAll",
+    "bilibili": "https://space.bilibili.com/95964272"
   },
   "friendLinks": [],
   "hero": {

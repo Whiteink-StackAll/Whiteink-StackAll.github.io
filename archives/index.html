@@ -1,100 +1,212 @@
 <!doctype html>
-<html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>文章分类 · White Ink</title>
 <meta name="description" content="White Ink 的算法竞赛、计算机学习与技术笔记。">
 <meta property="og:title" content="文章分类"><meta property="og:description" content="White Ink 的算法竞赛、计算机学习与技术笔记。">
 <meta property="og:image" content="https://whiteink-stackall.github.io/ink/cover.webp">
-<link rel="icon" type="image/x-icon" href="/favicon.ico?v=avatar">
+<link rel="icon" href="/favicon.ico?v=avatar" type="image/x-icon">
 <script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
-<link rel="stylesheet" href="/ink/style.css?v=search-dropdown">
+<link rel="stylesheet" href="/ink/style.css?v=django">
+<link rel="stylesheet" href="/ink/theme.css?v=1">
+
 
 <script src="/ink/site.js" defer></script>
 <script src="/ink/effects.js" defer></script>
 <script src="/ink/cursor-trail.js" defer></script>
 <script type="module" src="/ink/search-dropdown.mjs"></script>
-</head><body>
+</head>
+<body class="page-categories">
 <a class="skip" href="#main">跳到正文</a>
 <header class="site-header"><div class="wrap header-inner">
-<a class="brand" href="/about/" aria-label="White Ink · 关于我"><img class="brand-avatar" src="/ink/avatar.jpg" alt="" width="34" height="34">White Ink</a>
-<nav aria-label="主导航"><a href="/">首页</a><a href="/archives/" aria-current="page">分类</a><a href="/friends/">友链</a></nav>
-<div class="header-tools"><div class="site-search">
+<a class="brand" href="/about/" aria-label="White Ink · 关于我">
+<img class="brand-avatar" src="/ink/avatar.jpg" alt="" width="34" height="34"><span>白墨阁<span class="brand-dot" aria-hidden="true">.</span></span></a>
+<nav aria-label="主导航">
+<a href="/">首页</a><a href="/archives/" aria-current="page">分类</a><a href="/friends/">友链</a>
+</nav>
+<div class="header-tools">
+<div class="site-search">
 <form class="search" action="/archives/" role="search"><input type="search" name="q" maxlength="100" aria-label="搜索文章" aria-controls="search-panel" autocomplete="off" placeholder="搜索文章"><button type="submit" aria-label="打开搜索结果" aria-controls="search-panel" aria-expanded="false">⌕</button></form>
 <div id="search-panel" class="search-panel" aria-label="搜索结果" role="region" hidden>
 <a id="search-bing" class="search-bing" target="_blank" rel="noopener noreferrer" aria-disabled="true"><span class="search-bing-mark" aria-hidden="true">b</span><span class="search-bing-copy"><strong>在 Bing 搜索</strong><span class="search-bing-query">输入关键词后在网页中搜索</span></span></a>
 <p id="search-status" role="status"></p><ul id="search-results" hidden></ul>
-</div></div><button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button></div>
+</div></div>
+<button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button>
+</div>
 </div></header>
-<main id="main" tabindex="-1"><div class="wrap page">
-<div class="page-title"><h1>文章分类</h1><p>共 69 篇文章</p></div>
-<section class="category-box" id="topics"><div class="section-head"><h2>选择分类</h2><a href="#all-articles">全部文章</a></div><div class="topic-grid"><a class="topic-card algorithms" href="/topics/algorithms/"><span class="glyph" aria-hidden="true">⌘</span><h3>算法竞赛</h3><p>算法笔记、数据结构、竞赛题解与套题练习。</p><span class="card-count">67 篇</span></a><a class="topic-card computing" href="/topics/computing/"><span class="glyph" aria-hidden="true">⌗</span><h3>计算机知识</h3><p>计算机基础、工程实践和开源学习随记。</p><span class="card-count">1 篇</span></a><a class="topic-card navigation" href="/topics/navigation/"><span class="glyph" aria-hidden="true">◇</span><h3>Navigation</h3><p>导航框架、技术栈和相关资料。</p><span class="card-count">1 篇</span></a></div></section>
-<div id="all-articles"><div class="section-head"><h2>全部文章</h2></div><section class="listing" id="algorithms"><div class="section-head"><h2>算法竞赛</h2><span>23 篇</span></div><ul class="entries"><li class="entry"><a href="/posts/algorithms/%E5%80%8D%E5%A2%9E/%E5%80%8D%E5%A2%9E/"><div><strong>倍增</strong><span class="summary">倍增+二进制拆分，优化线性递推问题</span></div><span class="entry-type">2026-09-05</span></a></li>
+
+<main id="main" tabindex="-1">
+<div class="wrap page"><header class="page-title"><h1>文章分类</h1><p>共 69 篇文章</p></header>
+<section class="category-box" id="topics"><div class="section-head"><h2>选择分类</h2><a href="#all-articles">全部文章</a></div>
+<div class="topic-grid"><a class="topic-card algorithms" href="/topics/algorithms/"><span class="glyph" aria-hidden="true">⌘</span><h3>算法竞赛</h3><p>算法笔记、数据结构、竞赛题解与套题练习。</p><span class="card-count">67 篇</span></a><a class="topic-card computing" href="/topics/computing/"><span class="glyph" aria-hidden="true">⌗</span><h3>计算机知识</h3><p>计算机基础、工程实践和开源学习随记。</p><span class="card-count">1 篇</span></a><a class="topic-card navigation" href="/topics/navigation/"><span class="glyph" aria-hidden="true">◇</span><h3>Navigation</h3><p>导航框架、技术栈和相关资料。</p><span class="card-count">1 篇</span></a></div>
+</section>
+<div id="all-articles"><div class="section-head"><h2>全部文章</h2></div>
+<section class="listing" id="algorithms">
+<div class="section-head"><h2>算法竞赛</h2><span>23 篇</span></div>
+<ul class="entries">
+
+<li class="entry"><a href="/posts/algorithms/%E5%80%8D%E5%A2%9E/%E5%80%8D%E5%A2%9E/"><div><strong>倍增</strong><span class="summary">倍增+二进制拆分，优化线性递推问题</span></div><span class="entry-type">2026-09-05</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E5%8D%9A%E5%BC%88%E8%AE%BA/%E5%8D%9A%E5%BC%88%E8%AE%BA/"><div><strong>博弈论</strong><span class="summary">考虑顺序：对于单个对答案的贡献-&gt;考虑无预处理情况的Bob和Alice的最优策略-&gt;考虑Alice预处理策略</span></div><span class="entry-type">2026-07-14</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E5%B8%A6%E6%9D%83%E5%B9%B6%E6%9F%A5%E9%9B%86/%E5%B8%A6%E6%9D%83%E5%B9%B6%E6%9F%A5%E9%9B%86/"><div><strong>带权并查集</strong><span class="summary">在并查集转移fa数组的同时维护权值数组</span></div><span class="entry-type">2026-09-05</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E5%BE%B7%E5%B7%9E%E6%89%91%E5%85%8B/%E5%BE%B7%E5%B7%9E%E6%89%91%E5%85%8B/"><div><strong>德州扑克</strong><span class="summary">注意这题对常数的要求高，需要避免重复计算</span></div><span class="entry-type">2026-07-18</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E5%A4%9A%E9%A1%B9%E5%BC%8F/%E5%A4%9A%E9%A1%B9%E5%BC%8F/"><div><strong>多项式</strong><span class="summary">NTT+Poly</span></div><span class="entry-type">2026-07-15</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E9%AB%98%E6%96%AF%E6%B6%88%E5%85%83%E8%A7%A3%E7%BA%BF%E6%80%A7%E5%BC%82%E6%88%96%E6%96%B9%E7%A8%8B%E7%BB%84/%E9%AB%98%E6%96%AF%E6%B6%88%E5%85%83%E8%A7%A3%E7%BA%BF%E6%80%A7%E5%BC%82%E6%88%96%E6%96%B9%E7%A8%8B%E7%BB%84/"><div><strong>高斯消元解线性异或方程组</strong><span class="summary">在消元的时候应使用「异或消元」而非「加减消元」，且不需要进行乘除改变系数（因为系数均为 0 和 1）。</span></div><span class="entry-type">2026-08-04</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E5%93%88%E5%B8%8C/%E5%93%88%E5%B8%8C/"><div><strong>哈希</strong><span class="summary">用来判断是不是，对不对，种类全不全之类的问题</span></div><span class="entry-type">2026-09-05</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E6%B1%89%E8%AF%BA%E5%A1%94%E9%97%AE%E9%A2%98/%E6%B1%89%E8%AF%BA%E5%A1%94/"><div><strong>汉诺塔问题</strong><span class="summary">本质是用递归解决的一类问题</span></div><span class="entry-type">2026-09-05</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E8%AE%A1%E6%95%B0%E9%A2%98/%E8%AE%A1%E6%95%B0%E9%A2%98/"><div><strong>计数题</strong><span class="summary">首先手玩，考虑00011110000类似这种类型的，发现两边必须各有1个0，除此之外两边0的个数可以任意指定（只要在和以内）</span></div><span class="entry-type">2026-08-11</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E7%9F%A9%E9%98%B5%E5%BF%AB%E9%80%9F%E5%B9%82%E4%BC%98%E5%8C%96%E8%AE%A1%E7%AE%97/%E7%9F%A9%E9%98%B5%E5%BF%AB%E9%80%9F%E5%B9%82%E4%BC%98%E5%8C%96%E8%AE%A1%E7%AE%97/"><div><strong>矩阵快速幂优化计算</strong><span class="summary">常用于递推式，DP等，当计算固定重复，但超出范围时，考虑将状态转移用矩阵表示，后用矩阵快速幂加速</span></div><span class="entry-type">2026-08-30</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E9%97%B5%E5%8F%AF%E5%A4%AB%E6%96%AF%E5%9F%BA%E5%92%8C/%E9%97%B5%E5%8F%AF%E5%A4%AB%E6%96%AF%E5%9F%BA%E5%92%8C/"><div><strong>闵可夫斯基和</strong><span class="summary">可以把闵可夫斯基和想象成：把形状 B 的某个参考点（例如原点）放置在形状 A 的每一个位置上，所有这样放置的 B 所覆盖的区域就是 A + B 换句话说，它是 A 沿着 B 的边界“扫过”形成的区域。</span></div><span class="entry-type">2026-09-02</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E6%89%AB%E6%8F%8F%E7%BA%BF/%E6%89%AB%E6%8F%8F%E7%BA%BF/"><div><strong>扫描线</strong><span class="summary">实质上是枚举，枚举部分特殊的下标/状态等 将枚举简单的下标，值等转化为题目所需的枚举状态</span></div><span class="entry-type">2026-09-05</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E5%A5%97%E9%A2%98%E7%BB%83%E4%B9%A0/2026%E5%8C%97%E4%BA%AC%E5%B8%82%E8%B5%9Bvp/2026%E5%8C%97%E4%BA%AC%E5%B8%82%E8%B5%9Bvp/"><div><strong>2026北京市赛vp</strong><span class="summary">数学+猜结论题</span></div><span class="entry-type">2026-09-17</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E5%A5%97%E9%A2%98%E7%BB%83%E4%B9%A0/2026%E7%BD%91%E7%BB%9C%E8%B5%9B%E8%A1%A5%E9%A2%98/2026%E7%BD%91%E7%BB%9C%E8%B5%9B%E8%A1%A5%E9%A2%98/"><div><strong>2026网络赛补题</strong><span class="summary">其中，单个字符串的最长公共前缀定义为该字符串本身。</span></div><span class="entry-type">2026-09-18</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E5%90%8C%E4%BD%99%E6%9C%80%E7%9F%AD%E8%B7%AF/%E5%90%8C%E4%BD%99%E6%9C%80%E7%9F%AD%E8%B7%AF/"><div><strong>同余最短路</strong><span class="summary">将数字范围缩小到mod某个数的区间内做图论问题</span></div><span class="entry-type">2026-09-05</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E5%9B%BE%E8%AE%BA%E9%97%AE%E9%A2%98%E9%9A%8F%E8%AE%B0/%E5%9B%BE%E8%AE%BA%E9%97%AE%E9%A2%98%E9%9A%8F%E8%AE%B0/"><div><strong>图论问题随记</strong><span class="summary">你可以任意次执行以下操作：</span></div><span class="entry-type">2026-08-12</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E7%BA%BF%E6%AE%B5%E6%A0%91/%E7%BA%BF%E6%AE%B5%E6%A0%91/"><div><strong>线段树</strong><span class="summary">线段树应用得最多的地方是区间问题</span></div><span class="entry-type">2026-09-05</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E7%BA%BF%E6%80%A7DP/%E7%BA%BF%E6%80%A7DP/"><div><strong>线性DP</strong><span class="summary">选区间做操作：考虑以下标为结尾+次数</span></div><span class="entry-type">2026-07-13</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E5%86%99%E9%A2%98%E9%9A%8F%E8%AE%B0/%E5%86%99%E9%A2%98%E9%9A%8F%E8%AE%B0/"><div><strong>写题随记</strong><span class="summary">收录写题时遇到的小trick</span></div><span class="entry-type">2026-09-18</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E7%8A%B6%E5%8E%8BDP/%E7%8A%B6%E5%8E%8BDP/"><div><strong>状压DP</strong><span class="summary">把状态集合转化为整数</span></div><span class="entry-type">2026-09-05</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E5%B7%A6%E5%81%8F%E6%A0%91/%E5%B7%A6%E5%81%8F%E6%A0%91/"><div><strong>左偏树（可并堆）</strong><span class="summary">需要维护多个集合</span></div><span class="entry-type">2026-07-25</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/Checker_Hack/Checker_Hack/"><div><strong>Checker_Hack</strong><span class="summary">根据样例和误差进行题目的思考，以求通过题目所说的数据。</span></div><span class="entry-type">2026-07-18</span></a></li>
-<li class="entry"><a href="/posts/algorithms/Kruskal%E9%87%8D%E6%9E%84%E6%A0%91/Kruskal%E9%87%8D%E6%9E%84%E6%A0%91/"><div><strong>Kruskal重构树</strong><span class="summary">首先根据Kruskal构造最小生成树</span></div><span class="entry-type">2026-08-31</span></a></li></ul></section><section class="listing" id="cnblogs"><div class="section-head"><h3>旧博客归档</h3><span>44 篇</span></div><ul class="entries"><li class="entry"><a href="/posts/cnblogs/%E3%80%900-1BFS%E3%80%91%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97BFS/"><div><strong>【0-1BFS】双端队列BFS</strong></div><span class="entry-type">PDF</span></a></li>
+
+<li class="entry"><a href="/posts/algorithms/Kruskal%E9%87%8D%E6%9E%84%E6%A0%91/Kruskal%E9%87%8D%E6%9E%84%E6%A0%91/"><div><strong>Kruskal重构树</strong><span class="summary">首先根据Kruskal构造最小生成树</span></div><span class="entry-type">2026-08-31</span></a></li>
+</ul>
+</section>
+
+<section class="listing" id="cnblogs">
+<div class="section-head"><h3>旧博客归档</h3><span>44 篇</span></div>
+<ul class="entries">
+
+<li class="entry"><a href="/posts/cnblogs/%E3%80%900-1BFS%E3%80%91%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97BFS/"><div><strong>【0-1BFS】双端队列BFS</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%9001%E4%B8%B2%E9%97%AE%E9%A2%98%E3%80%91/"><div><strong>【01串问题】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E5%B7%AE%E5%88%86%E3%80%91/"><div><strong>【差分】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E5%B7%AE%E5%88%86%E7%BA%A6%E6%9D%9F%E3%80%91/"><div><strong>【差分约束】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E6%AC%A1%E7%9F%AD%E8%B7%AF_%E7%AC%ACk%E7%9F%AD%E8%B7%AF%E3%80%91/"><div><strong>【次短路_第k短路】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E5%8D%95%E8%B0%83%E9%98%9F%E5%88%97%E3%80%91/"><div><strong>【单调队列】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E5%8D%95%E8%B0%83%E6%A0%88%E3%80%91/"><div><strong>【单调栈】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E4%BA%8C%E7%BB%B4%E5%81%8F%E5%BA%8F%E3%80%91/"><div><strong>【二维偏序】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E7%BF%BB%E7%A1%AC%E5%B8%81%E9%97%AE%E9%A2%98%E3%80%91/"><div><strong>【翻硬币问题】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E5%8F%8D%E6%82%94%E8%B4%AA%E5%BF%83%E3%80%91/"><div><strong>【反悔贪心】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E5%88%86%E5%B1%82%E5%9B%BE%E3%80%91/"><div><strong>【分层图】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E5%88%86%E6%B2%BB%E6%80%9D%E6%83%B3%E3%80%91/"><div><strong>【分治思想】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E6%B5%AE%E7%82%B9%E6%95%B0%E8%BF%90%E7%AE%97%E3%80%91/"><div><strong>【浮点数运算】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E8%B4%A1%E7%8C%AE%E6%B3%95%E3%80%91%EF%BC%88%E6%95%B0%E8%AE%BA%EF%BC%89/"><div><strong>【贡献法】（数论）</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E6%9E%84%E9%80%A0%E9%A2%98%E3%80%91/"><div><strong>【构造题】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E5%93%88%E5%B8%8C%E3%80%91/"><div><strong>【哈希】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E8%AE%A1%E6%95%B0%E9%A2%98%E3%80%91/"><div><strong>【计数题】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E8%AE%A1%E7%AE%97%E5%87%A0%E4%BD%95%E5%9F%BA%E7%A1%80%E3%80%91/"><div><strong>【计算几何基础】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E8%AE%B0%E5%BF%86%E5%8C%96%E8%B7%AF%E7%BA%BF%E3%80%91/"><div><strong>【记忆化路线】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E8%A7%A3%E9%A2%98%E3%80%91%E8%B4%A8%E6%95%B0%E4%B8%8E%E5%9B%A0%E6%95%B0/"><div><strong>【解题】质数与因数</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E6%8B%AC%E5%8F%B7%E5%8C%B9%E9%85%8D%E3%80%91/"><div><strong>【括号匹配】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E9%93%BE%2B%E7%8E%AF%E7%BB%93%E6%9E%84%E3%80%91/"><div><strong>【链+环结构】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E6%8E%92%E5%BA%8F%E3%80%91/"><div><strong>【排序】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E6%9C%9F%E6%9C%9BDP%E3%80%91/"><div><strong>【期望DP】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E5%89%8D%E7%BC%80%E5%92%8C%E3%80%91/"><div><strong>【前缀和】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E5%85%A8%E6%8E%92%E5%88%97%E3%80%91/"><div><strong>【全排列】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E5%AE%B9%E6%96%A5%E5%8E%9F%E7%90%86%E3%80%91/"><div><strong>【容斥原理】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E4%B8%89%E5%88%86%E3%80%91/"><div><strong>【三分】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E6%A0%91%E4%B8%8A%E6%A8%A1%E6%8B%9F%E3%80%91/"><div><strong>【树上模拟】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E6%A0%91%E5%BD%A2DP%E3%80%91/"><div><strong>【树形DP】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E6%95%B0%E5%88%97%E3%80%91/"><div><strong>【数列】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E6%95%B0%E8%AE%BA%E6%A8%A1%E6%8B%9F%E3%80%91/"><div><strong>【数论模拟】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E6%95%B0%E4%BD%8D%E8%B4%AA%E5%BF%83%E3%80%91/"><div><strong>【数位贪心】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E6%95%B0%E4%BD%8DDP%E3%80%91/"><div><strong>【数位DP】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E5%8F%8C%E6%8C%87%E9%92%88%E3%80%91/"><div><strong>【双指针】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E6%80%9D%E7%BB%B4%E9%A2%98%E3%80%91/"><div><strong>【思维题】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E6%90%9C%E7%B4%A2%E4%BC%98%E5%8C%96%E3%80%91ID_A__IDA_%EF%BC%88%E6%9B%B4%E6%96%B0%E4%B8%AD%EF%BC%89/"><div><strong>【搜索优化】ID_A__IDA_（更新中）</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E9%9A%8F%E6%9C%BA%E5%8C%96%E3%80%91/"><div><strong>【随机化】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E8%B4%AA%E5%BF%83%E7%BB%93%E8%AE%BA%E3%80%91/"><div><strong>【贪心结论】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E7%BA%BF%E6%80%A7%E5%9F%BA%E3%80%91/"><div><strong>【线性基】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E7%BA%BF%E6%80%A7DP%E3%80%91/"><div><strong>【线性DP】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90%E4%B8%8E%E5%BE%AA%E7%8E%AF%E6%9C%89%E5%85%B3%E7%9A%84%E9%97%AE%E9%A2%98%E3%80%91/"><div><strong>【与循环有关的问题】</strong></div><span class="entry-type">PDF</span></a></li>
+
 <li class="entry"><a href="/posts/cnblogs/%E3%80%90BFS%E3%80%91%E9%A2%98%E7%9B%AE%E7%A7%AF%E7%B4%AF/"><div><strong>【BFS】题目积累</strong></div><span class="entry-type">PDF</span></a></li>
-<li class="entry"><a href="/posts/cnblogs/%E3%80%90lowbit%E3%80%91/"><div><strong>【lowbit】</strong></div><span class="entry-type">PDF</span></a></li></ul></section><section class="listing" id="computing"><div class="section-head"><h2>计算机知识</h2><span>1 篇</span></div><ul class="entries"><li class="entry"><a href="/posts/computing/%E5%BC%80%E6%BA%90%E5%AD%A6%E4%B9%A0%E9%9A%8F%E8%AE%B0/"><div><strong>开源学习随记</strong><span class="summary">占坑。单纯收集一些看项目与开源时的小技术点。</span></div><span class="entry-type">2026-06-14</span></a></li></ul></section><section class="listing" id="navigation"><div class="section-head"><h2>Navigation</h2><span>1 篇</span></div><ul class="entries"><li class="entry"><a href="/posts/navigation/%E5%AF%BC%E8%88%AA%E6%A1%86%E6%9E%B6%E5%8F%8A%E6%8A%80%E6%9C%AF%E6%A0%88/%E5%AF%BC%E8%88%AA%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%8A%80%E6%9C%AF%E6%A0%88/"><div><strong>导航框架与技术栈</strong><span class="summary">我在哪？定位 Localization 周围有啥？感知 Perception 怎么去？ 规划&amp;控制</span></div><span class="entry-type">2026-11-27</span></a></li></ul></section></div>
-</div></main>
+
+<li class="entry"><a href="/posts/cnblogs/%E3%80%90lowbit%E3%80%91/"><div><strong>【lowbit】</strong></div><span class="entry-type">PDF</span></a></li>
+</ul>
+</section>
+
+<section class="listing" id="computing">
+<div class="section-head"><h2>计算机知识</h2><span>1 篇</span></div>
+<ul class="entries">
+
+<li class="entry"><a href="/posts/computing/%E5%BC%80%E6%BA%90%E5%AD%A6%E4%B9%A0%E9%9A%8F%E8%AE%B0/"><div><strong>开源学习随记</strong><span class="summary">占坑。单纯收集一些看项目与开源时的小技术点。</span></div><span class="entry-type">2026-06-14</span></a></li>
+</ul>
+</section>
+
+<section class="listing" id="navigation">
+<div class="section-head"><h2>Navigation</h2><span>1 篇</span></div>
+<ul class="entries">
+
+<li class="entry"><a href="/posts/navigation/%E5%AF%BC%E8%88%AA%E6%A1%86%E6%9E%B6%E5%8F%8A%E6%8A%80%E6%9C%AF%E6%A0%88/%E5%AF%BC%E8%88%AA%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%8A%80%E6%9C%AF%E6%A0%88/"><div><strong>导航框架与技术栈</strong><span class="summary">我在哪？定位 Localization 周围有啥？感知 Perception 怎么去？ 规划&amp;控制</span></div><span class="entry-type">2026-11-27</span></a></li>
+</ul>
+</section>
+
+</div>
+</div>
+</main>
 <footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a href="https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io">GitHub 仓库</a></div></footer>
 <details id="site-music" class="music"><summary>♫ 网易云音乐</summary>
 <div class="music-panel">
@@ -102,4 +214,6 @@
 <audio controls preload="none" loop aria-label="Particles" src="https://music.163.com/song/media/outer/url?id=1368929712.mp3"></audio>
 <details class="music-collection" data-embed="https://music.163.com/outchain/player?type=0&amp;id=60198&amp;auto=0&amp;height=240"><summary>更多歌曲</summary><div class="music-embed"></div><a href="https://music.163.com/playlist?id=60198" target="_blank" rel="noopener noreferrer">在网易云音乐打开歌单</a></details>
 </div></details>
-</body></html>
+
+</body>
+</html>

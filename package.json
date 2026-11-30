@@ -4,7 +4,8 @@
   "description": "White Ink GitHub Pages blog",
   "scripts": {
     "build": "node site/build.mjs",
-    "import": "node site/import.mjs"
+    "import": "node site/import.mjs",
+    "editor": "node site/editor.mjs"
   },
   "repository": {
     "type": "git",

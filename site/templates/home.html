@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero wrap" data-interval="{{ hero.interval }}">
+<div class="hero-gallery" aria-hidden="true">{% for slide in hero.slides %}<img class="hero-slide{% if forloop.first %} is-current{% endif %}" {% if forloop.first %}src{% else %}data-src{% endif %}="{{ slide.url }}" style="object-position:{{ slide.position }}" alt="" decoding="async">{% endfor %}</div>
+<div class="hero-motes" aria-hidden="true">{% for mote in hero.motes %}<i style="--x:{{ mote.x }}%;--y:{{ mote.y }}%;--delay:{{ mote.delay }}s;--duration:{{ mote.duration }}s"></i>{% endfor %}</div>
+<div class="hero-copy"><p class="hero-kicker">{{ hero.kicker }}</p><h1>{{ hero.title }}<span>.</span></h1><p>{{ hero.tagline }}</p></div>
+<div class="hero-controls" role="group" aria-label="封面轮播" hidden><button type="button" data-slide="previous" aria-label="上一张封面">‹</button><button type="button" data-slide="toggle" aria-label="暂停自动轮播">Ⅱ</button><button type="button" data-slide="next" aria-label="下一张封面">›</button></div>
+</section>
+<div class="wrap home-grid">
+  <div class="home-notes">{% include "partials/listing.html" %}</div>
+  <aside class="home-topics">
+    <h2>分类</h2>
+    {% for group in cards %}<a class="home-topic-link" href="{{ group.url }}"><span class="glyph" aria-hidden="true">{{ group.glyph }}</span><span>{{ group.label }}</span><small>{{ group.count }} 篇</small></a>{% endfor %}
+  </aside>
+</div>
+{% endblock %}

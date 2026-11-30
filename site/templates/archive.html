@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap page"><header class="page-title"><h1>文章分类</h1><p>共 {{ total }} 篇文章</p></header>
+<section class="category-box" id="topics"><div class="section-head"><h2>选择分类</h2><a href="#all-articles">全部文章</a></div>
+<div class="topic-grid">{% for group in cards %}<a class="topic-card {{ group.id }}" href="{{ group.url }}"><span class="glyph" aria-hidden="true">{{ group.glyph }}</span><h3>{{ group.label }}</h3><p>{{ group.description }}</p><span class="card-count">{{ group.count }} 篇</span></a>{% endfor %}</div>
+</section>
+<div id="all-articles"><div class="section-head"><h2>全部文章</h2></div>{% include "partials/listing.html" %}</div>
+</div>
+{% endblock %}

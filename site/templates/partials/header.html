@@ -1,0 +1,16 @@
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="/about/" aria-label="White Ink · 关于我"{% if is_about %} aria-current="page"{% endif %}>
+<img class="brand-avatar" src="/ink/avatar.jpg" alt="" width="34" height="34"><span>白墨阁<span class="brand-dot" aria-hidden="true">.</span></span></a>
+<nav aria-label="主导航">
+{% for item in navigation %}<a href="{{ item.path }}"{% if item.id == active %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
+</nav>
+<div class="header-tools">
+<div class="site-search">
+<form class="search" action="/archives/" role="search"><input type="search" name="q" maxlength="100" aria-label="搜索文章" aria-controls="search-panel" autocomplete="off" placeholder="搜索文章"><button type="submit" aria-label="打开搜索结果" aria-controls="search-panel" aria-expanded="false">⌕</button></form>
+<div id="search-panel" class="search-panel" aria-label="搜索结果" role="region" hidden>
+<a id="search-bing" class="search-bing" target="_blank" rel="noopener noreferrer" aria-disabled="true"><span class="search-bing-mark" aria-hidden="true">b</span><span class="search-bing-copy"><strong>在 Bing 搜索</strong><span class="search-bing-query">输入关键词后在网页中搜索</span></span></a>
+<p id="search-status" role="status"></p><ul id="search-results" hidden></ul>
+</div></div>
+<button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button>
+</div>
+</div></header>

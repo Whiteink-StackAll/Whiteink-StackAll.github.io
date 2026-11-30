@@ -1,34 +1,46 @@
 <!doctype html>
-<html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>高斯消元解线性异或方程组 · White Ink</title>
 <meta name="description" content="在消元的时候应使用「异或消元」而非「加减消元」，且不需要进行乘除改变系数（因为系数均为 0 和 1）。">
 <meta property="og:title" content="高斯消元解线性异或方程组"><meta property="og:description" content="在消元的时候应使用「异或消元」而非「加减消元」，且不需要进行乘除改变系数（因为系数均为 0 和 1）。">
 <meta property="og:image" content="https://whiteink-stackall.github.io/ink/cover.webp">
-<link rel="icon" type="image/x-icon" href="/favicon.ico?v=avatar">
+<link rel="icon" href="/favicon.ico?v=avatar" type="image/x-icon">
 <script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
-<link rel="stylesheet" href="/ink/style.css?v=search-dropdown">
+<link rel="stylesheet" href="/ink/style.css?v=django">
+<link rel="stylesheet" href="/ink/theme.css?v=1">
+
 <link rel="stylesheet" href="/ink/katex.min.css">
 <script src="/ink/site.js" defer></script>
 <script src="/ink/effects.js" defer></script>
 <script src="/ink/cursor-trail.js" defer></script>
 <script type="module" src="/ink/search-dropdown.mjs"></script>
-</head><body>
+</head>
+<body class="page-">
 <a class="skip" href="#main">跳到正文</a>
 <header class="site-header"><div class="wrap header-inner">
-<a class="brand" href="/about/" aria-label="White Ink · 关于我"><img class="brand-avatar" src="/ink/avatar.jpg" alt="" width="34" height="34">White Ink</a>
-<nav aria-label="主导航"><a href="/">首页</a><a href="/archives/">分类</a><a href="/friends/">友链</a></nav>
-<div class="header-tools"><div class="site-search">
+<a class="brand" href="/about/" aria-label="White Ink · 关于我">
+<img class="brand-avatar" src="/ink/avatar.jpg" alt="" width="34" height="34"><span>白墨阁<span class="brand-dot" aria-hidden="true">.</span></span></a>
+<nav aria-label="主导航">
+<a href="/">首页</a><a href="/archives/">分类</a><a href="/friends/">友链</a>
+</nav>
+<div class="header-tools">
+<div class="site-search">
 <form class="search" action="/archives/" role="search"><input type="search" name="q" maxlength="100" aria-label="搜索文章" aria-controls="search-panel" autocomplete="off" placeholder="搜索文章"><button type="submit" aria-label="打开搜索结果" aria-controls="search-panel" aria-expanded="false">⌕</button></form>
 <div id="search-panel" class="search-panel" aria-label="搜索结果" role="region" hidden>
 <a id="search-bing" class="search-bing" target="_blank" rel="noopener noreferrer" aria-disabled="true"><span class="search-bing-mark" aria-hidden="true">b</span><span class="search-bing-copy"><strong>在 Bing 搜索</strong><span class="search-bing-query">输入关键词后在网页中搜索</span></span></a>
 <p id="search-status" role="status"></p><ul id="search-results" hidden></ul>
-</div></div><button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button></div>
+</div></div>
+<button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button>
+</div>
 </div></header>
-<main id="main" tabindex="-1"><div class="wrap page">
-<div class="breadcrumbs"><a href="/">首页</a> <span aria-hidden="true">/</span> <a href="/topics/algorithms/">算法竞赛</a></div>
+
+<main id="main" tabindex="-1">
+<div class="wrap page">
+<nav class="breadcrumbs" aria-label="文章路径"><a href="/">首页</a><span aria-hidden="true">/</span><a href="/topics/algorithms/">算法竞赛</a></nav>
 <div class="reading with-toc"><article class="article">
-<header class="article-head"><h1>高斯消元解线性异或方程组</h1></header>
+<header class="article-head"><h1>高斯消元解线性异或方程组</h1><time datetime="2026-08-04T17:36:43+08:00">2026-08-04</time></header>
 <div class="file-actions"><a class="primary" href="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E9%AB%98%E6%96%AF%E6%B6%88%E5%85%83%E8%A7%A3%E7%BA%BF%E6%80%A7%E5%BC%82%E6%88%96%E6%96%B9%E7%A8%8B%E7%BB%84/%E9%AB%98%E6%96%AF%E6%B6%88%E5%85%83%E8%A7%A3%E7%BA%BF%E6%80%A7%E5%BC%82%E6%88%96%E6%96%B9%E7%A8%8B%E7%BB%84.pdf">打开 PDF</a><a href="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E9%AB%98%E6%96%AF%E6%B6%88%E5%85%83%E8%A7%A3%E7%BA%BF%E6%80%A7%E5%BC%82%E6%88%96%E6%96%B9%E7%A8%8B%E7%BB%84/%E9%AB%98%E6%96%AF%E6%B6%88%E5%85%83%E8%A7%A3%E7%BA%BF%E6%80%A7%E5%BC%82%E6%88%96%E6%96%B9%E7%A8%8B%E7%BB%84.pdf" download>下载 PDF</a></div>
 <div class="prose"><p>形如</p>
 <p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo fence="true">{</mo><mtable rowspacing="0.36em" columnalign="left left" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><msub><mi>a</mi><mrow><mn>1</mn><mo separator="true">,</mo><mn>1</mn></mrow></msub><msub><mi>x</mi><mn>1</mn></msub><mo>⊕</mo><msub><mi>a</mi><mrow><mn>1</mn><mo separator="true">,</mo><mn>2</mn></mrow></msub><msub><mi>x</mi><mn>2</mn></msub><mo>⊕</mo><mo>⋯</mo><mo>⊕</mo><msub><mi>a</mi><mrow><mn>1</mn><mo separator="true">,</mo><mi>n</mi></mrow></msub><msub><mi>x</mi><mi>n</mi></msub><mo>=</mo><msub><mi>b</mi><mn>1</mn></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><msub><mi>a</mi><mrow><mn>2</mn><mo separator="true">,</mo><mn>1</mn></mrow></msub><msub><mi>x</mi><mn>1</mn></msub><mo>⊕</mo><msub><mi>a</mi><mrow><mn>2</mn><mo separator="true">,</mo><mn>2</mn></mrow></msub><msub><mi>x</mi><mn>2</mn></msub><mo>⊕</mo><mo>⋯</mo><mo>⊕</mo><msub><mi>a</mi><mrow><mn>2</mn><mo separator="true">,</mo><mi>n</mi></mrow></msub><msub><mi>x</mi><mi>n</mi></msub><mo>=</mo><msub><mi>b</mi><mn>2</mn></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">⋮</mi><mpadded height="0em" voffset="0em"><mspace mathbackground="black" width="0em" height="1.5em"></mspace></mpadded></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><msub><mi>a</mi><mrow><mi>m</mi><mo separator="true">,</mo><mn>1</mn></mrow></msub><msub><mi>x</mi><mn>1</mn></msub><mo>⊕</mo><msub><mi>a</mi><mrow><mi>m</mi><mo separator="true">,</mo><mn>2</mn></mrow></msub><msub><mi>x</mi><mn>2</mn></msub><mo>⊕</mo><mo>⋯</mo><mo>⊕</mo><msub><mi>a</mi><mrow><mi>m</mi><mo separator="true">,</mo><mi>n</mi></mrow></msub><msub><mi>x</mi><mi>n</mi></msub><mo>=</mo><msub><mi>b</mi><mi>m</mi></msub></mrow></mstyle></mtd></mtr></mtable></mrow><annotation encoding="application/x-tex">\begin{cases} 
@@ -188,7 +200,10 @@ a_{m,1}x_1 \oplus a_{m,2}x_2 \oplus \cdots \oplus a_{m,n}x_n = b_m
 }
 </code></pre>
 </div>
-</article><aside class="toc"><details open><summary>本文目录</summary><ol><li class="level-2"><a href="#section-%E6%A8%A1%E7%89%88%E4%BB%A3%E7%A0%81">模版代码</a></li><li class="level-2"><a href="#section-bitset%E4%BD%BF%E7%94%A8">bitset使用</a></li><li class="level-2"><a href="#section-%E9%A2%98%E7%9B%AE%E7%A7%AF%E7%B4%AF">题目积累</a></li><li class="level-3"><a href="#section-%E6%9D%BF%E9%A2%98-sdoi2010-%E5%A4%96%E6%98%9F%E5%8D%83%E8%B6%B3%E8%99%AB">【板题】[SDOI2010] 外星千足虫</a></li><li class="level-3"><a href="#section-2026%E6%9D%AD%E7%94%B5%E6%9A%91%E6%9C%9F%E5%A4%9A%E6%A0%A1-%E9%93%BE%E4%B8%8A-nim">【2026杭电暑期多校】链上 Nim</a></li></ol></details></aside></div></div></main>
+</article>
+<aside class="toc"><details open><summary>本文目录</summary><ol><li class="level-2"><a href="#section-%E6%A8%A1%E7%89%88%E4%BB%A3%E7%A0%81">模版代码</a></li><li class="level-2"><a href="#section-bitset%E4%BD%BF%E7%94%A8">bitset使用</a></li><li class="level-2"><a href="#section-%E9%A2%98%E7%9B%AE%E7%A7%AF%E7%B4%AF">题目积累</a></li><li class="level-3"><a href="#section-%E6%9D%BF%E9%A2%98-sdoi2010-%E5%A4%96%E6%98%9F%E5%8D%83%E8%B6%B3%E8%99%AB">【板题】[SDOI2010] 外星千足虫</a></li><li class="level-3"><a href="#section-2026%E6%9D%AD%E7%94%B5%E6%9A%91%E6%9C%9F%E5%A4%9A%E6%A0%A1-%E9%93%BE%E4%B8%8A-nim">【2026杭电暑期多校】链上 Nim</a></li></ol></details></aside>
+</div></div>
+</main>
 <footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a href="https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io">GitHub 仓库</a></div></footer>
 <details id="site-music" class="music"><summary>♫ 网易云音乐</summary>
 <div class="music-panel">
@@ -196,4 +211,6 @@ a_{m,1}x_1 \oplus a_{m,2}x_2 \oplus \cdots \oplus a_{m,n}x_n = b_m
 <audio controls preload="none" loop aria-label="Particles" src="https://music.163.com/song/media/outer/url?id=1368929712.mp3"></audio>
 <details class="music-collection" data-embed="https://music.163.com/outchain/player?type=0&amp;id=60198&amp;auto=0&amp;height=240"><summary>更多歌曲</summary><div class="music-embed"></div><a href="https://music.163.com/playlist?id=60198" target="_blank" rel="noopener noreferrer">在网易云音乐打开歌单</a></details>
 </div></details>
-</body></html>
+
+</body>
+</html>

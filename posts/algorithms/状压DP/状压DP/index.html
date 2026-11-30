@@ -1,34 +1,46 @@
 <!doctype html>
-<html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>状压DP · White Ink</title>
 <meta name="description" content="把状态集合转化为整数">
 <meta property="og:title" content="状压DP"><meta property="og:description" content="把状态集合转化为整数">
 <meta property="og:image" content="https://whiteink-stackall.github.io/ink/cover.webp">
-<link rel="icon" type="image/x-icon" href="/favicon.ico?v=avatar">
+<link rel="icon" href="/favicon.ico?v=avatar" type="image/x-icon">
 <script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
-<link rel="stylesheet" href="/ink/style.css?v=search-dropdown">
+<link rel="stylesheet" href="/ink/style.css?v=django">
+<link rel="stylesheet" href="/ink/theme.css?v=1">
+
 <link rel="stylesheet" href="/ink/katex.min.css">
 <script src="/ink/site.js" defer></script>
 <script src="/ink/effects.js" defer></script>
 <script src="/ink/cursor-trail.js" defer></script>
 <script type="module" src="/ink/search-dropdown.mjs"></script>
-</head><body>
+</head>
+<body class="page-">
 <a class="skip" href="#main">跳到正文</a>
 <header class="site-header"><div class="wrap header-inner">
-<a class="brand" href="/about/" aria-label="White Ink · 关于我"><img class="brand-avatar" src="/ink/avatar.jpg" alt="" width="34" height="34">White Ink</a>
-<nav aria-label="主导航"><a href="/">首页</a><a href="/archives/">分类</a><a href="/friends/">友链</a></nav>
-<div class="header-tools"><div class="site-search">
+<a class="brand" href="/about/" aria-label="White Ink · 关于我">
+<img class="brand-avatar" src="/ink/avatar.jpg" alt="" width="34" height="34"><span>白墨阁<span class="brand-dot" aria-hidden="true">.</span></span></a>
+<nav aria-label="主导航">
+<a href="/">首页</a><a href="/archives/">分类</a><a href="/friends/">友链</a>
+</nav>
+<div class="header-tools">
+<div class="site-search">
 <form class="search" action="/archives/" role="search"><input type="search" name="q" maxlength="100" aria-label="搜索文章" aria-controls="search-panel" autocomplete="off" placeholder="搜索文章"><button type="submit" aria-label="打开搜索结果" aria-controls="search-panel" aria-expanded="false">⌕</button></form>
 <div id="search-panel" class="search-panel" aria-label="搜索结果" role="region" hidden>
 <a id="search-bing" class="search-bing" target="_blank" rel="noopener noreferrer" aria-disabled="true"><span class="search-bing-mark" aria-hidden="true">b</span><span class="search-bing-copy"><strong>在 Bing 搜索</strong><span class="search-bing-query">输入关键词后在网页中搜索</span></span></a>
 <p id="search-status" role="status"></p><ul id="search-results" hidden></ul>
-</div></div><button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button></div>
+</div></div>
+<button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button>
+</div>
 </div></header>
-<main id="main" tabindex="-1"><div class="wrap page">
-<div class="breadcrumbs"><a href="/">首页</a> <span aria-hidden="true">/</span> <a href="/topics/algorithms/">算法竞赛</a></div>
+
+<main id="main" tabindex="-1">
+<div class="wrap page">
+<nav class="breadcrumbs" aria-label="文章路径"><a href="/">首页</a><span aria-hidden="true">/</span><a href="/topics/algorithms/">算法竞赛</a></nav>
 <div class="reading with-toc"><article class="article">
-<header class="article-head"><h1>状压DP</h1></header>
+<header class="article-head"><h1>状压DP</h1><time datetime="2026-09-05T23:51:09+08:00">2026-09-05</time></header>
 <div class="file-actions"><a class="primary" href="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E7%8A%B6%E5%8E%8BDP/%E7%8A%B6%E5%8E%8BDP.pdf">打开 PDF</a><a href="/media/%E7%AE%97%E6%B3%95%E7%AB%9E%E8%B5%9B/%E7%8A%B6%E5%8E%8BDP/%E7%8A%B6%E5%8E%8BDP.pdf" download>下载 PDF</a></div>
 <div class="prose"><p>把状态集合转化为<strong>整数</strong></p>
 <p>一般使用二元状态，用n位二进制数表示n个独立二元状态</p>
@@ -207,7 +219,10 @@ i64 dp[<span class="hljs-number">10</span>][<span class="hljs-number">100</span>
 }
 </code></pre>
 </div>
-</article><aside class="toc"><details open><summary>本文目录</summary><ol><li class="level-2"><a href="#section-%E5%AD%90%E9%9B%86%E9%81%8D%E5%8E%86">子集遍历</a></li><li class="level-2"><a href="#section-%E9%A2%98%E7%9B%AE%E7%A7%AF%E7%B4%AF">题目积累</a></li><li class="level-3"><a href="#section-%E6%A8%A1%E7%89%88%E9%A2%98-%E4%BA%92%E4%B8%8D%E4%BE%B5%E7%8A%AF">【模版题】互不侵犯</a></li><li class="level-3"><a href="#section-2026%E7%89%9B%E5%AE%A2%E6%9A%91%E6%9C%9F%E5%A4%9A%E6%A0%A13-not-aqre-2">【2026牛客暑期多校3】Not Aqre 2</a></li></ol></details></aside></div></div></main>
+</article>
+<aside class="toc"><details open><summary>本文目录</summary><ol><li class="level-2"><a href="#section-%E5%AD%90%E9%9B%86%E9%81%8D%E5%8E%86">子集遍历</a></li><li class="level-2"><a href="#section-%E9%A2%98%E7%9B%AE%E7%A7%AF%E7%B4%AF">题目积累</a></li><li class="level-3"><a href="#section-%E6%A8%A1%E7%89%88%E9%A2%98-%E4%BA%92%E4%B8%8D%E4%BE%B5%E7%8A%AF">【模版题】互不侵犯</a></li><li class="level-3"><a href="#section-2026%E7%89%9B%E5%AE%A2%E6%9A%91%E6%9C%9F%E5%A4%9A%E6%A0%A13-not-aqre-2">【2026牛客暑期多校3】Not Aqre 2</a></li></ol></details></aside>
+</div></div>
+</main>
 <footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a href="https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io">GitHub 仓库</a></div></footer>
 <details id="site-music" class="music"><summary>♫ 网易云音乐</summary>
 <div class="music-panel">
@@ -215,4 +230,6 @@ i64 dp[<span class="hljs-number">10</span>][<span class="hljs-number">100</span>
 <audio controls preload="none" loop aria-label="Particles" src="https://music.163.com/song/media/outer/url?id=1368929712.mp3"></audio>
 <details class="music-collection" data-embed="https://music.163.com/outchain/player?type=0&amp;id=60198&amp;auto=0&amp;height=240"><summary>更多歌曲</summary><div class="music-embed"></div><a href="https://music.163.com/playlist?id=60198" target="_blank" rel="noopener noreferrer">在网易云音乐打开歌单</a></details>
 </div></details>
-</body></html>
+
+</body>
+</html>

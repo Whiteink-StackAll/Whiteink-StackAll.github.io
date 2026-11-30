@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap about-layout">
+<aside class="about-profile" aria-label="博主资料"><img class="about-profile-avatar" src="/ink/avatar.jpg" alt="" width="90" height="90">
+<h2>{{ name }}</h2>{% if tagline %}<p class="about-profile-tagline">{{ tagline|safe }}</p>{% endif %}
+<div class="about-stats"><a href="/archives/#all-articles"><strong>{{ total }}</strong>文章</a><a href="/archives/#topics"><strong>{{ category_count }}</strong>分类</a></div>
+<div class="about-profile-links">{% for link in contact %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}</div>
+</aside>
+<article class="about-content" aria-label="关于我"><div class="prose about-prose">{{ about_body|safe }}</div></article>
+</div>
+{% endblock %}

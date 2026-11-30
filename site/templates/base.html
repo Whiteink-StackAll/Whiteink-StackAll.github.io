@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page_title }}</title>
+<meta name="description" content="{{ description }}">
+<meta property="og:title" content="{{ title }}"><meta property="og:description" content="{{ description }}">
+<meta property="og:image" content="{{ origin }}/ink/cover.webp">
+<link rel="icon" href="/favicon.ico?v=avatar" type="image/x-icon">
+<script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="/ink/style.css?v=django">
+<link rel="stylesheet" href="/ink/theme.css?v=1">
+{% if is_about %}<link rel="stylesheet" href="/ink/about.css?v=profile-links">{% endif %}
+{% if math %}<link rel="stylesheet" href="/ink/katex.min.css">{% endif %}
+<script src="/ink/site.js" defer></script>
+<script src="/ink/effects.js" defer></script>
+<script src="/ink/cursor-trail.js" defer></script>
+<script type="module" src="/ink/search-dropdown.mjs"></script>
+</head>
+<body class="page-{{ active }}">
+<a class="skip" href="#main">跳到正文</a>
+{% include "partials/header.html" %}
+<main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+<footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a href="{{ github }}">GitHub 仓库</a></div></footer>
+{% include "partials/music.html" %}
+</body>
+</html>

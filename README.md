@@ -2,107 +2,85 @@
 
 [访问博客](https://whiteink-stackall.github.io/) · [GitHub 仓库](https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io)
 
-网站由 Node.js 生成静态文件，经 GitHub Pages 从 `main` 分支的根目录发布。日常维护在 `E:\博客\Whiteink-StackAll.github.io` 进行。博文原稿在 `E:\博客\博客文章`。
+白墨阁用 DjangoBlog 的文章、分类和友链模型管理内容，以 Django 模板生成公开页面。后台运行在本机，GitHub Pages 继续从 `main` 的仓库根目录发布静态文件。文章原稿、页面模板和发布结果都随 Git 保存。本地账户、密码和未发布草稿保存在 `.white-ink\editor.sqlite3`，该目录已被 Git 忽略。
 
-## 首次准备和本地预览
+## 首次启用编辑后台
 
-安装 Node.js 22.13 或更新版本。在 PowerShell 中进入仓库，安装依赖并生成网站。
+需要 Python 3.11 或更新版本，以及 Node.js 22.13 或更新版本。打开 PowerShell，运行以下命令。`你的用户名` 填刚创建的管理员用户名。
 
 ```powershell
 Set-Location -LiteralPath 'E:\博客\Whiteink-StackAll.github.io'
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 npm ci
+npm run editor -- migrate
+npm run editor -- createsuperuser
+npm run editor -- import_blog --author '你的用户名'
 npm run build
-python -m http.server 8765 --bind 127.0.0.1
+npm run editor -- runserver 127.0.0.1:8000
 ```
 
-打开 [本地预览](http://127.0.0.1:8765/)。退出预览按 `Ctrl+C`。日常改文案或文章后，重新运行 `npm run build` 并刷新浏览器。
+打开 [编辑后台](http://127.0.0.1:8000/admin/) 登录。在 [本地首页](http://127.0.0.1:8000/) 可预览最近构建的版本。每次导出后需重新构建，刷新即可查看。停止服务时按 `Ctrl+C`。换电脑时可以从 Git 重新导入已发布的内容。要迁移草稿和账户，请备份本机的 `.white-ink`。
 
-## 修改页面文字
+## 写博文、添加分类和维护友链
 
-生成的 `index.html`、`about/index.html`、`archives/index.html`、`friends/index.html`、`topics/` 和 `posts/` 随构建更新。下表标出相应的源文件与搜索关键词。
+1. 在后台打开「文章」并新增，输入标题、选择分类，用 Markdown 编辑器写正文。标题已由页面生成，正文的小节从 `##` 开始。工具栏支持本地上传图片。图片存进仓库的 `media/editor/`，发布时随正文一并提交。
+2. 新文章可以先存为「草稿」。准备上线时，把状态设为「已发布」并保存。在终端执行下方发布命令。
+3. 在后台的「文章分类」新增分类，填写名称、网址标识和原稿文件夹。例如网址标识填 `programming`，原稿文件夹填 `编程笔记`。发布后的分类地址是 `/topics/programming/`。排序数字越大越靠前，分类可设一层父分类。父分类末尾会显示子分类文章。
+4. 在后台的「友情链接」新增站名、链接和简介，勾选显示。排序数字越小越靠前。
+5. 「关于我」在后台的「文章」中，按名称搜索即可编辑。第一行的一级标题是左侧名片昵称，紧随的段落是简介，下面是正文。请保留这个结构。GitHub 和 BiliBili 名片链接可在站点配置中修改。
 
-| 要改的位置 | 源文件 | 在文件里找什么 |
-| --- | --- | --- |
-| 全站导航、昵称、页脚、默认网页简介 | [site/build.mjs](site/build.mjs) | `const navigation`、`function frame`、`og:title`、`site-footer` |
-| 首页封面文字和最新笔记标题 | [site/build.mjs](site/build.mjs) | `write('/', frame`、`白墨阁`、`远方盛大。`、`最新笔记` |
-| 首页展示多少篇最新笔记 | [site/build.mjs](site/build.mjs) | `const latest` 下的 `.slice(0, 5)` |
-| 关于我页面的昵称、简介、经历、竞赛账号和联系方式 | [site/about.md](site/about.md) | 一级标题和紧随的段落用于左侧名片，其余 Markdown 渲染到右侧正文 |
-| 分类页的选择区、全部文章标题 | [site/build.mjs](site/build.mjs) | `const archive` |
-| 分类名称、描述和图标 | [site/settings.json](site/settings.json) | `categories` 中的 `label`、`description`、`glyph` |
-| 友链页面、空列表提示 | [site/build.mjs](site/build.mjs) | `write('/friends/'` |
-| 友链条目 | [site/settings.json](site/settings.json) | 给 `friendLinks` 加入 `{"name":"站点名称","url":"https://example.com/","description":"一句介绍"}` |
-| 顶栏搜索框、下拉框、Bing 入口 | [site/build.mjs](site/build.mjs) | `const search` |
-| 搜索结果、无结果和加载提示 | [ink/search-dropdown.mjs](ink/search-dropdown.mjs) | `status.textContent` |
-| 文章标题和正文 | 原稿 `博客文章\分类文件夹\...` 或 [site/content](site/content) | Markdown 的首个一级标题和后面的正文。缺少开头一级标题时使用文件名 |
-| 文章目录、PDF 按钮、面包屑和 404 文案 | [site/build.mjs](site/build.mjs) | `本文目录`、`打开 PDF`、`breadcrumbs`、`write('/404.html'` |
+已导出的文章采用固定原稿路径。可在后台改标题和正文，URL 继续有效。直接编辑 Markdown 时，从 `site/content/<分类文件夹>/` 选择稿件，用编辑器修改，再运行 `npm run build`。若同一篇文章同时在 Git 原稿和后台发生了不同的编辑，导出会指出冲突文件，请先在两处合并成同一内容。发布或编辑文章时，`site/post-dates.json` 保存用来排列「最新笔记」的日期。
 
-全站配色、间距、字体和响应式样式位于 [ink/style.css](ink/style.css)。桌面鼠标样式使用 `ink/cursor-ink.png` 和 `ink/cursor-link.png`，拖尾在 [ink/cursor-trail.js](ink/cursor-trail.js) 中调整。把 `lifetime` 改成需要的毫秒数即可改变消散时间。系统启用减少动态效果时，页面会关闭拖尾。
+### 批量导入目录和 PDF
 
-## 更换封面、头像和音乐
-
-- **封面**。把文件放进 [ink/covers](ink/covers)，按播放顺序添加到 [site/settings.json](site/settings.json) 的 `hero.images` 数组。每项至少包含 `src`，例如 `{"src":"/ink/covers/新封面.jpg","position":"50% 60%"}`。可选的 `position` 控制封面裁切位置，默认居中。`hero.intervalMs` 是轮播间隔，单位为毫秒，最小值 3000。
-- **头像和网站图标**。站内头像是 `ink/avatar.jpg`，浏览器标签和书签图标是根目录的 `favicon.ico`。需更新书签缓存时，可在 `function frame` 中一并更新 favicon 链接的 `v=` 版本值。
-- **播放器**。用 `music.track` 修改单曲的 `id`、`title`、`artist`、`cover`，用 `music.playlistId` 修改「更多歌曲」中的网易云歌单。`id` 和 `playlistId` 使用网易云链接中 `id=` 后的数字。
-
-## 新增文章和附件
-
-先把新博文放到原稿目录中已配置的分类下。可以按文章建子目录。文中的相对链接应以 Markdown 文件所在目录为起点。
-
-```text
-E:\博客\博客文章\算法竞赛\树状数组\
-├── 树状数组.md
-├── 树状数组.pdf
-└── images\
-    └── 示例.png
-```
-
-Markdown 引用图片可写 `![示例](images/示例.png)`。同目录、同名的 PDF 会作为这篇 Markdown 的附件。普通分类发表 Markdown，`pdf: true` 的分类直接用 PDF 生成文章页。导入脚本支持 Markdown、PDF、PNG、JPG、JPEG、WebP 和 GIF。
-
-在 Git 仓库根目录运行下面两条命令。
+把 Markdown 放进 `E:\博客\博客文章` 下对应分类的原稿文件夹。旧博客的 PDF 放入 `旧博客PDF`，生成后出现在「算法竞赛」的文章全部列完之后，也可在线阅读和下载。
 
 ```powershell
 npm run import -- 'E:\博客\博客文章'
+npm run editor -- import_blog --author '你的用户名'
 npm run build
 ```
 
-导入将 Markdown 复制到 `site/content/`，图片和 PDF 复制到 `media/`，保留分类目录结构。导入还会按原稿修改时间更新 `site/post-dates.json`，构建时会重建文章列表和搜索索引。直接在仓库修改 Markdown 时，如果希望它出现在「最新笔记」，还要更新对应日期，例如 `"算法竞赛/树状数组/树状数组.md": "2026-11-30T12:00:00+08:00"`。下一次从原稿目录导入前，记得把改动同步回原稿。
+批量导入会同步指定目录中的稿件。先确认正在维护的同名原稿也已保存到该目录。后台导入会补齐仓库中的新增 Markdown，原来的 PDF 继续走文件导入。
 
-## 新增文章分类
+## 修改各页面的文案与样式
 
-1. 在 [site/settings.json](site/settings.json) 的 `categories` 数组中添加一项。
-2. 在 `E:\博客\博客文章` 下创建与 `folder` 完全同名的目录，将原稿与附件放进去。
-3. 运行 `npm run import -- 'E:\博客\博客文章'` 和 `npm run build`。检查分类页、文章页和站内搜索，再提交发布。
+| 内容 | 编辑位置 |
+| --- | --- |
+| 首页封面主标题、小标题、短句与网页简介 | [site/settings.json](site/settings.json) 的 `copy` |
+| 首页「最新笔记」标题与篇数 | [site/build.mjs](site/build.mjs) 的「最新笔记」和 `.slice(0, 5)` |
+| 顶栏导航名称 | [site/build.mjs](site/build.mjs) 的 `navigation` |
+| 顶栏昵称、头像入口和搜索框标题 | [顶部模板](site/templates/partials/header.html) |
+| 分类选择、全部文章列表、单分类页 | [分类页模板](site/templates/archive.html)、[单分类模板](site/templates/topic.html)、[文章列表模板](site/templates/partials/listing.html) |
+| 关于我的正文与布局 | 后台的「关于我」记录或 [site/about.md](site/about.md)，布局见 [关于我模板](site/templates/about.html) |
+| 友链页标题、简介与空状态 | [友链模板](site/templates/friends.html) |
+| 文章页、PDF 按钮和 404 | [文章模板](site/templates/article.html)、[404 模板](site/templates/error.html) |
+| 搜索提示和结果列表行为 | [下拉搜索脚本](ink/search-dropdown.mjs) |
+| 页脚、网站图标及全站资源引用 | [基础模板](site/templates/base.html) |
+| 配色、间距、字体、移动端布局 | [主题样式](ink/theme.css) 和 [基础样式](ink/style.css) |
 
-下面是一项完整的 Markdown 分类示例。使用小写英文字母、数字和连字符作为 `id`，它会成为 `/topics/ros2/` 和 `/posts/ros2/…/` 的网址片段。
+### 封面、光标与播放器
 
-```json
-{
-  "id": "ros2",
-  "folder": "ROS2",
-  "label": "ROS 2",
-  "glyph": "◇",
-  "description": "ROS 2 学习与工程笔记。"
-}
-```
+- 封面图片放进 [ink/covers](ink/covers)。在 [site/settings.json](site/settings.json) 的 `hero.images` 中按轮播顺序填写路径，例如 `{"src":"/ink/covers/new.jpg","position":"50% 60%"}`。`position` 控制裁切焦点，`hero.intervalMs` 设定间隔，最少 3000 毫秒。移除封面时先删掉配置里的条目，再删除图片文件。
+- 网站头像是 `ink/avatar.jpg`，标签页和书签图标是根目录的 `favicon.ico`。更新图标后，可在基础模板里改 favicon 地址的 `v=` 值，让浏览器重新读取它。
+- 桌面光标文件是 `ink/cursor-ink.png` 和 `ink/cursor-link.png`。拖尾长度可通过 [拖尾脚本](ink/cursor-trail.js) 的 `lifetime` 调整。鼠标点击和轮播效果在 [效果脚本](ink/effects.js) 中。
+- 网易云单曲用 `music.track` 设置，歌单用 `music.playlistId` 设置。ID 使用网易云链接中 `id=` 后的数字。如果单曲封面也用过某张轮播图，删除文件前请一并修改 `music.track.cover`。
 
-「旧博客归档」用 `"parent": "algorithms"` 挂在算法竞赛末尾，原稿仍从 `旧博客PDF` 文件夹导入。如果该分类专门归档 PDF，再增加 `"pdf": true`。更改展示名时可以只改 `label`。改 `id` 会改变网址，需要一起处理旧链接。当前导入只处理 `categories` 中已登记的文件夹。
+## 构建及发布
 
-## 撤下或改名文章
-
-先在原稿目录和仓库内容目录中移除或改名对应源文件，再运行构建。导入是增量复制，已经存在的旧文件不会被自动删除。构建结束后，将废弃的 `posts/<分类 id>/.../index.html` 也从仓库删除。移除整个分类时，同样检查 `topics/<分类 id>/index.html` 和废弃的文章页。若图片或 PDF 仍被其他文章引用，保留那些资源。提交前在本地预览检查旧地址及归档、搜索结果。
-
-## 发布到 GitHub Pages
-
-先运行 `npm run build`，确认本地页面正常，然后从仓库根目录提交源文件、图片及生成结果。先读 `git status --short`，确保工作区里只有本次要发布的改动。
+后台编辑完成后：
 
 ```powershell
+npm run editor -- export_blog
+npm run build
 git status --short
 git add -A
 git diff --cached --check
-git commit -m "更新白墨阁"
+git commit -m "更新博客"
 git push origin main
 ```
 
-推送后在 GitHub 的 **Actions** 查看 Pages 部署。构建完成后打开线上首页，核对本次改动。若只改了原稿，先检查导入是否执行、源文件是否在已配置的分类中，以及对应的静态页面和 `ink/search-index.json` 是否也已提交。[查看部署记录](https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io/actions)
+若只改了模板、封面或仓库原稿，从 `npm run build` 开始。请提交原稿、配置、资源和生成的 HTML，生成过程还会更新站内搜索索引。若构建报告「找不到图片」，检查 `hero.images`、`music.track.cover` 和实际文件名及后缀。推送成功后，可以在 [GitHub Actions](https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io/actions) 查看 Pages 部署结果，再刷新网站。
 
-界面与动效参考 [凌云_void 的博客园美化笔记](https://www.cnblogs.com/lingyunvoid/p/beautify.html) 和 [SimpleMemory](https://github.com/BNDong/Cnblogs-Theme-SimpleMemory)。
+DjangoBlog 适配来源和许可证见 [upstream 说明](editor/UPSTREAM.md)。

@@ -1,0 +1,4 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>{{ title }}</title><link rel="canonical" href="{{ origin }}{{ target }}">
+{% if keep_query %}<script>location.replace('/'+location.search)</script>{% else %}<meta http-equiv="refresh" content="0;url={{ target }}">{% endif %}
+</head><body><a href="{{ target }}">{{ link_label }}</a></body></html>

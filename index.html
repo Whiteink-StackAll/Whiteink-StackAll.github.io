@@ -1,37 +1,73 @@
 <!doctype html>
-<html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>White Ink</title>
 <meta name="description" content="White_ink 的博客。">
 <meta property="og:title" content="White Ink"><meta property="og:description" content="White_ink 的博客。">
 <meta property="og:image" content="https://whiteink-stackall.github.io/ink/cover.webp">
-<link rel="icon" type="image/x-icon" href="/favicon.ico?v=avatar">
+<link rel="icon" href="/favicon.ico?v=avatar" type="image/x-icon">
 <script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
-<link rel="stylesheet" href="/ink/style.css?v=search-dropdown">
+<link rel="stylesheet" href="/ink/style.css?v=django">
+<link rel="stylesheet" href="/ink/theme.css?v=1">
+
 
 <script src="/ink/site.js" defer></script>
 <script src="/ink/effects.js" defer></script>
 <script src="/ink/cursor-trail.js" defer></script>
 <script type="module" src="/ink/search-dropdown.mjs"></script>
-</head><body>
+</head>
+<body class="page-home">
 <a class="skip" href="#main">跳到正文</a>
 <header class="site-header"><div class="wrap header-inner">
-<a class="brand" href="/about/" aria-label="White Ink · 关于我"><img class="brand-avatar" src="/ink/avatar.jpg" alt="" width="34" height="34">White Ink</a>
-<nav aria-label="主导航"><a href="/" aria-current="page">首页</a><a href="/archives/">分类</a><a href="/friends/">友链</a></nav>
-<div class="header-tools"><div class="site-search">
+<a class="brand" href="/about/" aria-label="White Ink · 关于我">
+<img class="brand-avatar" src="/ink/avatar.jpg" alt="" width="34" height="34"><span>白墨阁<span class="brand-dot" aria-hidden="true">.</span></span></a>
+<nav aria-label="主导航">
+<a href="/" aria-current="page">首页</a><a href="/archives/">分类</a><a href="/friends/">友链</a>
+</nav>
+<div class="header-tools">
+<div class="site-search">
 <form class="search" action="/archives/" role="search"><input type="search" name="q" maxlength="100" aria-label="搜索文章" aria-controls="search-panel" autocomplete="off" placeholder="搜索文章"><button type="submit" aria-label="打开搜索结果" aria-controls="search-panel" aria-expanded="false">⌕</button></form>
 <div id="search-panel" class="search-panel" aria-label="搜索结果" role="region" hidden>
 <a id="search-bing" class="search-bing" target="_blank" rel="noopener noreferrer" aria-disabled="true"><span class="search-bing-mark" aria-hidden="true">b</span><span class="search-bing-copy"><strong>在 Bing 搜索</strong><span class="search-bing-query">输入关键词后在网页中搜索</span></span></a>
 <p id="search-status" role="status"></p><ul id="search-results" hidden></ul>
-</div></div><button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button></div>
+</div></div>
+<button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button>
+</div>
 </div></header>
+
 <main id="main" tabindex="-1">
-<section class="hero wrap" data-interval="8000"><div class="hero-gallery" aria-hidden="true"><img class="hero-slide is-current" src="/ink/cover.webp" style="object-position:50% 56%" alt="" decoding="async"><img class="hero-slide" data-src="/ink/covers/kazuha-seabirds.webp" style="object-position:62% 60%" alt="" decoding="async"><img class="hero-slide" data-src="/ink/covers/kazuha-maples.webp" style="object-position:57% 58%" alt="" decoding="async"></div><div class="hero-motes" aria-hidden="true"><i style="--x:38%;--y:12%;--delay:-0s;--duration:9s"></i><i style="--x:43%;--y:29%;--delay:-1.7s;--duration:10s"></i><i style="--x:48%;--y:46%;--delay:-3.4s;--duration:11s"></i><i style="--x:53%;--y:63%;--delay:-5.1s;--duration:12s"></i><i style="--x:58%;--y:80%;--delay:-6.8s;--duration:13s"></i><i style="--x:63%;--y:18%;--delay:-8.5s;--duration:14s"></i><i style="--x:68%;--y:35%;--delay:-10.2s;--duration:9s"></i><i style="--x:73%;--y:52%;--delay:-11.9s;--duration:10s"></i><i style="--x:78%;--y:69%;--delay:-13.6s;--duration:11s"></i><i style="--x:83%;--y:86%;--delay:-15.299999999999999s;--duration:12s"></i><i style="--x:88%;--y:24%;--delay:-17s;--duration:13s"></i><i style="--x:93%;--y:41%;--delay:-18.7s;--duration:14s"></i></div><div class="hero-copy"><p class="hero-kicker">白墨阁</p><h1>White Ink<span>.</span></h1><p>远方盛大。</p></div><div class="hero-controls" role="group" aria-label="封面轮播" hidden><button type="button" data-slide="previous" aria-label="上一张封面">‹</button><button type="button" data-slide="toggle" aria-label="暂停自动轮播">Ⅱ</button><button type="button" data-slide="next" aria-label="下一张封面">›</button></div></section>
-<div class="wrap section"><section class="listing" id="latest"><div class="section-head"><h2>最新笔记</h2><span>5 篇</span></div><ul class="entries"><li class="entry"><a href="/posts/navigation/%E5%AF%BC%E8%88%AA%E6%A1%86%E6%9E%B6%E5%8F%8A%E6%8A%80%E6%9C%AF%E6%A0%88/%E5%AF%BC%E8%88%AA%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%8A%80%E6%9C%AF%E6%A0%88/"><div><strong>导航框架与技术栈</strong><span class="summary">我在哪？定位 Localization 周围有啥？感知 Perception 怎么去？ 规划&amp;控制</span></div><span class="entry-type">2026-11-27</span></a></li>
+<section class="hero wrap" data-interval="8000">
+<div class="hero-gallery" aria-hidden="true"><img class="hero-slide is-current" src="/ink/cover.webp" style="object-position:50% 56%" alt="" decoding="async"><img class="hero-slide" data-src="/ink/covers/kazuha-seabirds.webp" style="object-position:62% 60%" alt="" decoding="async"><img class="hero-slide" data-src="/ink/covers/kazuha-maples.webp" style="object-position:57% 58%" alt="" decoding="async"></div>
+<div class="hero-motes" aria-hidden="true"><i style="--x:38%;--y:12%;--delay:0.0s;--duration:9s"></i><i style="--x:43%;--y:29%;--delay:-1.7s;--duration:10s"></i><i style="--x:48%;--y:46%;--delay:-3.4s;--duration:11s"></i><i style="--x:53%;--y:63%;--delay:-5.1s;--duration:12s"></i><i style="--x:58%;--y:80%;--delay:-6.8s;--duration:13s"></i><i style="--x:63%;--y:18%;--delay:-8.5s;--duration:14s"></i><i style="--x:68%;--y:35%;--delay:-10.2s;--duration:9s"></i><i style="--x:73%;--y:52%;--delay:-11.9s;--duration:10s"></i><i style="--x:78%;--y:69%;--delay:-13.6s;--duration:11s"></i><i style="--x:83%;--y:86%;--delay:-15.3s;--duration:12s"></i><i style="--x:88%;--y:24%;--delay:-17.0s;--duration:13s"></i><i style="--x:93%;--y:41%;--delay:-18.7s;--duration:14s"></i></div>
+<div class="hero-copy"><p class="hero-kicker">白墨阁</p><h1>White Ink<span>.</span></h1><p>远方盛大。</p></div>
+<div class="hero-controls" role="group" aria-label="封面轮播" hidden><button type="button" data-slide="previous" aria-label="上一张封面">‹</button><button type="button" data-slide="toggle" aria-label="暂停自动轮播">Ⅱ</button><button type="button" data-slide="next" aria-label="下一张封面">›</button></div>
+</section>
+<div class="wrap home-grid">
+  <div class="home-notes">
+<section class="listing" id="latest">
+<div class="section-head"><h2>最新笔记</h2><span>5 篇</span></div>
+<ul class="entries">
+
+<li class="entry"><a href="/posts/navigation/%E5%AF%BC%E8%88%AA%E6%A1%86%E6%9E%B6%E5%8F%8A%E6%8A%80%E6%9C%AF%E6%A0%88/%E5%AF%BC%E8%88%AA%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%8A%80%E6%9C%AF%E6%A0%88/"><div><strong>导航框架与技术栈</strong><span class="summary">我在哪？定位 Localization 周围有啥？感知 Perception 怎么去？ 规划&amp;控制</span></div><span class="entry-type">2026-11-27</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E5%86%99%E9%A2%98%E9%9A%8F%E8%AE%B0/%E5%86%99%E9%A2%98%E9%9A%8F%E8%AE%B0/"><div><strong>写题随记</strong><span class="summary">收录写题时遇到的小trick</span></div><span class="entry-type">2026-09-18</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E5%A5%97%E9%A2%98%E7%BB%83%E4%B9%A0/2026%E7%BD%91%E7%BB%9C%E8%B5%9B%E8%A1%A5%E9%A2%98/2026%E7%BD%91%E7%BB%9C%E8%B5%9B%E8%A1%A5%E9%A2%98/"><div><strong>2026网络赛补题</strong><span class="summary">其中，单个字符串的最长公共前缀定义为该字符串本身。</span></div><span class="entry-type">2026-09-18</span></a></li>
+
 <li class="entry"><a href="/posts/algorithms/%E5%A5%97%E9%A2%98%E7%BB%83%E4%B9%A0/2026%E5%8C%97%E4%BA%AC%E5%B8%82%E8%B5%9Bvp/2026%E5%8C%97%E4%BA%AC%E5%B8%82%E8%B5%9Bvp/"><div><strong>2026北京市赛vp</strong><span class="summary">数学+猜结论题</span></div><span class="entry-type">2026-09-17</span></a></li>
-<li class="entry"><a href="/posts/algorithms/%E7%8A%B6%E5%8E%8BDP/%E7%8A%B6%E5%8E%8BDP/"><div><strong>状压DP</strong><span class="summary">把状态集合转化为整数</span></div><span class="entry-type">2026-09-05</span></a></li></ul></section></div></main>
+
+<li class="entry"><a href="/posts/algorithms/%E7%8A%B6%E5%8E%8BDP/%E7%8A%B6%E5%8E%8BDP/"><div><strong>状压DP</strong><span class="summary">把状态集合转化为整数</span></div><span class="entry-type">2026-09-05</span></a></li>
+</ul>
+</section>
+
+</div>
+  <aside class="home-topics">
+    <h2>分类</h2>
+    <a class="home-topic-link" href="/topics/algorithms/"><span class="glyph" aria-hidden="true">⌘</span><span>算法竞赛</span><small>67 篇</small></a><a class="home-topic-link" href="/topics/computing/"><span class="glyph" aria-hidden="true">⌗</span><span>计算机知识</span><small>1 篇</small></a><a class="home-topic-link" href="/topics/navigation/"><span class="glyph" aria-hidden="true">◇</span><span>Navigation</span><small>1 篇</small></a>
+  </aside>
+</div>
+</main>
 <footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a href="https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io">GitHub 仓库</a></div></footer>
 <details id="site-music" class="music"><summary>♫ 听歌🎧</summary>
 <div class="music-panel">
@@ -39,4 +75,6 @@
 <audio controls preload="none" loop aria-label="Particles" src="https://music.163.com/song/media/outer/url?id=1368929712.mp3"></audio>
 <details class="music-collection" data-embed="https://music.163.com/outchain/player?type=0&amp;id=60198&amp;auto=0&amp;height=240"><summary>更多歌曲</summary><div class="music-embed"></div><a href="https://music.163.com/playlist?id=60198" target="_blank" rel="noopener noreferrer">在网易云音乐打开歌单</a></details>
 </div></details>
-</body></html>
+
+</body>
+</html>

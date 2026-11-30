@@ -1,0 +1,77 @@
+import json
+from datetime import datetime
+from pathlib import Path
+
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
+from django.utils import timezone
+
+from blog.models import Article, Category, Links
+from blog.publishing import ABOUT_PATH, digest, parse_post
+
+
+class Command(BaseCommand):
+    help = '把仓库已有内容导入 DjangoBlog。已存在的编辑记录会保留。'
+
+    def add_arguments(self, parser):
+        parser.add_argument('--author', required=True, help='本地管理员用户名')
+
+    @transaction.atomic
+    def handle(self, *args, **options):
+        try:
+            author = get_user_model().objects.get(username=options['author'])
+        except get_user_model().DoesNotExist as exc:
+            raise CommandError('找不到作者，请先运行 createsuperuser。') from exc
+        site = settings.SITE
+        config = json.loads((site / 'site/settings.json').read_text(encoding='utf-8'))
+        dates = json.loads((site / 'site/post-dates.json').read_text(encoding='utf-8'))
+        groups = {}
+        created_ids = set()
+        for order, group in enumerate(config['categories']):
+            category, created = Category.objects.get_or_create(public_id=group['id'], defaults={
+                'name': group['label'], 'source_folder': group['folder'],
+                'description': group.get('description', ''), 'glyph': group.get('glyph', '◇'),
+                'pdf_only': group.get('pdf', False), 'index': (len(config['categories']) - order) * 10,
+            })
+            groups[group['id']] = category
+            if created:
+                created_ids.add(group['id'])
+        for group in config['categories']:
+            if group.get('parent') and group['id'] in created_ids:
+                category = groups[group['id']]
+                category.parent_category = groups[group['parent']]
+                category.save(update_fields=['parent_category'])
+
+        count = 0
+        source = site / 'site/content'
+        for category in groups.values():
+            if category.pdf_only:
+                continue
+            for file in (source / category.source_folder).rglob('*.md'):
+                relative = file.relative_to(source).as_posix()
+                title, body = parse_post(file)
+                modified = datetime.fromisoformat(dates[relative]) if relative in dates else timezone.now()
+                if timezone.is_naive(modified):
+                    modified = timezone.make_aware(modified)
+                _, created = Article.objects.get_or_create(source_path=relative, defaults={
+                    'title': title, 'body': body, 'source_digest': digest(title, body),
+                    'category': category, 'author': author, 'status': 'p', 'comment_status': 'c',
+                    'pub_time': modified, 'last_modify_time': modified,
+                })
+                count += int(created)
+
+        about = (site / ABOUT_PATH).read_text(encoding='utf-8-sig')
+        category = next(category for category in groups.values() if not category.pdf_only)
+        Article.objects.get_or_create(source_path=ABOUT_PATH, defaults={
+            'title': '关于我', 'body': about, 'source_digest': digest('关于我', about),
+            'category': category, 'author': author, 'status': 'p', 'comment_status': 'c', 'type': 'p',
+        })
+        sequence = ((Links.objects.order_by('-sequence').values_list('sequence', flat=True).first() or 0) // 10 + 1) * 10
+        for friend in config['friendLinks']:
+            _, created = Links.objects.get_or_create(name=friend['name'], defaults={
+                'link': friend['url'], 'description': friend.get('description', ''), 'sequence': sequence,
+            })
+            sequence += int(created) * 10
+        self.stdout.write(self.style.SUCCESS(f'新增导入 {count} 篇 Markdown；另有独立页面「关于我」。'))

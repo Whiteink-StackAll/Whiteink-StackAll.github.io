@@ -1,0 +1,108 @@
+/* Editorial skin for the White Ink Django templates. */
+:root {
+  --bg:#f3f5f3; --paper:#fff; --ink:#202b28; --muted:#525f5b;
+  --line:#dce4df; --accent:#27625a; --soft:#e6efeb; --code:#eef3f0;
+  --radius:14px;
+}
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme]) {
+    --bg:#101917; --paper:#162320; --ink:#ebf0eb; --muted:#acbeb7;
+    --line:#30453f; --accent:#a8dfc8; --soft:#203831; --code:#13201c;
+  }
+}
+:root[data-theme=dark] {
+  --bg:#101917; --paper:#162320; --ink:#ebf0eb; --muted:#acbeb7;
+  --line:#30453f; --accent:#a8dfc8; --soft:#203831; --code:#13201c;
+}
+body {background:var(--bg)}
+.wrap {width:min(1160px,calc(100% - 72px))}
+.site-header {background:var(--paper)}
+.header-inner {min-height:68px;gap:35px}
+.brand {font-size:1.09rem;letter-spacing:.05em}
+.brand-dot {color:var(--accent);font-size:1.22em}
+.brand-avatar {border-radius:50%;box-shadow:none}
+.site-header nav a {border-radius:7px}
+.search,.theme {border-radius:8px}
+.search-panel {border-radius:12px}
+.hero {
+  min-height:clamp(300px,36vw,426px);
+  margin-top:26px;
+  border:0;
+  border-radius:16px;
+  box-shadow:0 14px 32px #0c282019;
+  background:#182723;
+}
+.hero-gallery::after {
+  background:linear-gradient(90deg,#0b211cf0 0%,#0a1f1bad 36%,#0b211730 70%,#101f1929),
+             linear-gradient(0deg,#0717136e,transparent 54%);
+}
+.hero-copy {padding:48px clamp(27px,7vw,84px)}
+.hero .hero-kicker {color:#d7ead8;font-size:.89rem;letter-spacing:.20em}
+.hero-kicker::before {width:23px;background:#a8dac5}
+.hero h1 {font-size:clamp(3.7rem,8.8vw,7.1rem);letter-spacing:-.058em}
+.hero h1 span,.hero h1:hover {color:#c6e9ce}
+.hero p {color:#e5eee6}
+.hero-controls {background:#101f1bbd;border-color:#b3d7bf6b;border-radius:10px}
+.hero-controls button {border-radius:6px}
+.home-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(230px,280px);
+  gap:24px;
+  align-items:start;
+  margin-top:37px;
+}
+.home-notes {min-width:0}
+.home-topics {
+  padding:19px 19px 14px;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  background:var(--paper);
+}
+.home-topics h2 {font-size:1.05rem;margin:0 0 11px}
+.home-topic-link {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  gap:9px;
+  align-items:center;
+  padding:10px 3px;
+  color:var(--ink);
+  font-weight:600;
+  text-decoration:none;
+}
+.home-topic-link+.home-topic-link {border-top:1px solid var(--line)}
+.home-topic-link:hover {color:var(--accent)}
+.home-topic-link .glyph {width:26px;height:26px;border-radius:7px;background:var(--soft);color:var(--accent);font-size:.94rem}
+.home-topic-link small {color:var(--muted);font-weight:400}
+#latest .entries {grid-template-columns:minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);overflow:hidden}
+#latest .entry {border:0;border-radius:0;box-shadow:none}
+#latest .entry+.entry {border-top:1px solid var(--line)}
+#latest .entry:first-child {border-inline-start:3px solid var(--accent)}
+#latest .entry a {min-height:71px;padding:14px 17px}
+#latest .entry:first-child strong {font-size:1.08rem}
+.page-title {margin-bottom:26px;padding:3px 0 14px;border-bottom:1px solid var(--line)}
+.page-title h1,.article-head h1 {letter-spacing:-.045em}
+.topic-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+.category-box .topic-card {background:var(--paper)}
+.topic-card .glyph {background:var(--soft);color:var(--accent)}
+.empty-note {color:var(--muted)}
+.toc {border-radius:var(--radius)}
+.prose {line-height:1.84}
+.prose h2 {border-bottom:1px solid var(--line);padding-bottom:.42em}
+.about-prose h2 {padding-bottom:.45em}
+@media(max-width:790px) {
+  .wrap {width:calc(100% - 36px)}
+  .header-inner {gap:17px}
+  .home-grid {grid-template-columns:minmax(0,1fr)}
+  .hero {min-height:322px}
+  .topic-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px) {
+  .wrap {width:calc(100% - 28px)}
+  .header-inner {min-height:94px;gap:7px 9px}
+  .hero {min-height:300px;margin-top:16px;border-radius:13px}
+  .hero-copy {padding:33px 21px 63px}
+  .hero h1 {font-size:clamp(3.1rem,12vw,4.3rem)}
+  .hero-controls {bottom:12px;right:12px}
+  .home-grid {margin-top:25px;gap:14px}
+  .topic-grid {grid-template-columns:minmax(0,1fr)}
+}
