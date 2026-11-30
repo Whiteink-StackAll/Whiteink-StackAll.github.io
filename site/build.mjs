@@ -142,7 +142,7 @@ player.search = new URLSearchParams({ type: '0', id: settings.music.playlistId, 
 const music = '<details id="site-music" class="music" data-embed="' + esc(player.href) + '"><summary>♫ 网易云音乐</summary><div class="music-panel"><div class="music-embed"></div><a href="' + esc(playlist.href) + '" target="_blank" rel="noopener noreferrer">在网易云音乐打开歌单</a></div></details>';
 const navigation = [
   ['home', '/', '首页'], ['categories', '/archives/', '分类'],
-  ['about', '/about/', '关于我'], ['friends', '/friends/', '友链'],
+  ['friends', '/friends/', '友链'],
 ];
 function frame(title, main, options = {}) {
   const description = options.description || 'White Ink 的算法竞赛、计算机学习与技术笔记。';
@@ -162,7 +162,7 @@ ${options.search ? '<script type="module" src="/ink/search-page.mjs"></script>' 
 </head><body>
 <a class="skip" href="#main">跳到正文</a>
 <header class="site-header"><div class="wrap header-inner">
-<div class="brand-group"><a class="avatar-link" href="/about/" aria-label="关于我"><img class="brand-avatar" src="/ink/avatar.jpg" alt="" width="34" height="34"></a><a class="brand" href="/">White Ink</a></div>
+<a class="brand" href="/about/" aria-label="White Ink · 关于我"${options.active === 'about' ? ' aria-current="page"' : ''}><img class="brand-avatar" src="/ink/avatar.jpg" alt="" width="34" height="34">White Ink</a>
 <nav aria-label="主导航">${navigation.map(([id, href, label]) => '<a href="' + href + '"' + (options.active === id ? ' aria-current="page"' : '') + '>' + label + '</a>').join('')}</nav>
 <div class="header-tools">${search}<button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button></div>
 </div></header>
