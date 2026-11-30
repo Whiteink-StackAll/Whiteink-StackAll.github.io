@@ -120,7 +120,7 @@ function frame(title, main, options = {}) {
 <meta name="description" content="${esc(description)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
 <meta property="og:image" content="${origin}/ink/cover.webp">
-<link rel="icon" type="image/png" href="/ink/mark.png">
+<link rel="icon" type="image/x-icon" href="/favicon.ico?v=avatar">
 <script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <link rel="stylesheet" href="/ink/style.css">
 ${options.article ? '<link rel="stylesheet" href="/ink/katex.min.css">' : ''}
