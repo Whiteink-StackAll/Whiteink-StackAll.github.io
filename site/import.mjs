@@ -4,6 +4,8 @@ import path from 'node:path';
 const workspace = process.argv[2];
 if (!workspace) throw new Error('用法：npm run import -- <博文工作区>');
 const groups = ['算法竞赛', '计算机知识学习', 'Navigation', '旧博客PDF'];
+const datesPath = 'site/post-dates.json';
+const dates = JSON.parse(fs.readFileSync(datesPath, 'utf8'));
 const imports = { markdown: 0, pdf: 0, images: 0 };
 for (const group of groups) {
   const from = path.join(workspace, group);
@@ -16,6 +18,7 @@ for (const group of groups) {
     let target;
     if (extension === '.md') {
       target = path.join('site/content', relative);
+      dates[relative.replaceAll('\\', '/')] = fs.statSync(file).mtime.toISOString();
       imports.markdown++;
     } else if (extension === '.pdf' || ['.png', '.jpg', '.jpeg', '.webp', '.gif'].includes(extension)) {
       target = path.join('media', relative);
@@ -27,4 +30,5 @@ for (const group of groups) {
     }
   }
 }
+fs.writeFileSync(datesPath, JSON.stringify(dates, null, 2) + '\n');
 console.log(imports);

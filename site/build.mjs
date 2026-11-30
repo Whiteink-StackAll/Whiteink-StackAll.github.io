@@ -1,11 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import MarkdownIt from 'markdown-it';
+import { cjkFriendly } from '@mdit/plugin-cjk-friendly';
+import { searchablePdf } from './pdf-search.mjs';
 import { katex } from '@mdit/plugin-katex';
 import hljs from 'highlight.js';
 import { load } from 'cheerio';
 
-function build() {
+async function build() {
 const groups = [
   { id: 'algorithms', folder: '算法竞赛', label: '算法竞赛', glyph: '⌘', description: '算法笔记、数据结构、竞赛题解与套题练习。' },
   { id: 'computing', folder: '计算机知识学习', label: '计算机知识', glyph: '⌗', description: '计算机基础、工程实践和开源学习随记。' },
@@ -13,12 +15,15 @@ const groups = [
   { id: 'cnblogs', folder: '旧博客PDF', label: '旧博客归档', glyph: '▤', description: '从博客园保存的原始 PDF，可在线阅读和下载。', pdf: true },
 ];
 const github = 'https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io';
+const settings = JSON.parse(fs.readFileSync('site/settings.json', 'utf8'));
+const dates = JSON.parse(fs.readFileSync('site/post-dates.json', 'utf8'));
 const origin = 'https://whiteink-stackall.github.io';
 const esc = MarkdownIt().utils.escapeHtml;
 const encode = value => value.split('/').map(encodeURIComponent).join('/');
 const topic = group => '/topics/' + group.id + '/';
 const media = relative => '/media/' + encode(relative);
 const disk = value => value.replaceAll('\\', '/');
+const formatDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' });
 const sortText = (a, b) => a.localeCompare(b, 'zh-Hans', { numeric: true });
 const list = folder => fs.readdirSync(folder, { recursive: true, withFileTypes: true })
   .filter(item => item.isFile()).map(item => disk(path.join(item.parentPath, item.name))).sort(sortText);
@@ -31,7 +36,7 @@ const md = MarkdownIt({
     }
     return '<pre class="hljs"><code>' + esc(code) + '</code></pre>';
   }
-}).use(katex, { allowInlineWithSpace: true, strict: 'ignore', throwOnError: false });
+}).use(cjkFriendly).use(katex, { allowInlineWithSpace: true, strict: 'ignore', throwOnError: false });
 
 md.core.ruler.after('inline', 'bitwise_and', state => {
   for (const token of state.tokens) {
@@ -57,7 +62,10 @@ for (const group of groups.filter(group => group.folder)) {
       url: '/posts/' + group.id + '/' + encode(stem.replace(/ - White_ink - 博客园$/, '')) + '/',
       pdf: fs.existsSync('media/' + attachment) ? media(attachment) : '',
     };
-    if (!group.pdf) {
+    if (group.pdf) {
+      entry.pdfFile = file;
+    } else {
+      entry.modified = dates[entry.relative] || '';
       entry.markdown = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
       const titleHeading = /^#\s+(.+?)\s*\r?\n/.exec(entry.markdown);
       if (titleHeading) {
@@ -106,11 +114,36 @@ for (const entry of entries) {
     .find(text => text.length > 6 && !/^https?:\/\/\S+$/.test(text));
   entry.summary = description ? description.slice(0, 100) + (description.length > 100 ? '…' : '') : '';
 }
+for (const entry of entries) {
+  if (entry.pdfFile) {
+    try {
+      entry.body = await searchablePdf(entry.pdfFile);
+    } catch {
+      console.warn('PDF 正文无法提取：' + entry.relative);
+      entry.body = '';
+    }
+  } else {
+    const $ = load(entry.html, null, false);
+    $('.katex, .katex-error').remove();
+    entry.body = $.root().text();
+  }
+  entry.body = entry.body.replace(/\s+/g, ' ').trim();
+}
 if (unresolved.length) throw new Error('无法解析文章中的本地资源：\n' + unresolved.join('\n'));
 const unique = new Set(entries.map(entry => entry.url));
 if (unique.size !== entries.length) throw new Error('文章路径冲突');
 
-const search = '<form class="search" action="/archives/" role="search"><input type="search" name="q" aria-label="搜索文章" placeholder="搜索文章"><button aria-label="提交搜索">⌕</button></form>';
+const search = '<form class="search" action="/search/" role="search"><input type="search" name="q" maxlength="100" aria-label="搜索文章" placeholder="搜索文章"><button aria-label="提交搜索">⌕</button></form>';
+const playlist = new URL('https://music.163.com/playlist');
+if (!/^\d+$/.test(settings.music.playlistId)) throw new Error('网易云歌单 ID 必须为数字');
+playlist.searchParams.set('id', settings.music.playlistId);
+const player = new URL('https://music.163.com/outchain/player');
+player.search = new URLSearchParams({ type: '0', id: settings.music.playlistId, auto: '0', height: '240' });
+const music = '<details id="site-music" class="music" data-embed="' + esc(player.href) + '"><summary>♫ 网易云音乐</summary><div class="music-panel"><div class="music-embed"></div><a href="' + esc(playlist.href) + '" target="_blank" rel="noopener noreferrer">在网易云音乐打开歌单</a></div></details>';
+const navigation = [
+  ['home', '/', '首页'], ['categories', '/archives/', '分类'],
+  ['about', '/about/', '关于我'], ['friends', '/friends/', '友链'],
+];
 function frame(title, main, options = {}) {
   const description = options.description || 'White Ink 的算法竞赛、计算机学习与技术笔记。';
   return `<!doctype html>
@@ -125,19 +158,21 @@ function frame(title, main, options = {}) {
 <link rel="stylesheet" href="/ink/style.css">
 ${options.article ? '<link rel="stylesheet" href="/ink/katex.min.css">' : ''}
 <script src="/ink/site.js" defer></script>
+${options.search ? '<script type="module" src="/ink/search-page.mjs"></script>' : ''}
 </head><body>
 <a class="skip" href="#main">跳到正文</a>
 <header class="site-header"><div class="wrap header-inner">
 <a class="brand" href="/"><img class="brand-avatar" src="/ink/avatar.jpg" alt="" width="34" height="34">White Ink</a>
-<nav aria-label="主导航"><a href="/"${options.active === 'home' ? ' aria-current="page"' : ''}>首页</a><a href="/#topics">分类</a><a href="/archives/"${options.active === 'archive' ? ' aria-current="page"' : ''}>归档</a></nav>
+<nav aria-label="主导航">${navigation.map(([id, href, label]) => '<a href="' + href + '"' + (options.active === id ? ' aria-current="page"' : '') + '>' + label + '</a>').join('')}</nav>
 <div class="header-tools">${search}<button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button></div>
 </div></header>
 <main id="main" tabindex="-1">${main}</main>
 <footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a href="${github}">GitHub 仓库</a></div></footer>
+${music}
 </body></html>`;
 }
 function rows(items) {
-  return items.map(entry => `<li class="entry" data-search="${esc([entry.title, entry.summary, entry.group.label, entry.subgroup || ''].join(' '))}"><a href="${entry.url}"><div><strong>${esc(entry.title)}</strong>${entry.summary ? `<span class="summary">${esc(entry.summary)}</span>` : ''}</div><span class="entry-type">${entry.group.pdf ? 'PDF' : (entry.date || '文章')}</span></a></li>`).join('\n');
+  return items.map(entry => `<li class="entry"><a href="${entry.url}"><div><strong>${esc(entry.title)}</strong>${entry.summary ? `<span class="summary">${esc(entry.summary)}</span>` : ''}</div><span class="entry-type">${entry.group.pdf ? 'PDF' : (entry.modified ? formatDate.format(new Date(entry.modified)) : '文章')}</span></a></li>`).join('\n');
 }
 function listSection(id, title, items) {
   return `<section class="listing" id="${id}"><div class="section-head"><h2>${esc(title)}</h2><span>${items.length} 篇</span></div><ul class="entries">${rows(items)}</ul></section>`;
@@ -150,20 +185,47 @@ function write(url, html) {
 }
 
 const cards = groups.filter(group => group.folder).map(group => `<a class="topic-card ${group.id}" href="${topic(group)}"><span class="glyph" aria-hidden="true">${group.glyph}</span><h3>${group.label}</h3><p>${group.description}</p><span class="card-count">${entries.filter(entry => entry.group === group).length} 篇</span></a>`).join('');
-const featuredTitles = ['扫描线', '线段树', '开源学习随记', '导航框架与技术栈'];
-const featured = featuredTitles.map(title => entries.find(entry => entry.relative?.split('/').at(-1) === title + '.md')).filter(Boolean);
+
+const latest = entries.filter(entry => !entry.group.pdf)
+  .sort((a, b) => (Date.parse(b.modified) || 0) - (Date.parse(a.modified) || 0) || sortText(a.title, b.title))
+  .slice(0, 5);
 write('/', frame('White Ink', `
 <section class="hero wrap"><div class="hero-copy"><p class="hero-kicker">WHITE INK / 技术博客</p><h1>White Ink<span>.</span></h1><p>算法竞赛、计算机学习与技术笔记。</p><a class="primary" href="/archives/">浏览全部文章</a></div></section>
-<section id="topics" class="wrap section"><div class="section-head"><h2>按主题浏览</h2></div><div class="topic-grid">${cards}</div></section>
-<div class="wrap section">${listSection('selected', '精选笔记', featured)}</div>`, { active: 'home' }));
+<div class="wrap section">${listSection('latest', '最新笔记', latest)}</div>`, { active: 'home' }));
 
 const archive = `<div class="wrap page">
-<div class="page-title"><h1>文章归档</h1><p>共 ${entries.length} 篇文章</p></div>
-<div class="chips">${groups.map(group => `<a href="${topic(group)}">${group.label}</a>`).join('')}</div>
-<p class="search-status" role="status" hidden></p>
-<div id="archive-results">${groups.map(group => listSection(group.id, group.label, entries.filter(entry => entry.group === group))).join('')}</div>
+<div class="page-title"><h1>文章分类</h1><p>共 ${entries.length} 篇文章</p></div>
+<section class="category-box" id="topics"><div class="section-head"><h2>选择分类</h2><a href="#all-articles">全部文章</a></div><div class="topic-grid">${cards}</div></section>
+<div id="all-articles"><div class="section-head"><h2>全部文章</h2></div>${groups.map(group => listSection(group.id, group.label, entries.filter(entry => entry.group === group))).join('')}</div>
 </div>`;
-write('/archives/', frame('文章归档', archive, { active: 'archive' }));
+write('/archives/', frame('文章分类', archive, { active: 'categories' }));
+
+write('/search/', frame('搜索', `<div class="wrap page">
+<div class="page-title"><h1>搜索文章</h1></div>
+<form class="search-page-form" action="/search/" role="search"><label for="article-query">搜索关键词</label>
+<div class="search-controls"><input id="article-query" type="search" name="q" maxlength="100" placeholder="例如：线段、状态转移" required>
+<button class="primary" type="submit">站内搜索</button><button class="secondary" type="submit" formaction="https://www.bing.com/search">Bing 搜索</button></div></form>
+<p id="search-status" class="search-status" role="status">输入文章标题、正文片段或分类关键词。</p>
+<noscript>站内搜索需要启用 JavaScript。<a href="/archives/">浏览全部文章</a></noscript>
+<ul id="search-results" class="entries" hidden></ul>
+</div>`, { search: true }));
+
+write('/about/', frame('关于我', `<div class="wrap page">
+<div class="page-title"><h1>关于我</h1></div>
+<section class="profile article"><img src="/ink/avatar.jpg" alt="White Ink 的头像" width="104" height="104"><div>
+<h2>White Ink</h2><p>我在这里记录算法竞赛、计算机学习与技术笔记，整理做过的题、学到的工程知识和导航相关资料。</p>
+<div class="profile-links"><a class="primary" href="https://github.com/Whiteink-StackAll">GitHub 个人主页</a><a href="/archives/">浏览文章</a></div>
+</div></section></div>`, { active: 'about' }));
+
+const friends = settings.friendLinks.map(link => {
+  const url = new URL(link.url);
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error('友链必须是 HTTP 或 HTTPS 地址');
+  return `<li class="topic-card"><a href="${esc(url.href)}">${esc(link.name)}</a>${link.description ? '<p>' + esc(link.description) + '</p>' : ''}</li>`;
+}).join('');
+write('/friends/', frame('友链', `<div class="wrap page">
+<div class="page-title"><h1>友链</h1></div>
+${friends ? '<ul class="friend-grid">' + friends + '</ul>' : '<p class="category-box">暂无友链。</p>'}</div>`, { active: 'friends' }));
+
 for (const group of groups) {
   const matches = entries.filter(entry => entry.group === group);
   const sections = new Map();
@@ -173,7 +235,7 @@ for (const group of groups) {
     sections.get(section).push(entry);
   }
   const content = [...sections].map(([title, items], index) => listSection('list-' + index, title, items)).join('');
-  write(topic(group), frame(group.label, `<div class="wrap page"><div class="page-title"><a href="/#topics">全部分类</a><h1>${group.label}</h1><p>${group.description}</p></div>${content}</div>`));
+  write(topic(group), frame(group.label, `<div class="wrap page"><div class="page-title"><a href="/archives/#topics">全部分类</a><h1>${group.label}</h1><p>${group.description}</p></div>${content}</div>`, { active: 'categories' }));
 }
 
 for (const entry of entries) {
@@ -188,8 +250,16 @@ ${entry.group.pdf ? `<iframe class="pdf-frame" title="${esc(entry.title)} PDF" s
 </article>${toc}</div></div>`;
   write(entry.url, frame(entry.title, article, { article: !entry.group.pdf, description: entry.summary }));
 }
-write('/404.html', frame('页面未找到', '<div class="wrap page"><div class="page-title"><h1>页面未找到</h1><a href="/archives/">前往文章归档</a></div></div>'));
+write('/404.html', frame('页面未找到', '<div class="wrap page"><div class="page-title"><h1>页面未找到</h1><a href="/archives/">浏览文章分类</a></div></div>'));
 
+fs.writeFileSync('ink/search-index.json', JSON.stringify(entries.map(entry => ({
+  title: entry.title, url: entry.url, category: entry.group.label, summary: entry.summary,
+  headings: [entry.subgroup, ...entry.headings.map(heading => heading.text)].filter(Boolean).join(' '),
+  body: entry.body
+}))) + '\n');
+fs.mkdirSync('ink/vendor', { recursive: true });
+fs.copyFileSync('node_modules/fuse.js/dist/fuse.mjs', 'ink/vendor/fuse.mjs');
+fs.copyFileSync('node_modules/fuse.js/LICENSE', 'ink/vendor/Fuse-LICENSE');
 fs.copyFileSync('node_modules/katex/dist/katex.min.css', 'ink/katex.min.css');
 const fonts = fs.readFileSync('ink/katex.min.css', 'utf8').replace(/,url\(fonts\/[^)]+\.(?:woff|ttf)\) format\("[^"]+"\)/g, '');
 fs.writeFileSync('ink/katex.min.css', fonts);
@@ -200,4 +270,4 @@ for (const font of fs.readdirSync('node_modules/katex/dist/fonts').filter(name =
 fs.copyFileSync('node_modules/katex/LICENSE', 'ink/KaTeX-LICENSE');
 console.log('Built ' + entries.length + ' entries');
 }
-build();
+await build();

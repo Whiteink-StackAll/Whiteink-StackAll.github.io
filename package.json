@@ -15,11 +15,14 @@
   },
   "homepage": "https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io#readme",
   "dependencies": {
+    "@mdit/plugin-cjk-friendly": "1.0.0",
     "@mdit/plugin-katex": "1.2.1",
     "cheerio": "1.2.0",
+    "fuse.js": "7.5.0",
     "highlight.js": "11.12.0",
     "katex": "0.19.1",
-    "markdown-it": "15.0.3"
+    "markdown-it": "15.0.3",
+    "pdfjs-dist": "6.5.438"
   },
   "private": true
 }
