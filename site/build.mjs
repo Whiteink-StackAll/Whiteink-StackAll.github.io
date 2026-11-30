@@ -11,7 +11,6 @@ const groups = [
   { id: 'computing', folder: '计算机知识学习', label: '计算机知识', glyph: '⌗', description: '计算机基础、工程实践和开源学习随记。' },
   { id: 'navigation', folder: 'Navigation', label: 'Navigation', glyph: '◇', description: '导航框架、技术栈和相关资料。' },
   { id: 'cnblogs', folder: '旧博客PDF', label: '旧博客归档', glyph: '▤', description: '从博客园保存的原始 PDF，可在线阅读和下载。', pdf: true },
-  { id: 'legacy', label: '建站记录', glyph: '✦', description: '本站最初发布的文章。' }
 ];
 const github = 'https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io';
 const origin = 'https://whiteink-stackall.github.io';
@@ -68,9 +67,6 @@ for (const group of groups.filter(group => group.folder)) {
     }
     entries.push(entry);
   }
-}
-for (const info of JSON.parse(fs.readFileSync('site/legacy.json', 'utf8'))) {
-  entries.push({ ...info, group: groups.at(-1) });
 }
 const byRelative = new Map(entries.filter(entry => entry.relative).map(entry => [entry.relative, entry]));
 const unresolved = [];
@@ -132,7 +128,7 @@ ${options.article ? '<link rel="stylesheet" href="/ink/katex.min.css">' : ''}
 </head><body>
 <a class="skip" href="#main">跳到正文</a>
 <header class="site-header"><div class="wrap header-inner">
-<a class="brand" href="/"><img src="/ink/mark.png" alt="" width="34" height="34">White Ink</a>
+<a class="brand" href="/"><img class="brand-avatar" src="/ink/avatar.jpg" alt="" width="34" height="34">White Ink</a>
 <nav aria-label="主导航"><a href="/"${options.active === 'home' ? ' aria-current="page"' : ''}>首页</a><a href="/#topics">分类</a><a href="/archives/"${options.active === 'archive' ? ' aria-current="page"' : ''}>归档</a></nav>
 <div class="header-tools">${search}<button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button></div>
 </div></header>
@@ -157,22 +153,17 @@ const cards = groups.filter(group => group.folder).map(group => `<a class="topic
 const featuredTitles = ['扫描线', '线段树', '开源学习随记', '导航框架与技术栈'];
 const featured = featuredTitles.map(title => entries.find(entry => entry.relative?.split('/').at(-1) === title + '.md')).filter(Boolean);
 write('/', frame('White Ink', `
-<section class="hero wrap"><div class="hero-copy"><p class="hero-kicker">WHITE INK / 技术博客</p><h1>White Ink<span>.</span></h1><p>算法竞赛、计算机学习与技术笔记。</p><a class="primary" href="/archives/">浏览全部文章</a></div></section>
+<section class="hero wrap"><div class="hero-copy"><p class="hero-kicker">WHITE INK / 技术博客</p><h1>White Ink<span>.</span></h1><p>算法竞赛、计算机学习与技术笔记。</p><a class="primary" href="/archives/">浏览全部文章</a></div><img class="hero-avatar" src="/ink/avatar.jpg" alt="White Ink 的头像" width="116" height="116"></section>
 <section id="topics" class="wrap section"><div class="section-head"><h2>按主题浏览</h2></div><div class="topic-grid">${cards}</div></section>
 <div class="wrap section">${listSection('selected', '精选笔记', featured)}</div>`, { active: 'home' }));
 
-const archiveOrder = [groups[0], groups[1], groups[2], groups[3], groups[4]];
 const archive = `<div class="wrap page">
 <div class="page-title"><h1>文章归档</h1><p>共 ${entries.length} 篇文章</p></div>
-<div class="chips">${archiveOrder.map(group => `<a href="${topic(group)}">${group.label}</a>`).join('')}</div>
+<div class="chips">${groups.map(group => `<a href="${topic(group)}">${group.label}</a>`).join('')}</div>
 <p class="search-status" role="status" hidden></p>
-<div id="archive-results">${archiveOrder.map(group => listSection(group.id, group.label, entries.filter(entry => entry.group === group))).join('')}</div>
+<div id="archive-results">${groups.map(group => listSection(group.id, group.label, entries.filter(entry => entry.group === group))).join('')}</div>
 </div>`;
 write('/archives/', frame('文章归档', archive, { active: 'archive' }));
-for (const url of ['/archives/2025/', '/archives/2025/06/']) {
-  write(url, frame('2025 年 6 月归档', '<div class="wrap page"><div class="page-title"><h1>2025 年 6 月归档</h1><a href="/archives/">全部归档</a></div>' + listSection('legacy', '建站记录', entries.filter(entry => entry.date)) + '</div>'));
-}
-
 for (const group of groups) {
   const matches = entries.filter(entry => entry.group === group);
   const sections = new Map();
