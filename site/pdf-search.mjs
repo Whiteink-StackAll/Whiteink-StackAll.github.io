@@ -24,7 +24,9 @@ export async function searchablePdf(file) {
       pages.push(text.items.map(item => 'str' in item ? item.str + (item.hasEOL ? ' ' : '') : '').join(''));
       page.cleanup();
     }
-    return pages.join(' ');
+    const content = pages.join(' ').normalize('NFKC');
+    // Exported blog PDFs include adjacent-post links in their footer.
+    return content.split(/(?:微信分享\s*)*[«»]\s*(?:上一篇|下一篇)\s*[:：]/u, 1)[0];
   } finally {
     await job.destroy();
   }
