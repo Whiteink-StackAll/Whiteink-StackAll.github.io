@@ -165,7 +165,7 @@ function frame(title, main, options = {}) {
 <meta property="og:image" content="${origin}/ink/cover.webp">
 <link rel="icon" type="image/x-icon" href="/favicon.ico?v=avatar">
 <script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
-<link rel="stylesheet" href="/ink/style.css?v=search-dropdown">${options.active === 'about' ? '\n<link rel="stylesheet" href="/ink/about.css">' : ''}
+<link rel="stylesheet" href="/ink/style.css?v=search-dropdown">${options.active === 'about' ? '\n<link rel="stylesheet" href="/ink/about.css?v=profile-links">' : ''}
 ${options.article ? '<link rel="stylesheet" href="/ink/katex.min.css">' : ''}
 <script src="/ink/site.js" defer></script>
 <script src="/ink/effects.js" defer></script>
@@ -242,7 +242,7 @@ tagline.remove();
 about('h3').filter((_, heading) => about(heading).text() === '平台账号').next('ul').addClass('about-platforms');
 const contactLinks = [
   ['GitHub', about('a[href^="https://github.com/"]').first().attr('href')],
-  ['Email', about('a[href^="mailto:"]').first().attr('href')],
+  ['BiliBili', 'https://space.bilibili.com/95964272'],
 ].filter(([, href]) => href);
 const aboutDescription = about('blockquote').first().text().trim();
 write('/about/', frame('关于我', `<div class="wrap about-layout">

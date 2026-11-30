@@ -40,8 +40,8 @@
 .about-stats a{display:grid;gap:1px;color:var(--muted);font-size:.82rem;text-decoration:none}
 .about-stats a+a{border-inline-start:1px solid var(--line)}
 .about-stats strong{font-size:1.25rem;color:var(--ink);font-variant-numeric:tabular-nums}
-.about-profile-links{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
-.about-profile-links a{padding:5px 10px;border-radius:8px;background:var(--soft);font-size:.85rem;font-weight:650;text-decoration:none}
+.about-profile-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.about-profile-links a{display:grid;place-items:center;min-height:40px;padding:6px 8px;border-radius:8px;background:var(--soft);font-size:.85rem;font-weight:650;text-decoration:none}
 .about-profile-links a:hover,.about-stats a:hover{color:var(--accent);text-decoration:underline}
 .about-content{min-width:0;padding:clamp(22px,4vw,52px)}
 .about-content h1{margin:0 0 23px;font-size:clamp(1.9rem,4vw,3rem);line-height:1.16;letter-spacing:-.04em}
