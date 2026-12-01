@@ -1,8 +1,6 @@
-import json
-
 from django import forms
-from django.conf import settings
 
+from .folder_sections import folder_groups, folder_sections, section_label
 from .models import Article, Category, PinnedPost
 from .publishing import source_section
 
@@ -27,27 +25,20 @@ class ArticleForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if 'category_section' not in self.fields:
+        if 'category' not in self.fields or 'category_section' not in self.fields:
             return
-        config = json.loads((settings.SITE / 'site/settings.json').read_text(encoding='utf-8'))
-        by_id = {group['id']: group for group in config['categories'] if group.get('sectionsFromFolders')}
+        by_id = folder_groups()
         choices = [('', '分类首页')]
         for category in self.fields['category'].queryset.filter(public_id__in=by_id):
-            sections = set()
-            for folder, suffix in [('site/content', '.md'), ('media', '.pdf')]:
-                directory = settings.SITE / folder / category.source_folder
-                for file in directory.rglob('*'):
-                    if file.suffix.lower() == suffix and file.is_file():
-                        parent = file.parent.relative_to(directory)
-                        sections.update('/'.join(parent.parts[:depth]) for depth in range(1, len(parent.parts) + 1))
+            sections = folder_sections(category, by_id[category.public_id])
             if self.instance.category_id == category.pk:
                 current = self.instance.section
                 if current is None:
                     current = source_section(self.instance.source_path, by_id[category.public_id])
                 if current:
-                    sections.add(current)
+                    sections.setdefault(current, {})
                     self.initial['category_section'] = f'{category.pk}:{current}'
-            choices.extend((f'{category.pk}:{section}', section.replace('/', ' / ')) for section in sorted(sections))
+            choices.extend((f'{category.pk}:{path}', section_label(path, sections)) for path in sections)
         self.fields['category_section'].choices = choices
         source = self.instance.source_path
         self.initial['pinned'] = (
@@ -79,3 +70,10 @@ class CategoryForm(forms.ModelForm):
         if parent and self.instance.pk and self.instance.category_set.exists():
             raise forms.ValidationError('请先移走下属分类，再把此分类设为子分类。')
         return parent
+
+
+class FolderSectionForm(forms.Form):
+    path = forms.CharField(widget=forms.HiddenInput)
+    label = forms.CharField(label='显示名称', max_length=120)
+    description = forms.CharField(label='简介', max_length=250, required=False)
+    index = forms.IntegerField(label='排序', min_value=0, max_value=9999)

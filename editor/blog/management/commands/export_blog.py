@@ -47,6 +47,11 @@ class Command(BaseCommand):
                 group['parent'] = parent.public_id
             else:
                 group.pop('parent', None)
+            if category.folder_sections is not None:
+                if category.folder_sections:
+                    group['folderSections'] = category.folder_sections
+                else:
+                    group.pop('folderSections', None)
             new_groups.append(group)
         if not new_groups or previous:
             raise CommandError('请先导入仓库内容与已有分类，再导出。')

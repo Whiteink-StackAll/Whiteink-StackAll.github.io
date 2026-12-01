@@ -9,10 +9,12 @@ from django.http import Http404, HttpResponseNotAllowed, JsonResponse
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
+from django.utils.html import format_html
 from django.utils.timezone import now
 
-from .admin_forms import ArticleCategoryChoice, ArticleForm, CategoryForm
+from .admin_forms import ArticleCategoryChoice, ArticleForm, CategoryForm, FolderSectionForm
 from .folder_import import stage_folder
+from .folder_sections import folder_groups, folder_sections, section_label
 from .models import Article, Category, Links, PinnedPost
 
 admin.site.site_header = '白墨阁 · DjangoBlog'
@@ -139,7 +141,43 @@ class CategoryAdmin(admin.ModelAdmin):
     view_on_site = False
 
     def get_urls(self):
-        return [path('reorder/', self.admin_site.admin_view(self.reorder), name='blog_category_reorder'), *super().get_urls()]
+        return [
+            path('reorder/', self.admin_site.admin_view(self.reorder), name='blog_category_reorder'),
+            path('<int:category_id>/sections/', self.admin_site.admin_view(self.edit_sections), name='blog_category_sections'),
+            *super().get_urls(),
+        ]
+
+    def edit_sections(self, request, category_id):
+        category = self.get_object(request, category_id)
+        if category is None:
+            raise Http404
+        if not self.has_change_permission(request, category):
+            raise PermissionDenied
+        group = folder_groups().get(category.public_id)
+        if group is None:
+            raise Http404
+        sections = folder_sections(category, group)
+        initial = [{'path': path, **fields} for path, fields in sections.items()]
+        formset_class = forms.formset_factory(
+            FolderSectionForm, extra=0, min_num=len(initial), max_num=len(initial),
+            validate_min=True, validate_max=True,
+        )
+        formset = formset_class(request.POST if request.method == 'POST' else None, initial=initial)
+        if request.method == 'POST' and formset.is_valid():
+            submitted = {row['path']: row for row in formset.cleaned_data}
+            if submitted.keys() == sections.keys():
+                metadata = {}
+                for path, row in submitted.items():
+                    if row['label'] != path.rsplit('/', 1)[-1] or row['description'] or row['index']:
+                        metadata[path] = {key: row[key] for key in ('label', 'description', 'index')}
+                Category.objects.filter(pk=category.pk).update(folder_sections=metadata)
+                self.message_user(request, '子分类已保存。导出并构建后，公开站会应用这些设置。')
+                return redirect('admin:blog_category_sections', category_id)
+            self.message_user(request, '目录已变动，请重新打开此页面后保存。', level=messages.ERROR)
+        return TemplateResponse(request, 'admin/blog/category/sections.html', {
+            **self.admin_site.each_context(request), 'title': f'{category.name} · 目录子分类',
+            'opts': self.model._meta, 'category': category, 'formset': formset,
+        })
 
     def reorder(self, request):
         if not self.has_change_permission(request):
@@ -164,11 +202,27 @@ class CategoryAdmin(admin.ModelAdmin):
             'order': ','.join(str(row.pk) for row in categories),
         })
 
-    list_display = ('name', 'public_id', 'source_folder', 'parent_category', 'pdf_only', 'index')
+    list_display = ('name', 'public_id', 'source_folder', 'parent_category', 'directory_subcategories', 'pdf_only', 'index')
     fields = ('name', 'public_id', 'source_folder', 'parent_category', 'description', 'glyph', 'index', 'pdf_only')
 
+    @admin.display(description='目录子分类')
+    def directory_subcategories(self, category):
+        group = folder_groups().get(category.public_id)
+        if not group:
+            return None
+        sections = folder_sections(category, group)
+        if not sections:
+            return None
+        url = reverse('admin:blog_category_sections', args=[category.pk])
+        return format_html('<a href="{}">{}</a>', url, '、'.join(section_label(path, sections) for path in sections))
+
+    def get_fields(self, request, obj=None):
+        if obj and obj.public_id in folder_groups():
+            return (*self.fields, 'directory_subcategories')
+        return self.fields
+
     def get_readonly_fields(self, request, obj=None):
-        return ('public_id', 'source_folder', 'pdf_only') if obj else ()
+        return ('public_id', 'source_folder', 'pdf_only', 'directory_subcategories') if obj else ()
 
     def has_delete_permission(self, request, obj=None):
         return False

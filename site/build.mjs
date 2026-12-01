@@ -200,6 +200,8 @@ for (const entry of entries) {
 }
 const inCategory = (entry, group) => entry.categories.includes(group);
 const folderUrl = (group, segments) => topic(group) + encode(segments.join('/')) + '/';
+const folderMetadata = (group, segments) => group.folderSections?.[segments.join('/')];
+const folderLabel = (group, segments) => folderMetadata(group, segments)?.label ?? segments.at(-1);
 const foldersFor = (entry, group) => group.sectionsFromFolders && entry.category === group && entry.section
   ? entry.section.split('/') : [];
 const childrenOf = group => groups.filter(child => child.parent === group.id);
@@ -271,7 +273,7 @@ page('/friends/', 'friends', '友链', { active: 'friends', friends });
 
 function renderTopic(group, items, segments = []) {
   const folder = segments.at(-1);
-  const title = folder || group.label;
+  const title = folder ? folderLabel(group, segments) : group.label;
   const folders = new Map();
   for (const entry of items) {
     const child = foldersFor(entry, group)[segments.length];
@@ -283,11 +285,12 @@ function renderTopic(group, items, segments = []) {
   const folderCards = folder ? [] : childrenOf(group).map(child => ({
     label: child.label, count: items.filter(entry => inCategory(entry, child)).length, url: topic(child),
   }));
-  for (const name of [...folders.keys()].sort(sortText)) {
+  const rank = name => folderMetadata(group, [...segments, name])?.index ?? 0;
+  for (const name of [...folders.keys()].sort((a, b) => rank(b) - rank(a) || sortText(a, b))) {
     const childItems = folders.get(name);
     const childPath = [...segments, name];
     folderCards.push({
-      label: name, count: childItems.length, url: folderUrl(group, childPath),
+      label: folderLabel(group, childPath), count: childItems.length, url: folderUrl(group, childPath),
       anchor: segments.length === 0 ? 'pdf-archive-' + name : '',
     });
     renderTopic(group, childItems, childPath);
@@ -299,11 +302,12 @@ function renderTopic(group, items, segments = []) {
     if (firstPdf >= 0) list[firstPdf] = { ...list[firstPdf], anchor: 'cnblogs' };
   }
   const crumbs = folder ? [{ label: group.label, url: topic(group) }] : [];
-  for (const [index, label] of segments.slice(0, -1).entries()) {
-    crumbs.push({ label, url: folderUrl(group, segments.slice(0, index + 1)) });
+  for (const [index] of segments.slice(0, -1).entries()) {
+    const parentPath = segments.slice(0, index + 1);
+    crumbs.push({ label: folderLabel(group, parentPath), url: folderUrl(group, parentPath) });
   }
   page(folder ? folderUrl(group, segments) : topic(group), 'topic', title, {
-    active: 'categories', topic_description: folder ? '' : group.description,
+    active: 'categories', topic_description: folder ? folderMetadata(group, segments)?.description ?? '' : group.description,
     folder_crumbs: crumbs, folders: folderCards,
     sections: [...pinnedSection(items), section('articles', '全部文章', list)],
   });
@@ -357,8 +361,9 @@ for (const entry of entries) {
   if (parent) crumbs.push({ url: topic(parent), label: parent.label });
   if (category.label) crumbs.push({ url: groupLocation(category), label: category.label });
   const folders = foldersFor(entry, category);
-  for (const [index, label] of folders.entries()) {
-    crumbs.push({ url: folderUrl(category, folders.slice(0, index + 1)), label });
+  for (const [index] of folders.entries()) {
+    const path = folders.slice(0, index + 1);
+    crumbs.push({ url: folderUrl(category, path), label: folderLabel(category, path) });
   }
   if (entry.section?.split('/')[0] === '套题练习' && !folders.length) crumbs.push({ label: '套题练习' });
   page(entry.url, 'article', entry.title, {
@@ -372,7 +377,12 @@ renderPages(pages);
 fs.writeFileSync('ink/search-index.json', JSON.stringify(entries.map(entry => ({
   title: entry.title, url: entry.url, source: entry.relative, category: [...new Set(entry.categories.flatMap(group =>
     [groupById.get(group.parent)?.label, group.label]).filter(Boolean))].join(' · '), summary: entry.summary,
-  headings: [entry.section, ...entry.headings.map(heading => heading.text)].filter(Boolean).join(' '),
+  headings: [
+    entry.category.sectionsFromFolders && entry.section ? entry.section.split('/').map(
+      (_, index, segments) => folderLabel(entry.category, segments.slice(0, index + 1)),
+    ).join('/') : entry.section,
+    ...entry.headings.map(heading => heading.text),
+  ].filter(Boolean).join(' '),
   body: entry.body
 }))) + '\n');
 fs.mkdirSync('ink/vendor', { recursive: true });

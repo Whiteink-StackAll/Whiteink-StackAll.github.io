@@ -119,6 +119,7 @@ class Category(BaseModel):
     description = models.CharField('分类简介', max_length=250, blank=True)
     glyph = models.CharField('分类图标', max_length=8, default='◇')
     pdf_only = models.BooleanField('PDF 归档分类', default=False)
+    folder_sections = models.JSONField(blank=True, null=True, editable=False)
 
     class Meta:
         ordering = ['-index']
