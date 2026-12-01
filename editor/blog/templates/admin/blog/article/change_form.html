@@ -1,0 +1,24 @@
+{% extends "admin/change_form.html" %}
+{% load static %}
+
+{% block extrahead %}
+  {{ block.super }}
+  {% if folder_import_url %}<script src="{% static 'blog/article-form.js' %}" defer></script>{% endif %}
+{% endblock %}
+
+{% block form_top %}
+  {{ block.super }}
+  {% if folder_import_url %}
+    <fieldset class="module aligned">
+      <div class="form-row">
+        <div><div class="flex-container">
+          <label for="article-folder-button">导入 Markdown</label>
+          <button class="button" id="article-folder-button" type="button" data-url="{{ folder_import_url }}">选择文章文件夹</button>
+          <input type="file" id="article-folder-input" webkitdirectory multiple hidden>
+        </div></div>
+        <div class="help">选择含同名 .md 和 images 文件夹的目录。导入会替换编辑器正文，保存后才会更新文章。</div>
+        <div class="help" id="article-folder-status" role="status"></div>
+      </div>
+    </fieldset>
+  {% endif %}
+{% endblock %}

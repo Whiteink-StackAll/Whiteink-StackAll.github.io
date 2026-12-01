@@ -1,0 +1,147 @@
+import re
+import tempfile
+from pathlib import Path, PurePosixPath
+from shutil import copyfile, rmtree
+from urllib.parse import quote, unquote, urlsplit
+from uuid import uuid4
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
+
+from .publishing import inside, safe_component, split_post
+
+MEDIA_PREFIX = '/media/editor/imports/'
+BUNDLE_REFERENCE = re.compile(re.escape(MEDIA_PREFIX) + r'([0-9a-f]{32})/')
+IMAGE_SUFFIXES = {'.jpg', '.jpeg', '.png', '.gif', '.webp'}
+DESTINATION = r'(<[^>\n]+>|(?:\\[()]|[^()\s]|\([^()\n]*\))+)'
+MARKDOWN_LINK = re.compile(r'(\]\([ \t]*|^[ \t]{0,3}\[[^\]\n]+\]:[ \t]*)' + DESTINATION)
+INLINE_CODE = re.compile(r'(?<!\x60)(\x60+)(?!\x60).*?(?<!\x60)\1(?!\x60)')
+FENCE = re.compile(r'^\s{0,3}(\x60{3,}|~{3,})(.*)$')
+
+
+def valid_image(suffix, header):
+    if suffix in {'.jpg', '.jpeg'}:
+        return header.startswith(b'\xff\xd8\xff')
+    if suffix == '.png':
+        return header.startswith(b'\x89PNG\r\n\x1a\n')
+    if suffix == '.gif':
+        return header.startswith((b'GIF87a', b'GIF89a'))
+    return header.startswith(b'RIFF') and header[8:12] == b'WEBP'
+
+
+def rewrite_image_links(markdown, images, bundle):
+    names = {name.casefold(): name for name in images}
+
+    def replace(match):
+        destination = match[2].strip('<>').replace(r'\(', '(').replace(r'\)', ')')
+        try:
+            url = urlsplit(destination)
+        except ValueError:
+            return match[0]
+        if url.scheme or url.netloc or url.path.startswith('/'):
+            return match[0]
+        name = names.get(PurePosixPath(unquote(url.path)).as_posix().casefold())
+        if not name:
+            return match[0]
+        suffix = destination[len(url.path):]
+        return match[1] + MEDIA_PREFIX + bundle + '/' + quote(name) + suffix
+
+    lines = []
+    fence = None
+    for line in markdown.splitlines(keepends=True):
+        marker = FENCE.match(line)
+        if fence:
+            if marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and not marker[2].strip():
+                fence = None
+        elif marker:
+            fence = marker[1]
+        elif not line.startswith(('    ', '\t')):
+            start = 0
+            parts = []
+            for code in INLINE_CODE.finditer(line):
+                parts.extend((MARKDOWN_LINK.sub(replace, line[start:code.start()]), code[0]))
+                start = code.end()
+            parts.append(MARKDOWN_LINK.sub(replace, line[start:]))
+            line = ''.join(parts)
+        lines.append(line)
+    return ''.join(lines)
+
+
+def stage_folder(paths, uploads, *, is_page=False):
+    if not paths or len(paths) != len(uploads):
+        raise ValidationError('请选择文章文件夹。')
+    entries = {}
+    root = paths[0].split('/')[0]
+    for name, upload in zip(paths, uploads, strict=True):
+        parts = name.split('/')
+        if len(parts) < 2 or parts[0] != root or len(name) > 500 or not all(map(safe_component, parts)):
+            raise ValidationError('请上传一个文件夹，文件名须为有效的相对路径。')
+        key = '/'.join(parts[1:])
+        if key.casefold() in entries:
+            raise ValidationError(f'文件名重复：{key}')
+        entries[key.casefold()] = (key, upload)
+
+    manuscript = entries.get(f'{root}.md'.casefold())
+    if not manuscript:
+        raise ValidationError(f'文件夹根目录需要一个同名 Markdown 文件：{root}.md')
+    if manuscript[1].size > 5 * 1024 * 1024:
+        raise ValidationError('Markdown 文件不能超过 5 MB。')
+    try:
+        markdown = manuscript[1].read().decode('utf-8-sig').replace('\r\n', '\n').replace('\r', '\n')
+    except UnicodeDecodeError as exc:
+        raise ValidationError('请将 Markdown 保存为 UTF-8 编码。') from exc
+    if not markdown.strip():
+        raise ValidationError('Markdown 正文为空。')
+    title, body = (root, markdown) if is_page else split_post(markdown, root)
+    if not body.strip():
+        raise ValidationError('Markdown 只有标题，没有正文。')
+
+    images = {}
+    for key, upload in entries.values():
+        suffix = PurePosixPath(key).suffix.lower()
+        if key.startswith('images/') and suffix in IMAGE_SUFFIXES:
+            if not valid_image(suffix, upload.read(12)):
+                raise ValidationError(f'图片内容与文件格式不符：{key}')
+            upload.seek(0)
+            images[key] = upload
+    if sum(upload.size for upload in images.values()) > 100 * 1024 * 1024:
+        raise ValidationError('图片总大小不能超过 100 MB。')
+    if not images:
+        return {'title': title, 'body': body, 'image_count': 0}
+
+    private = settings.STATE / 'imports'
+    private.mkdir(parents=True, exist_ok=True)
+    bundle = uuid4().hex
+    temporary = Path(tempfile.mkdtemp(dir=private))
+    try:
+        for name, upload in images.items():
+            destination = inside(temporary, name)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            with destination.open('wb') as stream:
+                for chunk in upload.chunks():
+                    stream.write(chunk)
+        temporary.rename(private / bundle)
+    finally:
+        rmtree(temporary, ignore_errors=True)
+    return {'title': title, 'body': rewrite_image_links(body, images, bundle), 'image_count': len(images)}
+
+
+def publish_imported_images(site, markdown):
+    private = settings.STATE / 'imports'
+    public = site / MEDIA_PREFIX.strip('/')
+    for bundle in set(BUNDLE_REFERENCE.findall(markdown)):
+        source = inside(private, bundle)
+        if not source.is_dir():
+            continue  # Already published bundles may have been imported from Git on another computer.
+        for image in source.rglob('*'):
+            if image.is_file():
+                target = inside(public, image.relative_to(private))
+                if not target.exists():
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as stream:
+                        temporary = Path(stream.name)
+                    try:
+                        copyfile(image, temporary)
+                        temporary.replace(target)
+                    finally:
+                        temporary.unlink(missing_ok=True)

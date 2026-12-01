@@ -47,16 +47,20 @@ class Command(BaseCommand):
         count = 0
         source = site / 'site/content'
         folders = [(category.source_folder, category) for category in groups.values() if not category.pdf_only]
+        placements = config.get('postPlacement', {})
         for folder, category in [*folders, (UNCATEGORIZED_FOLDER, None)]:
             for file in (source / folder).rglob('*.md'):
                 relative = file.relative_to(source).as_posix()
+                placement = placements.get(relative)
+                selected_category = groups.get(placement['category']) if placement else category
                 title, body = parse_post(file)
                 modified = datetime.fromisoformat(dates[relative]) if relative in dates else timezone.now()
                 if timezone.is_naive(modified):
                     modified = timezone.make_aware(modified)
                 _, created = Article.objects.get_or_create(source_path=relative, defaults={
                     'title': title, 'body': body, 'source_digest': digest(title, body),
-                    'category': category, 'author': author, 'status': 'p', 'comment_status': 'c',
+                    'category': selected_category, 'section': placement['section'] if placement else None,
+                    'author': author, 'status': 'p', 'comment_status': 'c',
                     'pub_time': modified, 'last_modify_time': modified,
                 })
                 count += int(created)

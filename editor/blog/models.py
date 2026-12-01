@@ -48,6 +48,8 @@ class Article(BaseModel):
     body = MDTextField(_('body'))
     source_path = models.CharField('发布路径', max_length=500, unique=True, blank=True, null=True)
     source_digest = models.CharField(max_length=64, blank=True, editable=False)
+    section = models.CharField(max_length=500, blank=True, null=True)
+    pin_on_publish = models.BooleanField(default=False, editable=False)
     pub_time = models.DateTimeField(
         _('publish time'), blank=False, null=False, default=now)
     status = models.CharField(

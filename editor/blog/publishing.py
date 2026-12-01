@@ -10,9 +10,19 @@ WINDOWS_DEVICE = re.compile(r'(?i)^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)
 
 
 def parse_post(file):
-    text = file.read_text(encoding='utf-8-sig')
+    return split_post(file.read_text(encoding='utf-8-sig'), file.stem)
+
+
+def split_post(text, fallback_title):
     title = TITLE.match(text)
-    return (title.group(1).strip(), text[title.end():]) if title else (file.stem, text)
+    return (title.group(1).strip(), text[title.end():]) if title else (fallback_title, text)
+
+
+def source_section(source, category):
+    if not source or not category.get('sectionsFromFolders'):
+        return ''
+    folder, _, relative = source.partition('/')
+    return relative.rpartition('/')[0] if folder == category['folder'] else ''
 
 
 def digest(title, body):

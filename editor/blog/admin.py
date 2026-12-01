@@ -3,13 +3,16 @@ import json
 from django import forms
 from django.conf import settings
 from django.contrib import admin, messages
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.http import Http404, HttpResponseNotAllowed, JsonResponse
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
-from django.urls import path
+from django.urls import path, reverse
 from django.utils.timezone import now
 
+from .admin_forms import ArticleCategoryChoice, ArticleForm, CategoryForm
+from .folder_import import stage_folder
 from .models import Article, Category, Links, PinnedPost
 
 admin.site.site_header = '白墨阁 · DjangoBlog'
@@ -20,19 +23,57 @@ admin.site.site_url = '/'
 
 @admin.register(Article)
 class ArticleAdmin(admin.ModelAdmin):
+    form = ArticleForm
     view_on_site = False
     list_display = ('title', 'category', 'status', 'last_modify_time')
     list_filter = ('status', 'category', 'type')
     search_fields = ('title', 'body')
     list_select_related = ('category',)
-    fields = ('title', 'category', 'status', 'body', 'source_path')
+    fields = ('title', 'category', 'category_section', 'status', 'pinned', 'body', 'source_path')
     readonly_fields = ('source_path',)
     actions = ('pin_selected', 'unpin_selected')
 
+    def get_urls(self):
+        upload = self.admin_site.admin_view(self.import_folder)
+        return [
+            path('import-folder/', upload, name='blog_article_import_folder_add'),
+            path('<int:article_id>/import-folder/', upload, name='blog_article_import_folder_change'),
+            *super().get_urls(),
+        ]
+
+    def import_folder(self, request, article_id=None):
+        if request.method != 'POST':
+            return HttpResponseNotAllowed(['POST'])
+        article = None
+        if article_id is None:
+            allowed = self.has_add_permission(request)
+        else:
+            article = self.get_object(request, article_id)
+            if article is None:
+                raise Http404
+            allowed = self.has_change_permission(request, article)
+        if not allowed:
+            raise PermissionDenied
+        try:
+            result = stage_folder(
+                request.POST.getlist('paths'), request.FILES.getlist('files'),
+                is_page=bool(article and article.type == 'p'),
+            )
+        except ValidationError as error:
+            return JsonResponse({'error': error.messages[0]}, status=400)
+        return JsonResponse(result)
+
+    def render_change_form(self, request, context, add=False, change=False, form_url='', obj=None):
+        if add or (obj and self.has_change_permission(request, obj)):
+            route = 'admin:blog_article_import_folder_change' if obj else 'admin:blog_article_import_folder_add'
+            context['folder_import_url'] = reverse(route, args=[obj.pk] if obj else [])
+        return super().render_change_form(request, context, add, change, form_url, obj)
+
     @admin.action(permissions=['change'], description='置顶所选已发布文章')
     def pin_selected(self, request, queryset):
-        sources = queryset.filter(status='p', type='a', source_path__isnull=False).values_list('source_path', flat=True)
-        added = 0
+        articles = queryset.filter(status='p', type='a')
+        added = articles.filter(source_path__isnull=True, pin_on_publish=False).update(pin_on_publish=True)
+        sources = articles.exclude(source_path__isnull=True).values_list('source_path', flat=True)
         for source in sources:
             if source:
                 _, created = PinnedPost.objects.get_or_create(source_path=source)
@@ -42,18 +83,32 @@ class ArticleAdmin(admin.ModelAdmin):
     @admin.action(permissions=['change'], description='取消置顶所选文章')
     def unpin_selected(self, request, queryset):
         removed, _ = PinnedPost.objects.filter(source_path__in=queryset.values('source_path')).delete()
-        self.message_user(request, f'已取消置顶 {removed} 篇。导出并发布后生效。')
+        pending = queryset.filter(pin_on_publish=True).update(pin_on_publish=False)
+        self.message_user(request, f'已取消置顶 {removed + pending} 篇。导出并发布后生效。')
 
+    def get_fields(self, request, obj=None):
+        if obj and obj.type == 'p':
+            return ('title', 'status', 'body', 'source_path')
+        return self.fields
 
     def get_readonly_fields(self, request, obj=None):
         if obj and obj.source_path:
-            return (*self.readonly_fields, 'category', 'status')
+            return (*self.readonly_fields, 'status')
         return self.readonly_fields
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == 'category':
+            kwargs.update(
+                queryset=Category.objects.filter(pdf_only=False).select_related('parent_category'),
+                form_class=ArticleCategoryChoice,
+                label='分类',
+            )
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
-        if 'category' in form.base_fields:
-            form.base_fields['category'].queryset = Category.objects.filter(pdf_only=False)
+        if 'body' in form.base_fields:
+            form.base_fields['body'].strip = False
         if not obj:
             form.base_fields['status'].initial = 'd'
         return form
@@ -65,12 +120,22 @@ class ArticleAdmin(admin.ModelAdmin):
         if not change:
             obj.author = request.user
             obj.comment_status = 'c'
+        if obj.type == 'a':
+            obj.section = form.cleaned_data['category_section'].partition(':')[2]
+            if not obj.source_path:
+                obj.pin_on_publish = form.cleaned_data['pinned']
         obj.last_modify_time = now()
         super().save_model(request, obj, form, change)
+        if obj.type == 'a' and obj.source_path:
+            if form.cleaned_data['pinned']:
+                PinnedPost.objects.get_or_create(source_path=obj.source_path)
+            else:
+                PinnedPost.objects.filter(source_path=obj.source_path).delete()
 
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
+    form = CategoryForm
     view_on_site = False
 
     def get_urls(self):

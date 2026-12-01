@@ -5,8 +5,9 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils.text import slugify
 
+from blog.folder_import import publish_imported_images
 from blog.models import Article, Category, Links, PinnedPost
-from blog.publishing import ABOUT_PATH, UNCATEGORIZED_FOLDER, digest, inside, parse_post, safe_component, write_text
+from blog.publishing import ABOUT_PATH, UNCATEGORIZED_FOLDER, digest, inside, parse_post, safe_component, source_section, write_text
 
 
 class Command(BaseCommand):
@@ -25,6 +26,8 @@ class Command(BaseCommand):
         changes = {}
         records = []
         new_groups = []
+        placements = {}
+        pending_pins = []
 
         for category in groups:
             if not safe_component(category.source_folder):
@@ -48,7 +51,9 @@ class Command(BaseCommand):
         if not new_groups or previous:
             raise CommandError('请先导入仓库内容与已有分类，再导出。')
 
-        for article in Article.objects.filter(status='p').select_related('category').order_by('pk'):
+        groups_by_folder = {group['folder']: group for group in new_groups}
+        articles = list(Article.objects.filter(status='p').select_related('category').order_by('pk'))
+        for article in articles:
             source_path = article.source_path
             is_about = source_path == ABOUT_PATH
             if article.category_id and article.category.pdf_only:
@@ -62,6 +67,18 @@ class Command(BaseCommand):
             file = root / ABOUT_PATH if is_about else inside(files, source_path)
             if file in changes or (not article.source_path and file.exists()):
                 raise CommandError(f'文章文件已存在：{source_path}')
+            if not is_about:
+                stored_group = groups_by_folder.get(source_path.split('/')[0], {})
+                stored_id = stored_group.get('id', 'uncategorized')
+                selected_id = article.category.public_id if article.category_id else 'uncategorized'
+                default_section = source_section(source_path, stored_group)
+                section = article.section if article.section is not None else (
+                    default_section if selected_id == stored_id else ''
+                )
+                if selected_id != stored_id or section != default_section:
+                    placements[source_path] = {'category': selected_id, 'section': section}
+                if article.pin_on_publish:
+                    pending_pins.append(source_path)
             title = '关于我' if is_about else article.title
             current = digest(title, article.body)
             if article.source_path:
@@ -80,6 +97,8 @@ class Command(BaseCommand):
                 dates[source_path] = article.last_modify_time.isoformat(timespec='seconds')
             records.append((article, source_path, current))
 
+        for source_path in pending_pins:
+            PinnedPost.objects.get_or_create(source_path=source_path)
         updated = config | {
             'categories': new_groups,
             'pinnedPosts': list(PinnedPost.objects.values_list('source_path', flat=True)),
@@ -89,12 +108,20 @@ class Command(BaseCommand):
                 for item in Links.objects.filter(is_enable=True)
             ],
         }
+        if placements:
+            updated['postPlacement'] = placements
+        else:
+            updated.pop('postPlacement', None)
         if updated != config:
             changes[config_file] = json.dumps(updated, ensure_ascii=False, indent=2) + '\n'
         if dates != json.loads(dates_file.read_text(encoding='utf-8')):
             changes[dates_file] = json.dumps(dates, ensure_ascii=False, indent=2) + '\n'
+        for article in articles:
+            publish_imported_images(root, article.body)
         for file, text in changes.items():
             write_text(file, text.rstrip('\r\n') + '\n')
         for article, source_path, checksum in records:
-            Article.objects.filter(pk=article.pk).update(source_path=source_path, source_digest=checksum)
+            Article.objects.filter(pk=article.pk).update(
+                source_path=source_path, source_digest=checksum, pin_on_publish=False,
+            )
         self.stdout.write(self.style.SUCCESS(f'已导出 {len(changes)} 份变更文件。请运行 npm run build。'))

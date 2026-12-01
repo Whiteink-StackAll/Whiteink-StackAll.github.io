@@ -191,13 +191,17 @@ for (const entry of entries) {
 }
 const section = (id, title, items, subheading = false) => ({ id, title, items, subheading });
 for (const entry of entries) {
+  const placement = settings.postPlacement?.[entry.relative];
+  entry.category = placement ? groupById.get(placement.category) : entry.group;
+  entry.section = placement ? placement.section : entry.subgroup;
+  if (!entry.category) throw new Error('文章分类不存在：' + entry.relative);
   const sources = mergeInputsByOutput.get(entry.pdfFile?.slice(6)) || [];
-  entry.categories = [...new Set([entry.group, ...sources.map(sourceGroup)])];
+  entry.categories = [...new Set([entry.category, ...sources.map(sourceGroup)])];
 }
 const inCategory = (entry, group) => entry.categories.includes(group);
 const folderUrl = (group, segments) => topic(group) + encode(segments.join('/')) + '/';
-const foldersFor = (entry, group) => group.sectionsFromFolders && entry.group === group && entry.subgroup
-  ? entry.subgroup.split('/') : [];
+const foldersFor = (entry, group) => group.sectionsFromFolders && entry.category === group && entry.section
+  ? entry.section.split('/') : [];
 const childrenOf = group => groups.filter(child => child.parent === group.id);
 const cards = primaryGroups.filter(group => group.folder).map(group => ({
   ...group, url: topic(group),
@@ -276,7 +280,9 @@ function renderTopic(group, items, segments = []) {
     folders.get(child).push(entry);
   }
 
-  const folderCards = [];
+  const folderCards = folder ? [] : childrenOf(group).map(child => ({
+    label: child.label, count: items.filter(entry => inCategory(entry, child)).length, url: topic(child),
+  }));
   for (const name of [...folders.keys()].sort(sortText)) {
     const childItems = folders.get(name);
     const childPath = [...segments, name];
@@ -345,15 +351,16 @@ for (const [oldPath, newPath] of Object.entries(settings.postRedirects || {})) {
 }
 
 for (const entry of entries) {
-  const parent = groupById.get(entry.group.parent);
+  const category = entry.category;
+  const parent = groupById.get(category.parent);
   const crumbs = [];
   if (parent) crumbs.push({ url: topic(parent), label: parent.label });
-  if (entry.group.label) crumbs.push({ url: groupLocation(entry.group), label: entry.group.label });
-  const folders = foldersFor(entry, entry.group);
+  if (category.label) crumbs.push({ url: groupLocation(category), label: category.label });
+  const folders = foldersFor(entry, category);
   for (const [index, label] of folders.entries()) {
-    crumbs.push({ url: folderUrl(entry.group, folders.slice(0, index + 1)), label });
+    crumbs.push({ url: folderUrl(category, folders.slice(0, index + 1)), label });
   }
-  if (entry.subgroup?.split('/')[0] === '套题练习') crumbs.push({ label: '套题练习' });
+  if (entry.section?.split('/')[0] === '套题练习' && !folders.length) crumbs.push({ label: '套题练习' });
   page(entry.url, 'article', entry.title, {
     post: entry, crumbs, math: !entry.is_pdf, description: entry.summary,
     article_display_url: origin + decodeURIComponent(entry.url),
@@ -365,7 +372,7 @@ renderPages(pages);
 fs.writeFileSync('ink/search-index.json', JSON.stringify(entries.map(entry => ({
   title: entry.title, url: entry.url, source: entry.relative, category: [...new Set(entry.categories.flatMap(group =>
     [groupById.get(group.parent)?.label, group.label]).filter(Boolean))].join(' · '), summary: entry.summary,
-  headings: [entry.subgroup, ...entry.headings.map(heading => heading.text)].filter(Boolean).join(' '),
+  headings: [entry.section, ...entry.headings.map(heading => heading.text)].filter(Boolean).join(' '),
   body: entry.body
 }))) + '\n');
 fs.mkdirSync('ink/vendor', { recursive: true });

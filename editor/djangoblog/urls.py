@@ -8,6 +8,9 @@ from django.urls import include, path
 from django.views.static import serve
 from mdeditor.views import UploadView
 
+from blog.folder_import import IMAGE_SUFFIXES, MEDIA_PREFIX
+from blog.publishing import inside
+
 
 class EditorImageUpload(UploadView):
     def post(self, request, *args, **kwargs):
@@ -26,6 +29,18 @@ def preview(request, path=''):
             raise Http404
     if not path or path.endswith('/'):
         path += 'index.html'
+    if path.startswith(MEDIA_PREFIX.lstrip('/')):
+        relative = path.removeprefix(MEDIA_PREFIX.lstrip('/'))
+        try:
+            published = inside(settings.SITE, path)
+            staged = inside(settings.STATE / 'imports', relative)
+        except ValueError as error:
+            raise Http404 from error
+        if (
+            not published.is_file() and request.user.is_active and request.user.is_staff
+            and staged.suffix.lower() in IMAGE_SUFFIXES
+        ):
+            return serve(request, relative, document_root=settings.STATE / 'imports')
     return serve(request, path, document_root=settings.SITE)
 
 
