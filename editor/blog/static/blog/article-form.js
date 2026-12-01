@@ -1,19 +1,3 @@
-const category = document.getElementById('id_category');
-const section = document.getElementById('id_category_section');
-if (category && section) {
-  const sectionOptions = [...section.options].slice(1);
-  const sectionRow = section.closest('.form-row');
-  const filterSections = () => {
-    const selected = section.value;
-    const available = sectionOptions.filter(option => option.value.startsWith(category.value + ':'));
-    section.replaceChildren(section.options[0], ...available);
-    section.value = available.some(option => option.value === selected) ? selected : '';
-    sectionRow.hidden = !available.length && !sectionRow.classList.contains('errors');
-  };
-  category.addEventListener('change', filterSections);
-  filterSections();
-}
-
 const folderButton = document.getElementById('article-folder-button');
 const folderInput = document.getElementById('article-folder-input');
 const status = document.getElementById('article-folder-status');

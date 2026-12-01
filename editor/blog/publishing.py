@@ -18,11 +18,8 @@ def split_post(text, fallback_title):
     return (title.group(1).strip(), text[title.end():]) if title else (fallback_title, text)
 
 
-def source_section(source, category):
-    if not source or not category.get('sectionsFromFolders'):
-        return ''
-    folder, _, relative = source.partition('/')
-    return relative.rpartition('/')[0] if folder == category['folder'] else ''
+def legacy_category(source, legacy_groups):
+    return legacy_groups.get('/'.join(source.split('/')[:2]))
 
 
 def digest(title, body):

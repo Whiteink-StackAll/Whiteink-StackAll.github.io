@@ -9,7 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from blog.models import Article, Category, Links, PinnedPost
-from blog.publishing import ABOUT_PATH, UNCATEGORIZED_FOLDER, digest, parse_post
+from blog.publishing import ABOUT_PATH, UNCATEGORIZED_FOLDER, digest, legacy_category, parse_post
 
 
 class Command(BaseCommand):
@@ -34,6 +34,7 @@ class Command(BaseCommand):
                 'name': group['label'], 'source_folder': group['folder'],
                 'description': group.get('description', ''), 'glyph': group.get('glyph', '◇'),
                 'pdf_only': group.get('pdf', False), 'index': (len(config['categories']) - order) * 10,
+                'legacy_source': group.get('legacySource', ''),
             })
             groups[group['id']] = category
             if created:
@@ -48,18 +49,21 @@ class Command(BaseCommand):
         source = site / 'site/content'
         folders = [(category.source_folder, category) for category in groups.values() if not category.pdf_only]
         placements = config.get('postPlacement', {})
+        legacy_groups = {group.legacy_source: group for group in groups.values() if group.legacy_source}
         for folder, category in [*folders, (UNCATEGORIZED_FOLDER, None)]:
             for file in (source / folder).rglob('*.md'):
                 relative = file.relative_to(source).as_posix()
                 placement = placements.get(relative)
-                selected_category = groups.get(placement['category']) if placement else category
+                selected_category = (
+                    groups.get(placement['category']) if placement else legacy_category(relative, legacy_groups) or category
+                )
                 title, body = parse_post(file)
                 modified = datetime.fromisoformat(dates[relative]) if relative in dates else timezone.now()
                 if timezone.is_naive(modified):
                     modified = timezone.make_aware(modified)
                 _, created = Article.objects.get_or_create(source_path=relative, defaults={
                     'title': title, 'body': body, 'source_digest': digest(title, body),
-                    'category': selected_category, 'section': placement['section'] if placement else None,
+                    'category': selected_category,
                     'author': author, 'status': 'p', 'comment_status': 'c',
                     'pub_time': modified, 'last_modify_time': modified,
                 })

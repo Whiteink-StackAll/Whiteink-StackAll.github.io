@@ -48,7 +48,6 @@ class Article(BaseModel):
     body = MDTextField(_('body'))
     source_path = models.CharField('发布路径', max_length=500, unique=True, blank=True, null=True)
     source_digest = models.CharField(max_length=64, blank=True, editable=False)
-    section = models.CharField(max_length=500, blank=True, null=True)
     pin_on_publish = models.BooleanField(default=False, editable=False)
     pub_time = models.DateTimeField(
         _('publish time'), blank=False, null=False, default=now)
@@ -105,7 +104,7 @@ class Article(BaseModel):
 
 class Category(BaseModel):
     """文章分类"""
-    name = models.CharField(_('category name'), max_length=30, unique=True)
+    name = models.CharField(_('category name'), max_length=120, unique=True)
     parent_category = models.ForeignKey(
         'self',
         verbose_name=_('parent category'),
@@ -119,7 +118,7 @@ class Category(BaseModel):
     description = models.CharField('分类简介', max_length=250, blank=True)
     glyph = models.CharField('分类图标', max_length=8, default='◇')
     pdf_only = models.BooleanField('PDF 归档分类', default=False)
-    folder_sections = models.JSONField(blank=True, null=True, editable=False)
+    legacy_source = models.CharField(max_length=500, blank=True, editable=False)
 
     class Meta:
         ordering = ['-index']

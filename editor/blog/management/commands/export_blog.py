@@ -7,7 +7,7 @@ from django.utils.text import slugify
 
 from blog.folder_import import publish_imported_images
 from blog.models import Article, Category, Links, PinnedPost
-from blog.publishing import ABOUT_PATH, UNCATEGORIZED_FOLDER, digest, inside, parse_post, safe_component, source_section, write_text
+from blog.publishing import ABOUT_PATH, UNCATEGORIZED_FOLDER, digest, inside, legacy_category, parse_post, safe_component, write_text
 
 
 class Command(BaseCommand):
@@ -47,16 +47,16 @@ class Command(BaseCommand):
                 group['parent'] = parent.public_id
             else:
                 group.pop('parent', None)
-            if category.folder_sections is not None:
-                if category.folder_sections:
-                    group['folderSections'] = category.folder_sections
-                else:
-                    group.pop('folderSections', None)
+            group.pop('folderSections', None)
+            group.pop('sectionsFromFolders', None)
+            if category.legacy_source:
+                group['legacySource'] = category.legacy_source
             new_groups.append(group)
         if not new_groups or previous:
             raise CommandError('请先导入仓库内容与已有分类，再导出。')
 
         groups_by_folder = {group['folder']: group for group in new_groups}
+        legacy_groups = {group['legacySource']: group for group in new_groups if group.get('legacySource')}
         articles = list(Article.objects.filter(status='p').select_related('category').order_by('pk'))
         for article in articles:
             source_path = article.source_path
@@ -73,15 +73,11 @@ class Command(BaseCommand):
             if file in changes or (not article.source_path and file.exists()):
                 raise CommandError(f'文章文件已存在：{source_path}')
             if not is_about:
-                stored_group = groups_by_folder.get(source_path.split('/')[0], {})
+                stored_group = legacy_category(source_path, legacy_groups) or groups_by_folder.get(source_path.split('/')[0], {})
                 stored_id = stored_group.get('id', 'uncategorized')
                 selected_id = article.category.public_id if article.category_id else 'uncategorized'
-                default_section = source_section(source_path, stored_group)
-                section = article.section if article.section is not None else (
-                    default_section if selected_id == stored_id else ''
-                )
-                if selected_id != stored_id or section != default_section:
-                    placements[source_path] = {'category': selected_id, 'section': section}
+                if selected_id != stored_id:
+                    placements[source_path] = {'category': selected_id}
                 if article.pin_on_publish:
                     pending_pins.append(source_path)
             title = '关于我' if is_about else article.title

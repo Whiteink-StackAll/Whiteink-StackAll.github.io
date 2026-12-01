@@ -54,6 +54,14 @@
   },
   "categories": [
     {
+      "id": "New_Vision",
+      "folder": "2027赛季新代码",
+      "label": "2027赛季新代码",
+      "glyph": "◇",
+      "description": "",
+      "parent": "vision"
+    },
+    {
       "id": "computing",
       "folder": "计算机知识",
       "label": "计算机知识",
@@ -65,8 +73,7 @@
       "folder": "自瞄与计算机视觉",
       "label": "自瞄与计算机视觉",
       "glyph": "◈",
-      "description": "RoboMaster 视觉学习笔记",
-      "sectionsFromFolders": true
+      "description": "RoboMaster 视觉学习笔记"
     },
     {
       "id": "navigation",
@@ -109,6 +116,42 @@
       "label": "电控",
       "glyph": "⎍",
       "description": "RoboMaster 电控学习笔记"
+    },
+    {
+      "id": "vision-2025",
+      "folder": "vision-2025",
+      "label": "2025赛季旧代码",
+      "glyph": "◈",
+      "description": "",
+      "parent": "vision",
+      "legacySource": "自瞄与计算机视觉/2025赛季旧代码"
+    },
+    {
+      "id": "vision-3d",
+      "folder": "vision-3d",
+      "label": "三维视觉",
+      "glyph": "◈",
+      "description": "",
+      "parent": "vision",
+      "legacySource": "自瞄与计算机视觉/三维视觉"
+    },
+    {
+      "id": "vision-ballistics",
+      "folder": "vision-ballistics",
+      "label": "弹道解算",
+      "glyph": "◈",
+      "description": "",
+      "parent": "vision",
+      "legacySource": "自瞄与计算机视觉/弹道解算"
+    },
+    {
+      "id": "vision-filters",
+      "folder": "vision-filters",
+      "label": "滤波器、观测器与预测器",
+      "glyph": "◈",
+      "description": "",
+      "parent": "vision",
+      "legacySource": "自瞄与计算机视觉/滤波器、观测器与预测器"
     }
   ],
   "postRedirects": {
