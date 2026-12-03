@@ -3,6 +3,10 @@
 
 {% block extrahead %}
   {{ block.super }}
+  {% if adminform.form.body %}
+    <script src="/ink/vendor/purify.min.js"></script>
+    <script src="{% static 'blog/markdown-preview.js' %}"></script>
+  {% endif %}
   {% if folder_import_url %}<script src="{% static 'blog/article-form.js' %}" defer></script>{% endif %}
 {% endblock %}
 

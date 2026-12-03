@@ -1,6 +1,9 @@
+from urllib.parse import quote
+
 from django import forms
 
 from .models import Article, Category, PinnedPost
+from .publishing import ABOUT_PATH
 
 
 class ArticleCategoryChoice(forms.ModelChoiceField):
@@ -19,6 +22,9 @@ class ArticleForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        source_dir, _, _ = (self.instance.source_path or '').rpartition('/')
+        if source_dir and self.instance.source_path != ABOUT_PATH and 'body' in self.fields:
+            self.fields['body'].widget.attrs['data-markdown-media-base'] = f'/media/{quote(source_dir)}/'
         if 'pinned' not in self.fields:
             return
         source = self.instance.source_path

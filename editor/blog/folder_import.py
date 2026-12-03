@@ -1,5 +1,6 @@
 import re
 import tempfile
+from html import escape, unescape
 from pathlib import Path, PurePosixPath
 from shutil import copyfile, rmtree
 from urllib.parse import quote, unquote, urlsplit
@@ -15,6 +16,8 @@ BUNDLE_REFERENCE = re.compile(re.escape(MEDIA_PREFIX) + r'([0-9a-f]{32})/')
 IMAGE_SUFFIXES = {'.jpg', '.jpeg', '.png', '.gif', '.webp'}
 DESTINATION = r'(<[^>\n]+>|(?:\\[()]|[^()\s]|\([^()\n]*\))+)'
 MARKDOWN_LINK = re.compile(r'(\]\([ \t]*|^[ \t]{0,3}\[[^\]\n]+\]:[ \t]*)' + DESTINATION)
+HTML_IMAGE = re.compile(r"""<img\b(?:[^'"<>]|"[^"]*"|'[^']*')*>""", re.IGNORECASE)
+HTML_ATTRIBUTE = re.compile(r"""([^\s=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?""")
 INLINE_CODE = re.compile(r'(?<!\x60)(\x60+)(?!\x60).*?(?<!\x60)\1(?!\x60)')
 FENCE = re.compile(r'^\s{0,3}(\x60{3,}|~{3,})(.*)$')
 
@@ -32,19 +35,46 @@ def valid_image(suffix, header):
 def rewrite_image_links(markdown, images, bundle):
     names = {name.casefold(): name for name in images}
 
-    def replace(match):
-        destination = match[2].strip('<>').replace(r'\(', '(').replace(r'\)', ')')
+    def staged_url(destination):
         try:
             url = urlsplit(destination)
         except ValueError:
-            return match[0]
+            return None
         if url.scheme or url.netloc or url.path.startswith('/'):
-            return match[0]
+            return None
         name = names.get(PurePosixPath(unquote(url.path)).as_posix().casefold())
         if not name:
-            return match[0]
+            return None
         suffix = destination[len(url.path):]
-        return match[1] + MEDIA_PREFIX + bundle + '/' + quote(name) + suffix
+        return MEDIA_PREFIX + bundle + '/' + quote(name) + suffix
+
+    def rewrite_html_image(match):
+        tag = match[0]
+        for attribute in HTML_ATTRIBUTE.finditer(tag, 4):
+            if attribute[1].lower() != 'src':
+                continue
+            for group in (2, 3, 4):
+                if attribute[group] is not None:
+                    url = staged_url(unescape(attribute[group]))
+                    if url:
+                        return tag[:attribute.start()] + 'src="' + escape(url, quote=True) + '"' + tag[attribute.end():]
+                    break
+            break
+        return tag
+
+    def rewrite_links(text):
+        def replace(match):
+            destination = match[2].strip('<>').replace(r'\(', '(').replace(r'\)', ')')
+            url = staged_url(destination)
+            return match[1] + url if url else match[0]
+
+        parts = []
+        start = 0
+        for image in HTML_IMAGE.finditer(text):
+            parts.extend((MARKDOWN_LINK.sub(replace, text[start:image.start()]), rewrite_html_image(image)))
+            start = image.end()
+        parts.append(MARKDOWN_LINK.sub(replace, text[start:]))
+        return ''.join(parts)
 
     lines = []
     fence = None
@@ -59,9 +89,9 @@ def rewrite_image_links(markdown, images, bundle):
             start = 0
             parts = []
             for code in INLINE_CODE.finditer(line):
-                parts.extend((MARKDOWN_LINK.sub(replace, line[start:code.start()]), code[0]))
+                parts.extend((rewrite_links(line[start:code.start()]), code[0]))
                 start = code.end()
-            parts.append(MARKDOWN_LINK.sub(replace, line[start:]))
+            parts.append(rewrite_links(line[start:]))
             line = ''.join(parts)
         lines.append(line)
     return ''.join(lines)

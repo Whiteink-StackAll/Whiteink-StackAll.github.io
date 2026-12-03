@@ -6,6 +6,8 @@ import { searchablePdf } from './pdf-search.mjs';
 import { katex } from '@mdit/plugin-katex';
 import hljs from 'highlight.js';
 import { load } from 'cheerio';
+import createDOMPurify from 'dompurify';
+import { JSDOM } from 'jsdom';
 import { renderPages } from './pages.mjs';
 
 async function build() {
@@ -44,6 +46,7 @@ const list = folder => fs.readdirSync(folder, { recursive: true, withFileTypes: 
   .filter(item => item.isFile()).map(item => disk(path.join(item.parentPath, item.name))).sort(sortText);
 
 const md = MarkdownIt({
+  html: true,
   linkify: true,
   highlight(code, language) {
     if (language && hljs.getLanguage(language)) {
@@ -52,6 +55,20 @@ const md = MarkdownIt({
     return '<pre class="hljs"><code>' + esc(code) + '</code></pre>';
   }
 }).use(cjkFriendly).use(katex, { allowInlineWithSpace: true, strict: 'ignore', throwOnError: false });
+const purifier = createDOMPurify(new JSDOM('').window);
+function renderMarkdown(markdown) {
+  const env = {};
+  const tokens = md.parse(markdown, env);
+  const html = md.renderer.render(tokens, md.options, env);
+  const hasRawHtml = tokens.some(token => token.type === 'html_block' ||
+    token.children?.some(child => child.type === 'html_inline'));
+  if (!hasRawHtml) return html;
+  return purifier.sanitize(html, {
+    ADD_TAGS: ['semantics', 'annotation'],
+    ADD_ATTR: ['encoding', 'mathvariant'],
+    FORBID_TAGS: ['style', 'form'],
+  });
+}
 
 md.core.ruler.after('inline', 'bitwise_and', state => {
   for (const token of state.tokens) {
@@ -101,7 +118,7 @@ for (const group of groups) {
 const byRelative = new Map(entries.filter(entry => entry.relative).map(entry => [entry.relative, entry]));
 const unresolved = [];
 for (const entry of entries) {
-  const $ = load(entry.markdown !== undefined ? md.render(entry.markdown) : (entry.html || ''), null, false);
+  const $ = load(entry.markdown !== undefined ? renderMarkdown(entry.markdown) : (entry.html || ''), null, false);
   $('a[href], img[src]').each((_, element) => {
     const node = $(element);
     const isImage = element.name === 'img';
@@ -241,7 +258,7 @@ page('/archives/', 'archive', '文章分类', {
 
 page('/search/', 'redirect', '白墨阁', { target: '/', link_label: '前往白墨阁首页搜索', keep_query: true });
 
-const about = load(md.render(fs.readFileSync('site/about.md', 'utf8')), null, false);
+const about = load(renderMarkdown(fs.readFileSync('site/about.md', 'utf8')), null, false);
 const identity = about('h1').first();
 const tagline = identity.next('p');
 const name = identity.text().trim();
@@ -356,6 +373,8 @@ fs.writeFileSync('ink/search-index.json', JSON.stringify(entries.map(entry => ({
 fs.mkdirSync('ink/vendor', { recursive: true });
 fs.copyFileSync('node_modules/fuse.js/dist/fuse.mjs', 'ink/vendor/fuse.mjs');
 fs.copyFileSync('node_modules/fuse.js/LICENSE', 'ink/vendor/Fuse-LICENSE');
+fs.copyFileSync('node_modules/dompurify/dist/purify.min.js', 'ink/vendor/purify.min.js');
+fs.copyFileSync('node_modules/dompurify/LICENSE', 'ink/vendor/DOMPurify-LICENSE');
 fs.copyFileSync('node_modules/katex/dist/katex.min.css', 'ink/katex.min.css');
 const fonts = fs.readFileSync('ink/katex.min.css', 'utf8').replace(/,url\(fonts\/[^)]+\.(?:woff|ttf)\) format\("[^"]+"\)/g, '');
 fs.writeFileSync('ink/katex.min.css', fonts);
