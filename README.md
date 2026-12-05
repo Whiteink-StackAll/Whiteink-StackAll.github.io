@@ -81,7 +81,7 @@ npm run build
 git status --short
 git add -A
 git diff --cached --check
-git commit -m "更新一些描述"
+git commit -m "添加文章"
 git push origin main
 ```
 
