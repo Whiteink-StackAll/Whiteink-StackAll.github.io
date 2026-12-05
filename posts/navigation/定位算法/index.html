@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>定位算法 · White Ink</title>
+<meta name="description" content="用 运动模型和IMU 跟上移动，用激光看到的环境几何修正估计。">
+<meta property="og:title" content="定位算法"><meta property="og:description" content="用 运动模型和IMU 跟上移动，用激光看到的环境几何修正估计。">
+<meta property="og:image" content="https://whiteink-stackall.github.io/ink/cover.webp">
+<link rel="icon" href="/favicon.ico?v=avatar" type="image/x-icon">
+<script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="/ink/style.css?v=1d39f8d7e193">
+<link rel="stylesheet" href="/ink/code-fonts.css?v=1">
+<link rel="stylesheet" href="/ink/theme.css?v=f89bd0a5a39f">
+
+<link rel="stylesheet" href="/ink/katex.min.css">
+<script src="/ink/site.js" defer></script>
+<script src="/ink/effects.js?v=2" defer></script>
+<script type="module" src="/ink/search-dropdown.mjs"></script>
+</head>
+<body class="page-">
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="/about/" aria-label="White Ink · 关于我">
+<img class="brand-avatar" src="/ink/avatar.jpg" alt="" width="34" height="34"><span>白墨阁<span class="brand-dot" aria-hidden="true">.</span></span></a>
+<nav aria-label="主导航">
+<a href="/">首页</a><a href="/archives/">分类</a><a href="/friends/">友链</a>
+</nav>
+<div class="header-tools">
+<div class="site-search">
+<form class="search" action="/archives/" role="search"><input type="search" name="q" maxlength="100" aria-label="搜索文章" aria-controls="search-panel" autocomplete="off" placeholder="搜索文章"><button type="submit" aria-label="打开搜索结果" aria-controls="search-panel" aria-expanded="false">⌕</button></form>
+<div id="search-panel" class="search-panel" aria-label="搜索结果" role="region" hidden>
+<a id="search-bing" class="search-bing" target="_blank" rel="noopener noreferrer" aria-disabled="true"><span class="search-bing-mark" aria-hidden="true">b</span><span class="search-bing-copy"><strong>在 Bing 搜索</strong><span class="search-bing-query">输入关键词后在网页中搜索</span></span></a>
+<p id="search-status" role="status"></p><ul id="search-results" hidden></ul>
+</div></div>
+<button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">◐</button>
+</div>
+</div></header>
+
+<main id="main" tabindex="-1">
+<div class="wrap page">
+<nav class="breadcrumbs" aria-label="文章路径"><a href="/">首页</a><span aria-hidden="true">/</span><a href="/topics/navigation/">Navigation</a></nav>
+<div class="reading with-toc"><article class="article">
+<header class="article-head"><h1>定位算法</h1><time datetime="2026-12-05T17:58:17+00:00">2026-12-06</time></header>
+
+<div class="prose"><h1 id="section-关于定位-point-lio">关于定位：Point-LIO</h1>
+<h2 id="section-基本概念">基本概念</h2>
+<h3 id="section-定位模块回答的两个问题">定位模块回答的两个问题</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>概念</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>从出发到现在，我走了多远、转了多少？</td>
+<td><strong>局部里程计</strong>，重视运动估计的连续性。</td>
+</tr>
+<tr>
+<td>我现在在整张场地图上的哪里、朝哪边？</td>
+<td><strong>全局定位</strong>，重视与已有地图对齐。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="section-lio-激光惯性里程计">LIO 激光惯性里程计</h3>
+<p>用 <strong>运动模型和IMU</strong> 跟上移动，用激光看到的<strong>环境几何修正估计</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>传感器</th>
+<th>能提供的信息</th>
+<th>单独使用时的局限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LiDAR（激光雷达）</strong></td>
+<td>测量周围物体的距离。<strong>点云</strong></td>
+<td>沿着一面光滑长墙平移时，前后扫到的墙很像，很难仅凭这面墙判断走了多远。</td>
+</tr>
+<tr>
+<td><strong>IMU（惯性测量单元）</strong></td>
+<td>高频测量角速度和加速度。</td>
+<td>用读数一直推算位置和朝向，小误差会累积成<strong>漂移</strong>。加速度读数的解释也和重力、安装方向有关。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="section-point-lio">Point-LIO</h3>
+<p>（1）<strong>先估计车怎么动。</strong><br>
+根据已有位姿、运动模型和 IMU 读数，估计点被扫到时机器人处于什么姿态。<br>
+（2）<strong>再用环境纠偏。</strong><br>
+把新扫到的点摆进已积累的点云里。<br>
+假设一个点应该落在墙面上，却离墙面有一段距离，算法就用这种偏差来修正位姿。很多点一起提供约束。<br>
+（3）<strong>继续输出并积累。</strong><br>
+输出连续的位姿和配准点云，供后续处理。<br>
+这里的<strong>配准</strong>可以理解成「换到同一个坐标系后，让相同的墙面尽量对上」。</p>
+<h3 id="section-重定位">重定位</h3>
+<p>Point-LIO 在机器人走动时积累用于匹配的点云，并给出相对局部起点的运动估计。<br>
+开机时人在场地哪个角落，需要再把当前看到的环境和<strong>事先保存的场地点云地图</strong>对齐 -&gt; 重定位</p>
+<h3 id="section-坐标系">坐标系</h3>
+<table>
+<thead>
+<tr>
+<th>坐标系</th>
+<th>意义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>map</code></td>
+<td>整张地图的坐标系。<code>Nav2 Goal</code>可以用它表示。</td>
+</tr>
+<tr>
+<td><code>odom</code></td>
+<td>局部里程计的坐标系。</td>
+</tr>
+<tr>
+<td><code>base_footprint</code></td>
+<td>底盘坐标系，车在地面上的位置和朝向。</td>
+</tr>
+</tbody>
+</table>
+<p><code>odom -&gt; base_footprint</code> : 里程计 Point-LIO<br>
+<code>map -&gt; odom</code> : 全局重定位 small_gicp</p>
+<p>把两个变换接起来，就能算出车在地图上的位置。</p>
+<blockquote>
+<p>eg 局部里程计说车相对起点走了 5 米，全局定位发现这个局部起点在地图的第 10 米，<br>
+于是车位于地图的第 15 米。</p>
+</blockquote>
+<h4 id="section-如何在-rviz-观察">如何在 RViz 观察？</h4>
+<ul>
+<li>坐标系换成 <code>odom</code> : 观察局部轨迹和点云是否连续。</li>
+<li>坐标系换成 <code>map</code> : 观察车和点云是否贴合场地图。</li>
+<li>全局定位修正了 <code>map → odom</code> 时，画面可能在 <code>map</code> 下整体挪一下。</li>
+</ul>
+<p>可以区分局部估计和全局对齐的问题。</p>
+<h2 id="section-论文与算法阅读">论文与算法阅读</h2>
+<p><img src="/media/editor/imports/c2b3cda5ec104611ac96b75692747835/images/2.png" alt="" loading="lazy" decoding="async"></p>
+<p>基本原理即为建立预测和观测，通过EKF进行状态更新得到准确位姿。</p>
+<h3 id="section-观测及预测">观测及预测</h3>
+<p><a href="https://chennan.site/files/AIS-Point.pdf#page=5">论文公式推导</a>
+<a href="https://github.com/hku-mars/Point-LIO/">论文代码仓库</a></p>
+<h4 id="section-预测">预测</h4>
+<p>用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi></mrow><annotation encoding="application/x-tex">G</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span></span></span></span> 表示世界系，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi></mrow><annotation encoding="application/x-tex">I</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span></span></span></span> 表示 IMU 系，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span> 表示雷达系。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span> 将向量从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi></mrow><annotation encoding="application/x-tex">I</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span></span></span></span> 转到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi></mrow><annotation encoding="application/x-tex">G</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span></span></span></span>。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo separator="true">,</mo><mi>v</mi><mo separator="true">,</mo><mi>g</mi></mrow><annotation encoding="application/x-tex">p,v,g</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span></span></span></span> 分别是世界系的位置、速度、重力向量，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo separator="true">,</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">\omega,a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">ω</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span></span></span></span> 是 IMU 系的角速度和比力，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>g</mi></msub><mo separator="true">,</mo><msub><mi>b</mi><mi>a</mi></msub></mrow><annotation encoding="application/x-tex">b_g,b_a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9805em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">g</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">a</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 是两种传感器偏置。论文把初始 IMU 帧作为世界参考。</p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>x</mi><mo>=</mo><mo stretchy="false">(</mo><mi>R</mi><mo separator="true">,</mo><mi>p</mi><mo separator="true">,</mo><mi>v</mi><mo separator="true">,</mo><msub><mi>b</mi><mi>g</mi></msub><mo separator="true">,</mo><msub><mi>b</mi><mi>a</mi></msub><mo separator="true">,</mo><mi>g</mi><mo separator="true">,</mo><mi>ω</mi><mo separator="true">,</mo><mi>a</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="2em"></mspace><mi>x</mi><mo>∈</mo><mi>S</mi><mi>O</mi><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo><mo>×</mo><msup><mi mathvariant="double-struck">R</mi><mn>21</mn></msup><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">x=(R,p,v,b_g,b_a,g,\omega,a),\qquad x\in SO(3)\times\mathbb R^{21}.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">g</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">a</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">ω</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord">3</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8641em;"></span><span class="mord"><span class="mord mathbb">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span></span></span></span></span><span class="mord">.</span></span></span></span></span></p>
+<p>旋转用三个小角度表示误差，其余七组各有三个分量，所以误差状态共 <strong>24 维</strong>。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>⊞</mo></mrow><annotation encoding="application/x-tex">\boxplus</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.675em;"></span><span class="mord amsrm">⊞</span></span></span></span> 表示把误差加回状态。位置直接相加，姿态用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi mathvariant="normal">Exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><mo stretchy="false">[</mo><mi>δ</mi><mi>θ</mi><msub><mo stretchy="false">]</mo><mo>×</mo></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">R\operatorname{Exp}([\delta\theta]_\times)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mord mathrm">Exp</span></span><span class="mopen">([</span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mclose"><span class="mclose">]</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2583em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">×</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span> 合成，其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>u</mi><msub><mo stretchy="false">]</mo><mo>×</mo></msub><mi>v</mi><mo>=</mo><mi>u</mi><mo>×</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">[u]_\times v=u\times v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">u</span><span class="mclose"><span class="mclose">]</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2583em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">×</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span>。</p>
+<table>
+<thead>
+<tr>
+<th>方程</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>R</mi><mo>˙</mo></mover><mo>=</mo><mi>R</mi><mo stretchy="false">[</mo><mi>ω</mi><msub><mo stretchy="false">]</mo><mo>×</mo></msub></mrow><annotation encoding="application/x-tex">\dot R=R[\omega]_\times</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9202em;"></span><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9202em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.0556em;"><span class="mord">˙</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.0359em;">ω</span><span class="mclose"><span class="mclose">]</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2583em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">×</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>按估计的角速度转动</td>
+</tr>
+<tr>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>p</mi><mo>˙</mo></mover><mo>=</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">\dot p=v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8623em;vertical-align:-0.1944em;"></span><span class="mord katex-accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">p</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.0556em;"><span class="mord">˙</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span></td>
+<td>按速度移动</td>
+</tr>
+<tr>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>v</mi><mo>˙</mo></mover><mo>=</mo><mi>R</mi><mi>a</mi><mo>+</mo><mi>g</mi></mrow><annotation encoding="application/x-tex">\dot v=Ra+g</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6679em;"></span><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1111em;"><span class="mord">˙</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span></span></span></span></td>
+<td>把比力转到世界系，再加上重力</td>
+</tr>
+<tr>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>g</mi><mo>˙</mo></mover><mo>=</mo><mn>0</mn><mo separator="true">,</mo><mtext>&nbsp;</mtext><msub><mover accent="true"><mi>b</mi><mo>˙</mo></mover><mi>g</mi></msub><mo>=</mo><msub><mi>n</mi><msub><mi>b</mi><mi>g</mi></msub></msub><mo separator="true">,</mo><mtext>&nbsp;</mtext><msub><mover accent="true"><mi>b</mi><mo>˙</mo></mover><mi>a</mi></msub><mo>=</mo><msub><mi>n</mi><msub><mi>b</mi><mi>a</mi></msub></msub></mrow><annotation encoding="application/x-tex">\dot g=0,\ \dot b_g=n_{b_g},\ \dot b_a=n_{b_a}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8623em;vertical-align:-0.1944em;"></span><span class="mord katex-accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1111em;"><span class="mord">˙</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.2174em;vertical-align:-0.2861em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace">&nbsp;</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9313em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">b</span></span><span style="top:-3.2634em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1389em;"><span class="mord">˙</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">g</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.2786em;vertical-align:-0.3473em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1645em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">g</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2819em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3473em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace">&nbsp;</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9313em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">b</span></span><span style="top:-3.2634em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1389em;"><span class="mord">˙</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">a</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6807em;vertical-align:-0.2501em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1645em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">a</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2501em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>重力固定，偏置受过程噪声驱动</td>
+</tr>
+<tr>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>ω</mi><mo>˙</mo></mover><mo>=</mo><msub><mi>w</mi><mi>g</mi></msub><mo separator="true">,</mo><mtext>&nbsp;</mtext><mover accent="true"><mi>a</mi><mo>˙</mo></mover><mo>=</mo><msub><mi>w</mi><mi>a</mi></msub></mrow><annotation encoding="application/x-tex">\dot\omega=w_g,\ \dot a=w_a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6679em;"></span><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">ω</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1389em;"><span class="mord">˙</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.954em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">g</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace">&nbsp;</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">a</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1389em;"><span class="mord">˙</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">a</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>角速度与比力在短时间内沿用先前估计，过程噪声允许它们变化</td>
+</tr>
+</tbody>
+</table>
+<h4 id="section-观测">观测</h4>
+<p>（1）<strong>雷达</strong>观测<br>
+（2）<strong>IMU</strong>观测与饱和式：达到量程的轴可能已经被截断。逐轴检查，每个饱和轴退出这次更新，其余轴仍然可用。如果长时间饱和，同时缺少有效几何约束，估计仍可能漂移。<br>
+（3）把两种观测统一写成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≈</mo><mi>H</mi><mi>δ</mi><mi>x</mi><mo>+</mo><mi>D</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">r\approx H\delta x+Dn</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4831em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mord mathnormal">n</span></span></span></span><br>
+<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span></span></span></span> 描述哪些状态能解释残差，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span> 将传感器噪声映射到残差空间。<br>
+（4）从残差得到位姿修正，两项各按其协方差加权。</p>
+<h2 id="section-战队代码阅读">战队代码阅读</h2>
+<h3 id="section-框架">框架</h3>
+<p><img src="/media/editor/imports/c2b3cda5ec104611ac96b75692747835/images/1.png" alt="" loading="lazy" decoding="async"></p>
+<ul>
+<li>
+<p><code>pb2025_nav_bringup</code> : 整个导航的启动代码。</p>
+</li>
+<li>
+<p><code>livox_ros_driver2</code> : 雷达驱动，发布 <code>livox/lidar</code> 和 <code>livox/imu</code>。</p>
+</li>
+<li>
+<p><code>rmu_gazebo_simulator</code> / <code>ign_sim_pointcloud_tool</code> : 仿真器驱动，点云和 IMU，再把点云转成 <code>velodyne_points</code>。</p>
+</li>
+<li>
+<p><code>point_lio</code> : 点云 + IMU → <code>aft_mapped_to_init</code>、<code>cloud_registered</code></p>
+</li>
+<li>
+<p><code>loam_interface</code> : <code>aft_mapped_to_init</code>、<code>cloud_registered</code> → <code>lidar_odometry</code>、<code>registered_scan</code>，<strong>统一</strong>点云和位姿的<strong>参考坐标</strong>。</p>
+</li>
+<li>
+<p><code>sensor_scan_generation</code> : <code>lidar_odometry</code> + <code>registered_scan</code> → <code>odometry</code>、<code>sensor_scan</code> 和底盘 TF，用接近同一时刻的点云和里程计，算出底盘位姿及传感器视角的点云。</p>
+</li>
+<li>
+<p><code>small_gicp_relocalization</code> : <code>registered_scan</code> + 先验 PCD + 可选的 <code>initialpose</code> → <code>map → odom</code>，进行对齐。</p>
+</li>
+</ul>
+<h3 id="section-算法">算法</h3>
+<h4 id="section-雷达信息对应时刻">雷达信息对应时刻</h4>
+<p><code>li_initialization.cpp</code> 是主运行代码</p>
+<p>（1）<strong>接收并预处理</strong> <code>preprocess.cpp</code>
+<code>li_initialization.cpp</code> 两种点云回调分别处理 Livox 自定义消息和通用 <code>PointCloud2</code><br>
+实机 <code>avia_handler()</code> 把 offset_time 从纳秒换成毫秒。<br>
+仿真走 <code>velodyne_handler()</code>，根据 timestamp_unit 把 time 换成毫秒。<br>
+两边都把偏移存在点类型的 <code>curvature</code> 字段中。在这里，这个字段存的是时间。<br>
+（2）<strong>等 IMU 覆盖到扫描末尾</strong><br>
+<code>sync_packages()</code> 用点云起始时刻加上最大点偏移，得到扫描末尾，再检查最新 IMU 是否已到这个时刻。<br>
+（3）<strong>按时间推进</strong><br>
+<code>laserMapping.cpp</code> 对降采样后的点按时间排序，把采样时刻相同的点分组。<br>
+每组的绝对时刻是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>点云起始时刻</mtext><mo>+</mo><mfrac><mtext>毫秒偏移</mtext><mn>1000</mn></mfrac></mrow><annotation encoding="application/x-tex">点云起始时刻 + \frac{毫秒偏移}{1000}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord cjk_fallback">点云起始时刻</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.2173em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8723em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1000</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord cjk_fallback mtight">毫秒偏移</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span> 。</p>
+<h4 id="section-滤波器修正">滤波器修正</h4>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>对应代码</th>
+<th>功能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初始化</td>
+<td>主循环里的 IMU 初始化、重力对齐和 <code>init_map_size</code> 分支。</td>
+<td>先建立起始姿态和用于匹配的第一批地图点。  <strong>启动时保持静止，便于观察初始化是否正常。</strong></td>
+</tr>
+<tr>
+<td>预测</td>
+<td>主循环的 <code>kf_output.predict()</code>。</td>
+<td>根据运动模型和经过的时间，把位置、速度和姿态推进到下一时刻。</td>
+</tr>
+<tr>
+<td>IMU 更新</td>
+<td><code>h_model_IMU_output()</code> 和 <code>update_iterated_dyn_share_IMU()</code>。</td>
+<td><code>use_imu_as_input: false</code>。<strong>运动模型负责预测</strong>，IMU 读数作为<strong>观测</strong>，修正角速度、加速度及与它们相关的状态。开启饱和检查时，<strong>达到阈值的轴会被屏蔽</strong>。  若<code>use_imu_as_input: true</code> ，Point-LIO 会<strong>用 IMU 读数直接作为机器人位姿的预测</strong>，再用雷达点云校正位姿。</td>
+</tr>
+<tr>
+<td>激光更新</td>
+<td><code>h_model_output()</code> 和 <code>update_iterated_dyn_share_modified()</code>。</td>
+<td>把新点从激光坐标转到 IMU，再转到局部世界坐标。在 iVox 里找近邻拟合平面（先把新点放进地图，用 iVox 找附近的旧点<code>GetClosestPoint()</code>，用旧点拟合一小块平面<code>esti_plane()</code>，量新点到平面的垂直距离<code>pd2</code>），根据这个误差<strong>修正机器人位姿</strong>，<strong>用修正后的位姿重新投影新点</strong>，让点更有机会贴墙。<strong>旧点用来定平面，新点用来检验预测位姿。</strong> 可多次迭代算<strong>同一组点</strong>，参数为<code>maximum_iter</code>，当前为1。</td>
+</tr>
+<tr>
+<td>更新地图和发布</td>
+<td><code>MapIncremental()</code>、<code>publish_odometry()</code>、<code>publish_frame_world()</code>。</td>
+<td>符合条件的点补入<strong>局部地图</strong>。  成功更新的点组可以发布一次里程计<code>aft_mapped_to_init</code>。各组的点用各自时刻的位姿完成坐标变换，等这一批处理结束，再通过 <code>cloud_registered</code> 发出整批点云。 用 <code>ros2 topic hz</code> 看这两个话题时，频率不同是正常的。</td>
+</tr>
+</tbody>
+</table>
+<p>点到平面的<strong>残差</strong>可以写成 <code>r = n · p + d</code>。其中 <code>p</code> 是刚投到地图里的点，<code>n</code> 是墙面的单位法向，<code>d</code> 决定墙的位置。<br>
+残差接近零，表示这个点靠近墙。<br>
+<strong>沿着长墙移动时，法向距离几乎不变</strong>，所以还需要门框、墙角等不同方向的几何约束。<br>
+滤波器用观测权重综合这些约束。</p>
+<h4 id="section-数据转换-loam-interface">数据转换 <code>loam_interface</code></h4>
+<p><strong>雷达运动</strong>:<br>
+以 Point-LIO 的<strong>局部参考系</strong> <code>camera_init</code> 为基准<br>
+<code>cloud_registered</code> : 墙上的点在哪里<br>
+<code>aft_mapped_to_init</code> : 雷达的位姿</p>
+<p>Point-LIO 算出的<strong>雷达运动</strong> -&gt; 导航能用的<strong>底盘运动</strong>和<strong>障碍物观测</strong></p>
+<h5 id="section-loam-interface-坐标变换"><code>loam_interface</code> : <strong>坐标变换</strong></h5>
+<p>把 Point-LIO 的点云和雷达位姿统一换算到 <code>odom</code> :<br>
+<strong>话题</strong><br>
+<code>registered_scan</code> : odom 下的<strong>点云</strong>
+<code>lidar_odometry</code> : odom下的<strong>雷达位姿</strong></p>
+<p>第一次成功查到 <code>base_frame</code> 与 <code>lidar_frame</code> （<strong>底盘相对于雷达的变换</strong>）的 TF 后，将其缓存下来，用作 Point-LIO 局部参考系到导航 <code>odom</code> 的换算，用这个变换处理点云里每个点的坐标，也用它左乘雷达位姿。</p>
+<p><strong>※※※</strong>如雷达安装时<strong>有倾角</strong>，换算要<strong>实际旋转点坐标！！！</strong>：<br>
+<code>pka_sentry.urdf.xacro</code>用固定关节描述 <code>livox_frame</code> 相对于 <code>base_link</code> 的安装位置和朝向：修改<code>livox_frame</code>和<code>front_mid360</code>，相同的即可</p>
+<pre class="hljs"><code><span class="hljs-tag">&lt;<span class="hljs-name">origin</span> <span class="hljs-attr">xyz</span>=<span class="hljs-string">"-0.116 -0.163 0.242"</span> <span class="hljs-attr">rpy</span>=<span class="hljs-string">"0.785 0 0"</span>/&gt;</span>
+</code></pre>
+<p>xyz 是安装位置，单位是米。<br>
+rpy 依次是<strong>绕 X、Y、Z 轴的转角</strong>，单位是弧度。</p>
+<p>处理 <code>cloud_registered</code> 时，它调用 <code>pcl_ros::transformPointCloud()</code>，对每个点的 XYZ 做旋转和平移，随后发布到 <code>registered_scan</code>。</p>
+<h5 id="section-sensor-scan-generation-近似时间同步"><code>sensor_scan_generation</code> : <strong>近似时间同步</strong></h5>
+<p>这两条消息按时间<strong>配成一对</strong>，再计算底盘位姿：</p>
+<p>（1）TF <code>odom → base_footprint</code> : 底盘在 odom 里的位姿</p>
+<pre class="hljs"><code>底盘在 odom 里的位姿
+    = 雷达在 odom 里的位姿  ×  底盘相对于雷达的变换
+      取自 10.020 s 的里程计   用 10.000 s 查询 TF
+</code></pre>
+<p><code>ApproximateTime</code> : 按消息的 <code>header.stamp</code> 选取时间相近的一对<br>
+两条消息的时间戳是<strong>不变的</strong>，因此不做插值<br>
+做了<strong>同步队列</strong><code>SyncPolicy(100)</code></p>
+<p>（2）<code>/odometry</code> : 机器人参考帧的位姿和速度<br>
+<strong>位姿</strong><code>robot_base_frame</code>，速度由<strong>前后位姿差估算</strong><br>
+给订阅该话题的导航节点提供位姿和速度</p>
+<p>（3）<code>/sensor_scan</code> : 表达这次扫描里，障碍点相对雷达在哪里<br>
+对 <code>registered_scan</code> 应用雷达位姿的逆变换</p>
+<blockquote>
+<p>辨析：
+（1）<br>
+<code>/registered_scan</code> : 墙在局部世界的什么位置<br>
+<code>sensor_scan</code> : 这一帧里墙在雷达的哪个方向、离雷达多远<br>
+（2）<br>
+TF 的子帧和 odometry 消息的子帧来自两个不同参数</p>
+</blockquote>
+<h1 id="section-关于重定位-small-gicp">关于重定位：small_gicp</h1>
+<h2 id="section-重定位基本概念">重定位基本概念</h2>
+</div>
+<footer class="article-credit" aria-label="文章署名与版权">
+<dl>
+<dt>文章作者</dt><dd><a href="/about/">White_ink</a></dd>
+<dt>文章链接</dt><dd><a href="https://whiteink-stackall.github.io/posts/navigation/%E5%AE%9A%E4%BD%8D%E7%AE%97%E6%B3%95/">https://whiteink-stackall.github.io/posts/navigation/定位算法/</a></dd>
+<dt>版权声明</dt><dd>除另有声明外，本文原创内容采用 <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans">CC BY-NC-SA 4.0</a> 许可。转载或改编请署名 White_ink，并注明来源 <a href="/">白墨阁</a>及原文链接。引用素材按原权利人的许可使用。</dd>
+</dl>
+</footer>
+</article>
+<aside class="toc"><details open><summary>本文目录</summary><ol><li class="level-1"><a href="#section-%E5%85%B3%E4%BA%8E%E5%AE%9A%E4%BD%8D-point-lio">关于定位：Point-LIO</a></li><li class="level-2"><a href="#section-%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5">基本概念</a></li><li class="level-3"><a href="#section-%E5%AE%9A%E4%BD%8D%E6%A8%A1%E5%9D%97%E5%9B%9E%E7%AD%94%E7%9A%84%E4%B8%A4%E4%B8%AA%E9%97%AE%E9%A2%98">定位模块回答的两个问题</a></li><li class="level-3"><a href="#section-lio-%E6%BF%80%E5%85%89%E6%83%AF%E6%80%A7%E9%87%8C%E7%A8%8B%E8%AE%A1">LIO 激光惯性里程计</a></li><li class="level-3"><a href="#section-point-lio">Point-LIO</a></li><li class="level-3"><a href="#section-%E9%87%8D%E5%AE%9A%E4%BD%8D">重定位</a></li><li class="level-3"><a href="#section-%E5%9D%90%E6%A0%87%E7%B3%BB">坐标系</a></li><li class="level-2"><a href="#section-%E8%AE%BA%E6%96%87%E4%B8%8E%E7%AE%97%E6%B3%95%E9%98%85%E8%AF%BB">论文与算法阅读</a></li><li class="level-3"><a href="#section-%E8%A7%82%E6%B5%8B%E5%8F%8A%E9%A2%84%E6%B5%8B">观测及预测</a></li><li class="level-2"><a href="#section-%E6%88%98%E9%98%9F%E4%BB%A3%E7%A0%81%E9%98%85%E8%AF%BB">战队代码阅读</a></li><li class="level-3"><a href="#section-%E6%A1%86%E6%9E%B6">框架</a></li><li class="level-3"><a href="#section-%E7%AE%97%E6%B3%95">算法</a></li><li class="level-1"><a href="#section-%E5%85%B3%E4%BA%8E%E9%87%8D%E5%AE%9A%E4%BD%8D-small-gicp">关于重定位：small_gicp</a></li><li class="level-2"><a href="#section-%E9%87%8D%E5%AE%9A%E4%BD%8D%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5">重定位基本概念</a></li></ol></details></aside>
+</div></div>
+</main>
+<footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a class="repository-link" href="https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io">GitHub 仓库 <span aria-hidden="true">↗</span></a></div></footer>
+<details id="site-music" class="music"><summary>听歌🎧</summary>
+<div class="music-panel">
+<div class="music-track"><img src="/ink/covers/particles.webp" alt="" width="52" height="52" loading="lazy"><div><a href="https://music.163.com/song?id=1368929712">Particles</a><span>Tony Anderson</span></div></div>
+<audio controls preload="none" loop aria-label="Particles" src="https://music.163.com/song/media/outer/url?id=1368929712.mp3"></audio>
+</div></details>
+
+</body>
+</html>
