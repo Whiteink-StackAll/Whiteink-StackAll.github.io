@@ -97,6 +97,28 @@ def rewrite_image_links(markdown, images, bundle):
     return ''.join(lines)
 
 
+def read_manuscript(upload, fallback_title, *, is_page=False):
+    if upload.size > 5 * 1024 * 1024:
+        raise ValidationError('Markdown 文件不能超过 5 MB。')
+    try:
+        markdown = upload.read().decode('utf-8-sig').replace('\r\n', '\n').replace('\r', '\n')
+    except UnicodeDecodeError as exc:
+        raise ValidationError('请将 Markdown 保存为 UTF-8 编码。') from exc
+    if not markdown.strip():
+        raise ValidationError('Markdown 正文为空。')
+    title, body = (fallback_title, markdown) if is_page else split_post(markdown, fallback_title)
+    if not body.strip():
+        raise ValidationError('Markdown 只有标题，没有正文。')
+    return {'title': title, 'body': body, 'image_count': 0}
+
+
+def stage_markdown(upload, *, is_page=False):
+    name = PurePosixPath(upload.name)
+    if name.suffix.lower() != '.md':
+        raise ValidationError('请选择 .md 格式的 Markdown 文件。')
+    return read_manuscript(upload, name.stem, is_page=is_page)
+
+
 def stage_folder(paths, uploads, *, is_page=False):
     if not paths or len(paths) != len(uploads):
         raise ValidationError('请选择文章文件夹。')
@@ -114,17 +136,7 @@ def stage_folder(paths, uploads, *, is_page=False):
     manuscript = entries.get(f'{root}.md'.casefold())
     if not manuscript:
         raise ValidationError(f'文件夹根目录需要一个同名 Markdown 文件：{root}.md')
-    if manuscript[1].size > 5 * 1024 * 1024:
-        raise ValidationError('Markdown 文件不能超过 5 MB。')
-    try:
-        markdown = manuscript[1].read().decode('utf-8-sig').replace('\r\n', '\n').replace('\r', '\n')
-    except UnicodeDecodeError as exc:
-        raise ValidationError('请将 Markdown 保存为 UTF-8 编码。') from exc
-    if not markdown.strip():
-        raise ValidationError('Markdown 正文为空。')
-    title, body = (root, markdown) if is_page else split_post(markdown, root)
-    if not body.strip():
-        raise ValidationError('Markdown 只有标题，没有正文。')
+    manuscript = read_manuscript(manuscript[1], root, is_page=is_page)
 
     images = {}
     for key, upload in entries.values():
@@ -137,7 +149,7 @@ def stage_folder(paths, uploads, *, is_page=False):
     if sum(upload.size for upload in images.values()) > 100 * 1024 * 1024:
         raise ValidationError('图片总大小不能超过 100 MB。')
     if not images:
-        return {'title': title, 'body': body, 'image_count': 0}
+        return manuscript
 
     private = settings.STATE / 'imports'
     private.mkdir(parents=True, exist_ok=True)
@@ -153,7 +165,10 @@ def stage_folder(paths, uploads, *, is_page=False):
         temporary.rename(private / bundle)
     finally:
         rmtree(temporary, ignore_errors=True)
-    return {'title': title, 'body': rewrite_image_links(body, images, bundle), 'image_count': len(images)}
+    return manuscript | {
+        'body': rewrite_image_links(manuscript['body'], images, bundle),
+        'image_count': len(images),
+    }
 
 
 def publish_imported_images(site, markdown):

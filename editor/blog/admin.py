@@ -12,7 +12,7 @@ from django.urls import path, reverse
 from django.utils.timezone import now
 
 from .admin_forms import ArticleCategoryChoice, ArticleForm, CategoryForm
-from .folder_import import stage_folder
+from .folder_import import stage_folder, stage_markdown
 from .models import Article, Category, Links, PinnedPost
 
 admin.site.site_header = '白墨阁 · DjangoBlog'
@@ -55,10 +55,12 @@ class ArticleAdmin(admin.ModelAdmin):
         if not allowed:
             raise PermissionDenied
         try:
-            result = stage_folder(
-                request.POST.getlist('paths'), request.FILES.getlist('files'),
-                is_page=bool(article and article.type == 'p'),
-            )
+            is_page = bool(article and article.type == 'p')
+            manuscript = request.FILES.get('manuscript')
+            if manuscript is not None:
+                result = stage_markdown(manuscript, is_page=is_page)
+            else:
+                result = stage_folder(request.POST.getlist('paths'), request.FILES.getlist('files'), is_page=is_page)
         except ValidationError as error:
             return JsonResponse({'error': error.messages[0]}, status=400)
         return JsonResponse(result)
