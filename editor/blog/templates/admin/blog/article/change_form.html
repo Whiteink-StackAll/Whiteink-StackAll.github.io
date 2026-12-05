@@ -7,7 +7,7 @@
     <script src="/ink/vendor/purify.min.js"></script>
     <script src="{% static 'blog/markdown-preview.js' %}"></script>
   {% endif %}
-  {% if folder_import_url %}<script src="{% static 'blog/article-form.js' %}?v=replace-manuscript" defer></script>{% endif %}
+  {% if folder_import_url %}<script src="{% static 'blog/article-form.js' %}?v=replace-folder" defer></script>{% endif %}
 {% endblock %}
 
 {% block form_top %}
@@ -16,13 +16,11 @@
     <fieldset class="module aligned">
       <div class="form-row">
         <div><div class="flex-container">
-          <label for="article-file-button">导入 Markdown</label>
-          <button class="button" id="article-file-button" type="button">选择 Markdown 文件</button>
-          <input type="file" id="article-file-input" accept=".md" hidden>
+          <label for="article-folder-button">导入文章文件夹</label>
           <button class="button" id="article-folder-button" type="button" data-url="{{ folder_import_url }}">选择文章文件夹</button>
           <input type="file" id="article-folder-input" webkitdirectory multiple hidden>
         </div></div>
-        <div class="help">可直接选择 .md 文件。若要一起导入配图，请选择含同名 .md 和 images 子目录的文章文件夹。导入会替换正文，点击「保存」后更新后台文章。</div>
+        <div class="help">选择含同名 .md 的文章文件夹，配图放在 images 子目录。导入后点击「保存」，用新正文和配图更新这篇文章。</div>
         <div class="help" id="article-folder-status" role="status"></div>
       </div>
     </fieldset>

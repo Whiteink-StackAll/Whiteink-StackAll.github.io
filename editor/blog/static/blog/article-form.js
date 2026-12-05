@@ -1,7 +1,5 @@
 const folderButton = document.getElementById('article-folder-button');
 const folderInput = document.getElementById('article-folder-input');
-const fileButton = document.getElementById('article-file-button');
-const fileInput = document.getElementById('article-file-input');
 const status = document.getElementById('article-folder-status');
 const form = folderButton.closest('form');
 const body = form.elements.namedItem('body');
@@ -9,21 +7,12 @@ const title = form.elements.namedItem('title');
 const editor = () => document.querySelector('#id_body-wmd-wrapper .CodeMirror')?.CodeMirror;
 
 folderButton.addEventListener('click', () => folderInput.click());
-fileButton.addEventListener('click', () => fileInput.click());
 form.addEventListener('submit', event => {
   if (folderButton.disabled) event.preventDefault();
 });
 form.addEventListener('formdata', event => {
   const markdown = editor();
   if (markdown) event.formData.set(body.name, markdown.getValue());
-});
-fileInput.addEventListener('change', () => {
-  const [file] = fileInput.files;
-  fileInput.value = '';
-  if (!file) return;
-  const upload = new FormData();
-  upload.append('manuscript', file);
-  importManuscript(upload);
 });
 folderInput.addEventListener('change', async () => {
   const files = [...folderInput.files];
@@ -36,22 +25,18 @@ folderInput.addEventListener('change', async () => {
     status.textContent = '找不到同名 Markdown 文件：' + root + '.md';
     return;
   }
-  const images = files.filter(file => file.webkitRelativePath.startsWith(root + '/images/') &&
+  const imagePrefix = (root + '/images/').toLowerCase();
+  const images = files.filter(file => file.webkitRelativePath.toLowerCase().startsWith(imagePrefix) &&
     /\.(?:jpe?g|png|gif|webp)$/i.test(file.name));
   const upload = new FormData();
   for (const file of [manuscript, ...images]) {
     upload.append('paths', file.webkitRelativePath);
     upload.append('files', file);
   }
-  importManuscript(upload);
-});
-
-async function importManuscript(upload) {
   if (folderButton.disabled) return;
-  if ((editor()?.getValue() ?? body.value).trim() && !window.confirm('用导入的 Markdown 替换当前正文？')) return;
+  if ((editor()?.getValue() ?? body.value).trim() && !window.confirm('用这个文件夹中的 Markdown 和配图替换当前正文？')) return;
 
   folderButton.disabled = true;
-  fileButton.disabled = true;
   status.textContent = '正在导入…';
   try {
     const response = await fetch(folderButton.dataset.url, {
@@ -70,6 +55,5 @@ async function importManuscript(upload) {
     status.textContent = error.message;
   } finally {
     folderButton.disabled = false;
-    fileButton.disabled = false;
   }
-}
+});

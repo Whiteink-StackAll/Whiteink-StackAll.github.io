@@ -32,18 +32,29 @@ def valid_image(suffix, header):
     return header.startswith(b'RIFF') and header[8:12] == b'WEBP'
 
 
-def rewrite_image_links(markdown, images, bundle):
+def rewrite_image_links(markdown, images, bundle, previous_bundles=()):
     names = {name.casefold(): name for name in images}
+    missing = set()
 
     def staged_url(destination):
         try:
             url = urlsplit(destination)
         except ValueError:
             return None
-        if url.scheme or url.netloc or url.path.startswith('/'):
+        if url.scheme or url.netloc:
             return None
-        name = names.get(PurePosixPath(unquote(url.path)).as_posix().casefold())
+        path = unquote(url.path)
+        previous = BUNDLE_REFERENCE.match(path)
+        if previous and previous[1] in previous_bundles:
+            path = path[previous.end():]
+        elif path.startswith('/'):
+            return None
+        path = PurePosixPath(path).as_posix()
+        if not path.casefold().startswith('images/'):
+            return None
+        name = names.get(path.casefold())
         if not name:
+            missing.add(path)
             return None
         suffix = destination[len(url.path):]
         return MEDIA_PREFIX + bundle + '/' + quote(name) + suffix
@@ -94,6 +105,8 @@ def rewrite_image_links(markdown, images, bundle):
             parts.append(rewrite_links(line[start:]))
             line = ''.join(parts)
         lines.append(line)
+    if missing:
+        raise ValidationError('新文件夹缺少正文引用的配图：' + '、'.join(sorted(missing)))
     return ''.join(lines)
 
 
@@ -112,14 +125,7 @@ def read_manuscript(upload, fallback_title, *, is_page=False):
     return {'title': title, 'body': body, 'image_count': 0}
 
 
-def stage_markdown(upload, *, is_page=False):
-    name = PurePosixPath(upload.name)
-    if name.suffix.lower() != '.md':
-        raise ValidationError('请选择 .md 格式的 Markdown 文件。')
-    return read_manuscript(upload, name.stem, is_page=is_page)
-
-
-def stage_folder(paths, uploads, *, is_page=False):
+def stage_folder(paths, uploads, *, is_page=False, previous_body=''):
     if not paths or len(paths) != len(uploads):
         raise ValidationError('请选择文章文件夹。')
     entries = {}
@@ -141,19 +147,20 @@ def stage_folder(paths, uploads, *, is_page=False):
     images = {}
     for key, upload in entries.values():
         suffix = PurePosixPath(key).suffix.lower()
-        if key.startswith('images/') and suffix in IMAGE_SUFFIXES:
+        if key.casefold().startswith('images/') and suffix in IMAGE_SUFFIXES:
             if not valid_image(suffix, upload.read(12)):
                 raise ValidationError(f'图片内容与文件格式不符：{key}')
             upload.seek(0)
             images[key] = upload
     if sum(upload.size for upload in images.values()) > 100 * 1024 * 1024:
         raise ValidationError('图片总大小不能超过 100 MB。')
-    if not images:
+    bundle = uuid4().hex
+    body = rewrite_image_links(manuscript['body'], images, bundle, set(BUNDLE_REFERENCE.findall(previous_body)))
+    if body == manuscript['body']:
         return manuscript
 
     private = settings.STATE / 'imports'
     private.mkdir(parents=True, exist_ok=True)
-    bundle = uuid4().hex
     temporary = Path(tempfile.mkdtemp(dir=private))
     try:
         for name, upload in images.items():
@@ -166,7 +173,7 @@ def stage_folder(paths, uploads, *, is_page=False):
     finally:
         rmtree(temporary, ignore_errors=True)
     return manuscript | {
-        'body': rewrite_image_links(manuscript['body'], images, bundle),
+        'body': body,
         'image_count': len(images),
     }
 
