@@ -7,7 +7,7 @@
     <script src="/ink/vendor/purify.min.js"></script>
     <script src="{% static 'blog/markdown-preview.js' %}"></script>
   {% endif %}
-  {% if folder_import_url %}<script src="{% static 'blog/article-form.js' %}?v=replace-folder" defer></script>{% endif %}
+  {% if folder_import_url %}<script src="{% static 'blog/article-form.js' %}?v=folder-markdown-selection" defer></script>{% endif %}
 {% endblock %}
 
 {% block form_top %}
@@ -20,7 +20,7 @@
           <button class="button" id="article-folder-button" type="button" data-url="{{ folder_import_url }}">选择文章文件夹</button>
           <input type="file" id="article-folder-input" webkitdirectory multiple hidden>
         </div></div>
-        <div class="help">选择含同名 .md 的文章文件夹，配图放在 images 子目录。导入后点击「保存」，用新正文和配图更新这篇文章。</div>
+        <div class="help">文章文件夹根目录放一份 .md，配图放在 images 子目录。若根目录有多份 .md，则导入与文件夹同名的那份。导入后点击「保存」。</div>
         <div class="help" id="article-folder-status" role="status"></div>
       </div>
     </fieldset>

@@ -141,8 +141,17 @@ def stage_folder(paths, uploads, *, is_page=False, previous_body=''):
 
     manuscript = entries.get(f'{root}.md'.casefold())
     if not manuscript:
-        raise ValidationError(f'文件夹根目录需要一个同名 Markdown 文件：{root}.md')
-    manuscript = read_manuscript(manuscript[1], root, is_page=is_page)
+        candidates = [
+            entry for key, entry in entries.items()
+            if '/' not in key and key.endswith('.md')
+        ]
+        if not candidates:
+            raise ValidationError('文件夹根目录找不到 Markdown 文件。')
+        if len(candidates) > 1:
+            raise ValidationError(f'根目录有多份 Markdown 文件，请只保留一份，或将要导入的文件命名为 {root}.md。')
+        manuscript = candidates[0]
+    name, upload = manuscript
+    manuscript = read_manuscript(upload, PurePosixPath(name).stem, is_page=is_page)
 
     images = {}
     for key, upload in entries.values():

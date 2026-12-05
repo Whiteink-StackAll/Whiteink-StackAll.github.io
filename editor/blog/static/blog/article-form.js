@@ -19,17 +19,17 @@ folderInput.addEventListener('change', async () => {
   folderInput.value = '';
   if (!files.length) return;
   const root = files[0].webkitRelativePath.split('/')[0];
-  const expected = (root + '/' + root + '.md').toLowerCase();
-  const manuscript = files.find(file => file.webkitRelativePath.toLowerCase() === expected);
-  if (!manuscript) {
-    status.textContent = '找不到同名 Markdown 文件：' + root + '.md';
+  const manuscripts = files.filter(file => file.webkitRelativePath.split('/').length === 2 &&
+    /\.md$/i.test(file.name));
+  if (!manuscripts.length) {
+    status.textContent = '文件夹根目录找不到 Markdown 文件。';
     return;
   }
   const imagePrefix = (root + '/images/').toLowerCase();
   const images = files.filter(file => file.webkitRelativePath.toLowerCase().startsWith(imagePrefix) &&
     /\.(?:jpe?g|png|gif|webp)$/i.test(file.name));
   const upload = new FormData();
-  for (const file of [manuscript, ...images]) {
+  for (const file of [...manuscripts, ...images]) {
     upload.append('paths', file.webkitRelativePath);
     upload.append('files', file);
   }
