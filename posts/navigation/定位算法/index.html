@@ -40,9 +40,11 @@
 <div class="wrap page">
 <nav class="breadcrumbs" aria-label="文章路径"><a href="/">首页</a><span aria-hidden="true">/</span><a href="/topics/navigation/">Navigation</a></nav>
 <div class="reading with-toc"><article class="article">
-<header class="article-head"><h1>定位算法</h1><time datetime="2026-12-05T17:58:17+00:00">2026-12-06</time></header>
+<header class="article-head"><h1>定位算法</h1><time datetime="2026-12-09T01:16:56+00:00">2026-12-09</time></header>
 
-<div class="prose"><h1 id="section-关于定位-point-lio">关于定位：Point-LIO</h1>
+<div class="prose"><h1 id="section-框架">框架</h1>
+<p><img src="/media/editor/imports/bd495f7c98ca470ab9dc8f70b7be58a1/images/4.png" alt="" loading="lazy" decoding="async"></p>
+<h1 id="section-定位-point-lio">定位：Point-LIO</h1>
 <h2 id="section-基本概念">基本概念</h2>
 <h3 id="section-定位模块回答的两个问题">定位模块回答的两个问题</h3>
 <table>
@@ -136,7 +138,7 @@
 </ul>
 <p>可以区分局部估计和全局对齐的问题。</p>
 <h2 id="section-论文与算法阅读">论文与算法阅读</h2>
-<p><img src="/media/editor/imports/c2b3cda5ec104611ac96b75692747835/images/2.png" alt="" loading="lazy" decoding="async"></p>
+<p><img src="/media/editor/imports/bd495f7c98ca470ab9dc8f70b7be58a1/images/2.png" alt="" loading="lazy" decoding="async"></p>
 <p>基本原理即为建立预测和观测，通过EKF进行状态更新得到准确位姿。</p>
 <h3 id="section-观测及预测">观测及预测</h3>
 <p><a href="https://chennan.site/files/AIS-Point.pdf#page=5">论文公式推导</a>
@@ -183,8 +185,8 @@
 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span></span></span></span> 描述哪些状态能解释残差，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span> 将传感器噪声映射到残差空间。<br>
 （4）从残差得到位姿修正，两项各按其协方差加权。</p>
 <h2 id="section-战队代码阅读">战队代码阅读</h2>
-<h3 id="section-框架">框架</h3>
-<p><img src="/media/editor/imports/c2b3cda5ec104611ac96b75692747835/images/1.png" alt="" loading="lazy" decoding="async"></p>
+<h3 id="section-框架-2">框架</h3>
+<p><img src="/media/editor/imports/bd495f7c98ca470ab9dc8f70b7be58a1/images/1.png" alt="" loading="lazy" decoding="async"></p>
 <ul>
 <li>
 <p><code>pb2025_nav_bringup</code> : 整个导航的启动代码。</p>
@@ -293,7 +295,9 @@ rpy 依次是<strong>绕 X、Y、Z 轴的转角</strong>，单位是弧度。</p
 做了<strong>同步队列</strong><code>SyncPolicy(100)</code></p>
 <p>（2）<code>/odometry</code> : 机器人参考帧的位姿和速度<br>
 <strong>位姿</strong><code>robot_base_frame</code>，速度由<strong>前后位姿差估算</strong><br>
-给订阅该话题的导航节点提供位姿和速度</p>
+给订阅该话题的导航节点提供位姿和速度<br>
+时间戳用的是点云时间戳，<br>
+速度计算用的是两次处理之间的 <code>steady_clock</code> 时间差。</p>
 <p>（3）<code>/sensor_scan</code> : 表达这次扫描里，障碍点相对雷达在哪里<br>
 对 <code>registered_scan</code> 应用雷达位姿的逆变换</p>
 <blockquote>
@@ -302,10 +306,564 @@ rpy 依次是<strong>绕 X、Y、Z 轴的转角</strong>，单位是弧度。</p
 <code>/registered_scan</code> : 墙在局部世界的什么位置<br>
 <code>sensor_scan</code> : 这一帧里墙在雷达的哪个方向、离雷达多远<br>
 （2）<br>
-TF 的子帧和 odometry 消息的子帧来自两个不同参数</p>
+TF 的子帧和 <code>odometry</code> 消息的子帧来自两个不同参数：<br>
+<img src="/media/editor/imports/bd495f7c98ca470ab9dc8f70b7be58a1/images/3.png" alt="" loading="lazy" decoding="async"></p>
 </blockquote>
-<h1 id="section-关于重定位-small-gicp">关于重定位：small_gicp</h1>
-<h2 id="section-重定位基本概念">重定位基本概念</h2>
+<blockquote>
+<p><strong>三个坐标轴：</strong><br>
+（1）<code>/lidar_frame</code>：雷达坐标系，实机<code>livox_frame</code>，仿真<code>front_mid360</code><br>
+（2）<code>/base_frame</code>：底盘坐标系，<code>base_footprint</code><br>
+（3）<code>/robot_base_frame</code>：说明消息里的位姿属于哪个部位，实机<code>base_link</code>，仿真<code>gimbal_yaw</code></p>
+</blockquote>
+<h3 id="section-代码">代码</h3>
+<h4 id="section-启动">启动</h4>
+<p>默认用 <code>pb2025_nav_bringup</code> 的 <code>localization_launch.py</code> 启动 <code>point_lio</code> 包的 <code>pointlio_mapping</code><br>
+默认<code>use_imu_as_input: false</code>，<code>mapping.imu_en: true</code>，跟 <code>kf_output</code></p>
+<h4 id="section-采集数据">采集数据</h4>
+<ol>
+<li><strong>解包</strong><br>
+<strong>实机</strong> <code>livox/lidar</code> 使用 Livox <code>CustomMsg</code>，每个点的 <code>offset_time</code> 以纳秒换算到毫秒。<br>
+<strong>仿真</strong>用 <code>velodyne_points</code> 的 <code>PointCloud2</code>，预处理用 <code>timestamp_unit</code> 解释点内 <code>time</code>。<br>
+两条路径都利用点类型的 <code>curvature</code> 保存毫秒偏移。</li>
+<li><strong>同步</strong><br>
+<code>sync_packages()</code> 用起始时间加最大点内偏移得到扫描结束时间，并等待 IMU 缓存覆盖到该时刻。</li>
+<li><strong>排序</strong><br>
+主循环按 <code>curvature</code> 排序，<code>time_compressing()</code> 将时间值相同的点放到同一组。<br>
+组时刻为 <code>pcl_beg_time + curvature / 1000.0</code>。<br>
+进入这一组前<strong>处理较早的 IMU</strong>，再预测到组时刻并<strong>做雷达更新</strong>。</li>
+<li><strong>分开推进</strong><br>
+<code>prop_at_freq_of_imu: true</code>，主循环在 IMU 处理段推进协方差，仍会把名义状态预测到雷达组时刻。<br>
+读 <code>predict()</code> 的最后两个布尔值时，分别看 <code>predict_state</code> 和 <code>prop_cov</code>。</li>
+</ol>
+<h4 id="section-状态与预测">状态与预测</h4>
+<p>原<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24</mn></mrow><annotation encoding="application/x-tex">24</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">24</span></span></span></span>维新增<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn></mrow><annotation encoding="application/x-tex">6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span>维，<code>state_output</code> 另存 LiDAR 到 IMU 的外参旋转和平移，共<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn></mrow><annotation encoding="application/x-tex">30</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">30</span></span></span></span>维。</p>
+<table>
+<thead>
+<tr>
+<th>下标</th>
+<th>字段</th>
+<th>物理含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0–5</td>
+<td><code>pos</code>、<code>rot</code></td>
+<td>世界位置、IMU 姿态</td>
+</tr>
+<tr>
+<td>6–11</td>
+<td><code>offset_R_L_I</code>、<code>offset_T_L_I</code></td>
+<td>LiDAR 到 IMU 的外参</td>
+</tr>
+<tr>
+<td>12–20</td>
+<td><code>vel</code>、<code>omg</code>、<code>acc</code></td>
+<td>世界速度、IMU 系角速度与比力</td>
+</tr>
+<tr>
+<td>21–29</td>
+<td><code>gravity</code>、<code>bg</code>、<code>ba</code></td>
+<td>世界重力、两种 IMU 偏置</td>
+</tr>
+</tbody>
+</table>
+<p><code>get_f_output()</code> 把 <code>vel</code>、<code>omg</code>、<code>rot * acc + gravity</code> 写入<strong>位置、姿态与速度导数</strong>。<br>
+<code>df_dx_output()</code> 填传播雅可比。<br>
+<code>predict()</code> 用 <code>x_.oplus(f_, dt)</code> 推进状态。<br>
+源码使用<strong>过程噪声离散形式</strong>，故协方差传播显式加上 <code>Q * (dt * dt)</code>。<br>
+<code>process_noise_cov_output()</code> 填速度噪声块。</p>
+<h4 id="section-雷达观测">雷达观测</h4>
+<ol>
+<li><strong>转坐标</strong><br>
+<code>pointBodyToWorld()</code> 依次执行 LiDAR -&gt; IMU、IMU -&gt; 世界<br>
+<code>extrinsic_est_en = false</code>，此时用固定的 <code>Lidar_R_wrt_IMU</code>、<code>Lidar_T_wrt_IMU</code>。</li>
+<li><strong>找邻居并拟合</strong><br>
+<code>h_model_output()</code> 从 iVox 找预测点附近的地图点，调用 <code>esti_plane()</code> 拟合并归一化平面。  <code>plane_thr</code> 检查近邻到平面的距离。<br>
+然后用 <code>p_norm &gt; match_s * pd2 * pd2</code> 筛选当前点，其中 <code>p_norm</code> 是点在雷达坐标系的距离，<code>pd2</code> 是<strong>有符号</strong>的平面距离。<br>
+在点距离相同的前提下，增大 <code>match_s</code> 会让筛选更严格。</li>
+<li><strong>写创新量</strong><br>
+<code>ekfom_data.z(m)</code> 等于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mo stretchy="false">(</mo><msup><mi>n</mi><mi mathvariant="normal">⊤</mi></msup><msub><mover accent="true"><mi>p</mi><mo>^</mo></mover><mi>G</mi></msub><mo>+</mo><mi>d</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">-(n^\top\hat p_G+d)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0991em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span><span class="mord"><span class="mord katex-accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">p</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">G</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">d</span><span class="mclose">)</span></span></span></span>。<br>
+计算时 <code>normvec-&gt;points[j].intensity</code> 暂存的是平面常数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span>。</li>
+<li><strong>写雅可比</strong><br>
+<code>h_x</code> 每行 12 列，依次对应<strong>位置、姿态、外参旋转、外参平移</strong>。<br>
+<code>C</code> 为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>R</mi><mi mathvariant="normal">⊤</mi></msup><mi>n</mi></mrow><annotation encoding="application/x-tex">R^\top n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span><span class="mord mathnormal">n</span></span></span></span>，<code>A</code> 为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>u</mi><msub><mo stretchy="false">]</mo><mo>×</mo></msub><mi>C</mi></mrow><annotation encoding="application/x-tex">[u]_\times C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">u</span><span class="mclose"><span class="mclose">]</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2583em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">×</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span>，转置后对应姿态列 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><msup><mi>n</mi><mi mathvariant="normal">⊤</mi></msup><mi>R</mi><mo stretchy="false">[</mo><mi>u</mi><msub><mo stretchy="false">]</mo><mo>×</mo></msub></mrow><annotation encoding="application/x-tex">-n^\top R[u]_\times</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0991em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mopen">[</span><span class="mord mathnormal">u</span><span class="mclose"><span class="mclose">]</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2583em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">×</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span>。<br>
+固定外参时<strong>后六列为零</strong>。<br>
+同一时间组内多个有效点对应多行。没有有效匹配时整组跳过雷达校正。</li>
+<li><strong>更新状态和地图</strong><br>
+更新函数用 <code>z</code>、<code>h_x</code> 和协方差算增益，通过 <code>x_.boxplus(dx_)</code> 应用修正。<br>
+成功后主循环重新投影该组点，之后由增量入图逻辑<strong>存入 iVox</strong>。<br>
+启动时<strong>先用一批点建立地图</strong>，后续匹配才有近邻可找。</li>
+</ol>
+<h4 id="section-imu观测与饱和">IMU观测与饱和</h4>
+<p><code>h_model_IMU_output()</code> 构造残差的代码是 <code>angvel_avr - s.omg - s.bg</code> 和 <code>acc_avr * G_m_s2 / acc_norm - s.acc - s.ba</code>。<br>
+第二个表达式先把原始加速度读数换到与状态一致的尺度，<code>G_m_s2</code> 取配置重力向量的模长。<br>
+<strong>饱和判断直接用原始读数，每个轴达到阈值绝对值的 99% 时，置位 <code>satu_check</code> 并将其残差设为零。</strong></p>
+<p><code>update_iterated_dyn_share_IMU()</code> 用 <code>P_.col(15 + l) + P_.col(24 + l)</code> 构造未饱和轴的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msup><mi>H</mi><mi mathvariant="normal">⊤</mi></msup></mrow><annotation encoding="application/x-tex">PH^\top</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8491em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span></span></span></span>。<br>
+前三轴对应 <code>omg + bg</code>，后三轴对应 <code>acc + ba</code>。<br>
+<strong>饱和通道同时从交叉协方差计算中屏蔽。</strong></p>
+<p><code>iterated</code>为轮数。<br>
+雷达有效残差行数少于状态维数时，将 <code>lidar_meas_cov</code> 作为标量加到创新协方差的对角线；<br>
+行数达到状态维数时，将同一个 <code>m_noise</code> 用作乘数。</p>
+<h4 id="section-数据转换">数据转换</h4>
+<ul>
+<li><strong>雷达点</strong></li>
+</ul>
+<p><code>curvature</code>：点相对本帧起始时刻的时间偏移</p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>理解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pd2</code></td>
+<td>点离墙有多远，只取距离大小。用于判断这个点和墙的匹配是否值得采用。</td>
+</tr>
+<tr>
+<td><code>z</code></td>
+<td>送给滤波器的带符号创新量。「期望的点到墙距离」-「当前算出的带符号距离」。</td>
+</tr>
+<tr>
+<td><code>h_x</code></td>
+<td>雅可比，描述<strong>位姿稍微改一点，带符号距离会怎么变</strong>。只看沿 x 平移时，墙法向朝 <code>+x</code>。</td>
+</tr>
+</tbody>
+</table>
+<p>同一面墙可以朝<strong>两个方向</strong>画法向箭头，平面方程整体乘 <code>−1</code>，残差和对应的雅可比会同时翻号，以保证位姿修正量不变。</p>
+<ul>
+<li><strong>IMU 轴</strong><br>
+分别检查各轴，做换算：eg <code>gyro_z</code> -&gt; <code>z_IMU(2)</code>。<br>
+分别代入 <code>0.98 * satu_gyro</code> 和 <code>satu_gyro</code>，检查各轴<strong>是否饱和</strong>，是否参与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msup><mi>H</mi><mi mathvariant="normal">⊤</mi></msup></mrow><annotation encoding="application/x-tex">PH^\top</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8491em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span></span></span></span>，表示<strong>滤波器用来计算每路观测能怎样修正状态的中间矩阵</strong>。</li>
+</ul>
+<blockquote>
+<p><strong>实机与仿真对照</strong><br>
+静止时看两者的 IMU 加速度模长，核对 <code>acc_norm</code>。<br>
+仿真额外查看 <code>velodyne_points</code> 的点内时间实际范围。
+再通过 <code>ros2 topic list -t</code> 找实际完整话题，查看里程计频率，并在 RViz 用 <code>odom</code> 观察<strong>转动时固定墙面是否稳定</strong>。<br>
+切到 <code>map</code> 后再看全局地图与 <code>map → odom</code> 的对齐。</p>
+</blockquote>
+<h4 id="section-参数">参数</h4>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>实机</th>
+<th>仿真</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>common.lid_topic</code></td>
+<td><code>livox/lidar</code></td>
+<td><code>velodyne_points</code></td>
+<td>Point-LIO 订阅的点云话题。</td>
+</tr>
+<tr>
+<td><code>common.imu_topic</code></td>
+<td><code>livox/imu</code></td>
+<td><code>livox/imu</code></td>
+<td>Point-LIO 订阅的 IMU 话题。</td>
+</tr>
+<tr>
+<td><code>preprocess.lidar_type</code></td>
+<td><code>1</code></td>
+<td><code>2</code></td>
+<td>选择点云解析分支。<code>1</code> 读取 Livox <code>CustomMsg</code>，<code>2</code> 读取仿真转换器生成的 Velodyne 格式点云。</td>
+</tr>
+<tr>
+<td><code>preprocess.timestamp_unit</code></td>
+<td><code>3</code></td>
+<td><code>2</code></td>
+<td>指定点云内每个点的时间偏移单位。<code>0</code> 是秒，<code>1</code> 是毫秒，<code>2</code> 是微秒，<code>3</code> 是纳秒，内部统一换算成毫秒。实机 <code>CustomMsg</code> 分支直接将 <code>offset_time</code> 从纳秒换算成毫秒。仿真当前填 <code>2</code>，如果运行中的转换器输出以秒为单位，应填 <code>0</code>。</td>
+</tr>
+<tr>
+<td><code>mapping.acc_norm</code></td>
+<td><code>1.0</code></td>
+<td><code>9.81</code></td>
+<td>加速度计量纲换算用的重力参考值。实机按以 <code>g</code> 为单位的读数配置，仿真按以 <code>m/s²</code> 为单位的读数配置。</td>
+</tr>
+<tr>
+<td><code>mapping.satu_acc</code></td>
+<td><code>4.0</code></td>
+<td><code>30.0</code></td>
+<td><strong>加速度计</strong>逐轴饱和阈值，使用该路 IMU 原始读数的单位。</td>
+</tr>
+<tr>
+<td><code>mapping.satu_gyro</code></td>
+<td><code>35.0</code></td>
+<td><code>35.0</code></td>
+<td><strong>陀螺仪</strong>逐轴饱和阈值，用于判断单个轴的角速度读数是否接近饱和。</td>
+</tr>
+<tr>
+<td><code>check_satu</code></td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>是否检查 IMU 各轴读数的饱和情况。</td>
+</tr>
+<tr>
+<td><code>mapping.gyr_cov_output</code></td>
+<td><code>1000</code></td>
+<td><code>1000</code></td>
+<td><code>kf_output</code> 在预测时使用的角速度状态过程噪声。</td>
+</tr>
+<tr>
+<td><code>mapping.acc_cov_output</code></td>
+<td><code>500</code></td>
+<td><code>500</code></td>
+<td><code>kf_output</code> 在预测时使用的比力状态过程噪声。</td>
+</tr>
+<tr>
+<td><code>mapping.imu_meas_omg_cov</code></td>
+<td><code>0.1</code></td>
+<td><code>0.1</code></td>
+<td>IMU 更新使用的陀螺仪测量噪声。</td>
+</tr>
+<tr>
+<td><code>mapping.imu_meas_acc_cov</code></td>
+<td><code>0.1</code></td>
+<td><code>0.1</code></td>
+<td>IMU 更新使用的加速度计测量噪声。</td>
+</tr>
+<tr>
+<td><code>mapping.lidar_meas_cov</code></td>
+<td><code>0.01</code></td>
+<td><code>0.001</code></td>
+<td>雷达点到平面观测的噪声参数，参与滤波增益计算。其他条件相同时，<strong>值越小，雷达观测对更新的影响越大</strong>。</td>
+</tr>
+<tr>
+<td><code>mapping.plane_thr</code></td>
+<td><code>0.1</code></td>
+<td><code>0.1</code></td>
+<td>局部平面拟合限度，参与拟合的近邻点<strong>是否足够贴近拟合平面</strong>。</td>
+</tr>
+<tr>
+<td><code>mapping.match_s</code></td>
+<td><code>81</code></td>
+<td><code>81</code></td>
+<td>当前雷达点的匹配筛选参数。拟合出平面后，结合点到平面的误差和点的距离，判断<strong>这次匹配是否参与滤波更新</strong>。</td>
+</tr>
+<tr>
+<td><code>point_filter_num</code></td>
+<td><code>8</code></td>
+<td><code>8</code></td>
+<td>预处理抽点步长。按点的索引间隔取样。</td>
+</tr>
+<tr>
+<td><code>filter_size_surf</code></td>
+<td><code>0.5</code></td>
+<td><code>0.5</code></td>
+<td>当前扫描点云做体素降采样时的体素边长，单位<strong>米</strong>。</td>
+</tr>
+<tr>
+<td><code>mapping.ivox_grid_resolution</code></td>
+<td><code>0.5</code></td>
+<td><code>0.5</code></td>
+<td>iVox 局部地图用于存点和查找近邻的网格分辨率，单位<strong>米</strong>。</td>
+</tr>
+<tr>
+<td><code>filter_size_map</code></td>
+<td><code>0.5</code></td>
+<td><code>0.5</code></td>
+<td>局部地图增量加点时使用的筛选尺度，单位米。用于控制地图点的密度。</td>
+</tr>
+<tr>
+<td><code>mapping.extrinsic_est_en</code></td>
+<td><code>False</code></td>
+<td><code>False</code></td>
+<td>是否使用 YAML 给出的固定值做LiDAR 坐标 -&gt; IMU 坐标（False），还是使用滤波器估计（True）</td>
+</tr>
+<tr>
+<td><code>mapping.extrinsic_T</code></td>
+<td><code>[-0.011, -0.02329, 0.04412]</code></td>
+<td><code>[0, 0, 0]</code></td>
+<td>从 LiDAR 坐标 -&gt; IMU 坐标时使用的外参<strong>平移</strong>，单位<strong>米</strong>。</td>
+</tr>
+<tr>
+<td><code>mapping.extrinsic_R</code></td>
+<td>I</td>
+<td>I</td>
+<td>从 LiDAR 坐标 -&gt; IMU 坐标时使用的外参<strong>旋转</strong>。单位矩阵表示这两套配置都按 LiDAR 与 IMU 的坐标轴<strong>方向一致</strong>处理。</td>
+</tr>
+<tr>
+<td><code>odometry.publish_odometry_without_downsample</code></td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>是否允许在雷达时间组成功完成滤波更新后发布里程计。</td>
+</tr>
+</tbody>
+</table>
+<h1 id="section-重定位-small-gicp">重定位：small_gicp</h1>
+<h2 id="section-基本概念-2">基本概念</h2>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>作用</th>
+<th>代码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>里程计</td>
+<td>相对于启动建立的局部参考系，机器人的<strong>连续位姿移动</strong></td>
+<td>Point-LIO 用 LiDAR 和 IMU 连续估计运动，供导航侧建立 <code>odom</code> 链</td>
+</tr>
+<tr>
+<td>点云配准</td>
+<td>给两份有重叠的点云，旋转、平移其中一份，<strong>使同一物体重合</strong></td>
+<td>small_gicp 把近期扫描对齐到已有 PCD</td>
+</tr>
+<tr>
+<td>重定位</td>
+<td>已有地图时，获得或<strong>重新校准</strong>机器人相对地图的位姿</td>
+<td>当前节点以初值为起点做点云配准，并据此更新 <code>map → odom</code></td>
+</tr>
+</tbody>
+</table>
+<p><em>约定：</em><br>
+<em><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>T</mi><mi>B</mi><mi>A</mi></msubsup></mrow><annotation encoding="application/x-tex">T^{A}_{B}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1167em;vertical-align:-0.2753em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-2.4247em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">A</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2753em;"><span></span></span></span></span></span></span></span></span></span> 表示把 B 系中的坐标换算到 A 系。</em><br>
+<em>一个刚体变换写成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mi>R</mi><msub><mi>p</mi><mi>i</mi></msub><mo>+</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">Tp_i=Rp_i+t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span>，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span> 是旋转，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> 是平移。</em></p>
+<h2 id="section-点云配准算法">点云配准算法</h2>
+<h3 id="section-点到点-icp">点到点 ICP</h3>
+<p><a href="https://doi.org/10.1109/34.121791">论文</a></p>
+<p>固定目标点云（target），移动源点云（source）。<br>
+用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">p_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 表示源点，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">q_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 表示本轮给它配到的目标点。</p>
+<ol>
+<li>给一个初始 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span>，先按这个猜测把源点放到目标坐标系。</li>
+<li>对每个变换后的源点，在目标云里找最近的点。<br>
+可以用 <code>KdTree</code> 加速，距离太远的配对可以丢弃。</li>
+<li>暂时固定这一轮的配对，求使平方距离之和最小的旋转和平移。<br>
+标准点到点最小二乘用 SVD 先求旋转，再由两组匹配点的质心之差确定平移。</li>
+<li>用更新后的位姿重新找对应点。<br>
+重复，直到更新很小或达到迭代上限。</li>
+</ol>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><munder><mrow><mi>min</mi><mo>⁡</mo></mrow><mrow><mi>R</mi><mo separator="true">,</mo><mi>t</mi></mrow></munder><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false">∥</mo><msub><mi>q</mi><mi>i</mi></msub><mo>−</mo><mo stretchy="false">(</mo><mi>R</mi><msub><mi>p</mi><mi>i</mi></msub><mo>+</mo><mi>t</mi><mo stretchy="false">)</mo><msubsup><mo stretchy="false">∥</mo><mn>2</mn><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\min_{R,t}\sum_i \lVert q_i-(Rp_i+t)\rVert_2^2
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.3277em;vertical-align:-1.2777em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-2.3557em;margin-left:0em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0077em;">R</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span><span class="mop">min</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8804em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2777em;"><span></span></span></span></span></span><span class="mopen">∥</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mclose"><span class="mclose">∥</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-2.453em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span></span></span></span></span></p>
+<blockquote>
+<p><strong>eg</strong><br>
+一份扫描里的墙在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">x=4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>，地图里同一面墙在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">x=10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span>。<br>
+先猜向右平移 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5.8</mn></mrow><annotation encoding="application/x-tex">5.8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">5.8</span></span></span></span> m，扫描会落在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>9.8</mn></mrow><annotation encoding="application/x-tex">x=9.8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">9.8</span></span></span></span>，接下来可以再微调 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.2</mn></mrow><annotation encoding="application/x-tex">0.2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.2</span></span></span></span> m。<br>
+如果初值把扫描放到另一面相似的墙旁，最近邻就可能一直选错。<br>
+目标误差下降说明当前配对下对得更好。</p>
+</blockquote>
+<h3 id="section-2-2-点到面-icp">2.2 点到面 ICP</h3>
+<p><a href="https://www.robots.ox.ac.uk/~avsegal/resources/papers/Generalized_ICP.pdf">GICP 原论文</a></p>
+<p>假设目标点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">q_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 附近是一面墙，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">n_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 是垂直墙面的单位向量（法向量）。<br>
+把误差投影到这个方向，得到点到平面的有符号距离。</p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>n</mi><mi>i</mi><mi mathvariant="normal">⊤</mi></msubsup><mo stretchy="false">(</mo><mi>R</mi><msub><mi>p</mi><mi>i</mi></msub><mo>+</mo><mi>t</mi><mo>−</mo><msub><mi>q</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="2em"></mspace><munder><mrow><mi>min</mi><mo>⁡</mo></mrow><mrow><mi>R</mi><mo separator="true">,</mo><mi>t</mi></mrow></munder><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>r</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">r_i=n_i^\top(Rp_i+t-q_i), \qquad
+\min_{R,t}\sum_i r_i^2
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1491em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-2.453em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6984em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.3277em;vertical-align:-1.2777em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-2.3557em;margin-left:0em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0077em;">R</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span><span class="mop">min</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8804em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2777em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-2.453em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span></span></span></span></span></p>
+<h3 id="section-gicp">GICP</h3>
+<p>用源、目标两侧局部邻域的形状共同决定各方向的误差权重。<br>
+用于<strong>有大致位置后做几何精配准</strong>。</p>
+<h3 id="section-ndt-粗匹配">NDT 粗匹配</h3>
+<p>将目标点云<strong>按格子统计为高斯分布</strong>，移动源点，让其更符合目标格子的分布，收敛受初值和环境影响。<br>
+<a href="https://ieeexplore.ieee.org/document/1249285/">NDT 原论文</a></p>
+<h3 id="section-scan-context-粗匹配">Scan Context 粗匹配</h3>
+<p>把扫描<strong>围绕雷达划成环和扇区</strong>，用区块的高度结构建立场所描述，检索相似地点<br>
+从地图索引找粗候选，再交给 GICP 等方法求精确位置<br>
+<a href="https://gisbi-kim.github.io/publications/gkim-2018-iros.pdf">Scan Context 原论文</a></p>
+<p>GICP 可以在一张大地图里找最近点，但最近邻以 <strong>当前变换后的点的位置</strong> 为中心。<br>
+机器人从<strong>未知位置启动</strong>，或被搬到地图另一端时，通常需要<br>
+①人工给初始位姿<br>
+②使用场所检索，或通过其他信息提供粗候选</p>
+<h2 id="section-gicp-generalized-icp">GICP（Generalized-ICP）</h2>
+<ul>
+<li><code>small_gicp</code>：用 C++ 模板和并行算法加速</li>
+</ul>
+<p><a href="https://www.robots.ox.ac.uk/~avsegal/resources/papers/Generalized_ICP.pdf">GICP 原论文</a><br>
+<a href="https://doi.org/10.21105/joss.06948">small_gicp 软件论文</a><br>
+<a href="https://github.com/koide3/small_gicp">small_gicp 代码仓库</a></p>
+<h3 id="section-1-从近邻估计一小块表面的形状">（1）从近邻估计一小块表面的形状</h3>
+<p><a href="https://github.com/koide3/small_gicp/blob/master/include/small_gicp/util/normal_estimation.hpp">邻域与协方差实现</a></p>
+<p>对一个点收集 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 个近邻 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">x_j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>。求均值 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi></mrow><annotation encoding="application/x-tex">\mu</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span></span></span></span> 得到这一小片点的中心，再统计邻域沿各个方向的散布。</p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>μ</mi><mo>=</mo><mfrac><mn>1</mn><mi>k</mi></mfrac><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>x</mi><mi>j</mi></msub><mo separator="true">,</mo><mspace width="2em"></mspace><mi>S</mi><mo>=</mo><mfrac><mn>1</mn><mi>k</mi></mfrac><munder><mo>∑</mo><mi>j</mi></munder><mo stretchy="false">(</mo><msub><mi>x</mi><mi>j</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msub><mi>x</mi><mi>j</mi></msub><mo>−</mo><mi>μ</mi><msup><mo stretchy="false">)</mo><mi mathvariant="normal">⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mu=\frac{1}{k}\sum_j x_j,\qquad
+S=\frac{1}{k}\sum_j(x_j-\mu)(x_j-\mu)^\top
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.7352em;vertical-align:-1.4138em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.4138em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.7352em;vertical-align:-1.4138em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.4138em;"><span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord mathnormal">μ</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1491em;vertical-align:-0.25em;"></span><span class="mord mathnormal">μ</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span></span></span></span></span></p>
+<p>对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span></span></span></span> 做特征分解。一面墙上的点通常在墙面内散得较开，沿墙法线散得较窄。<br>
+通过<strong>方差</strong>和<strong>协方差矩阵</strong>，墙斜着摆时，这些交叉项能帮助找到墙真正的方向。</p>
+<p><strong>最小特征值</strong>对应的方向，就是这团点最薄的方向，可作为局部法向估计。<br>
+如果邻居确实来自同一小块墙面，最薄的方向就近似垂直于墙面。</p>
+<p>small_gicp 官方实现保留特征向量矩阵 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi></mrow><annotation encoding="application/x-tex">U</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">U</span></span></span></span>，将特征值换成固定的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>0.001</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(0.001,1,1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0.001</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span> 来构造配准用的协方差：</p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>C</mi><mo>=</mo><mi>U</mi><mtext> </mtext><mi mathvariant="normal">diag</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0.001</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo><mtext> </mtext><msup><mi>U</mi><mi mathvariant="normal">⊤</mi></msup></mrow><annotation encoding="application/x-tex">C=U\,\operatorname{diag}(0.001,1,1)\,U^\top
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1491em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">U</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mord mathrm" style="margin-right:0.0139em;">diag</span></span><span class="mopen">(</span><span class="mord">0.001</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">U</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span></span></span></span></span></p>
+<p>可看做是<strong>一个法向很薄、沿墙面很宽的椭球</strong>，再把它<strong>转到实际墙面的方向</strong>。</p>
+<p>真正计算配准代价时，GICP 用的是<strong>协方差的逆</strong>。
+先把两边匹配点的协方差转到同一个坐标系并相加，再求逆。<br>
+因此，当两边都来自方向一致的墙面时，法向协方差小，配准对垂直墙面的偏差罚得重。墙面内协方差大，沿墙滑动的偏差罚得轻。</p>
+<p>当邻居数<strong>少于 5 个时</strong>，协方差矩阵为单位矩阵 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi></mrow><annotation encoding="application/x-tex">I</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span></span></span></span> 。</p>
+<h3 id="section-2-两份点云一起决定误差">（2）两份点云一起决定误差</h3>
+<p>源点的局部协方差是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><msub><mi>p</mi><mi>i</mi></msub></msub></mrow><annotation encoding="application/x-tex">C_{p_i}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>，目标点的局部协方差是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><msub><mi>q</mi><mi>i</mi></msub></msub></mrow><annotation encoding="application/x-tex">C_{q_i}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:-0.0359em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>。<br>
+先用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span> 把源点的椭球转到目标坐标系，再把两份协方差相加：</p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><msub><mi>q</mi><mi>i</mi></msub><mo>−</mo><mo stretchy="false">(</mo><mi>R</mi><msub><mi>p</mi><mi>i</mi></msub><mo>+</mo><mi>t</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="2em"></mspace><msub><mi mathvariant="normal">Σ</mi><mi>i</mi></msub><mo>=</mo><msub><mi>C</mi><msub><mi>q</mi><mi>i</mi></msub></msub><mo>+</mo><mi>R</mi><msub><mi>C</mi><msub><mi>p</mi><mi>i</mi></msub></msub><msup><mi>R</mi><mi mathvariant="normal">⊤</mi></msup><mo separator="true">,</mo><mspace width="2em"></mspace><mi>E</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>r</mi><mi>i</mi><mi mathvariant="normal">⊤</mi></msubsup><msubsup><mi mathvariant="normal">Σ</mi><mi>i</mi><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><msub><mi>r</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">r_i=q_i-(Rp_i+t),\qquad
+\Sigma_i=C_{q_i}+R C_{p_i}R^\top,\qquad
+E(T)=\frac12\sum_i r_i^\top \Sigma_i^{-1}r_i
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord">Σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:-0.0359em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1852em;vertical-align:-0.2861em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.5991em;vertical-align:-1.2777em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2777em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-2.453em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord">Σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-2.433em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.267em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span></p>
+<p>最后一项是马氏距离的平方乘以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac12</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span>。<br>
+协方差越小的方向，逆矩阵给予的惩罚越大。</p>
+<p>GICP 能利用两侧局部几何，又依旧用最近点形成对应关系：
+假设<strong>两侧都是方向一致的墙面</strong>，<strong>法向</strong>合计权重对应的方差为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.002</mn></mrow><annotation encoding="application/x-tex">0.002</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.002</span></span></span></span>，沿墙为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn></mrow><annotation encoding="application/x-tex">2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>。<br>
+同样偏 2 cm，法向在这个简化例子里的代价是沿墙的 1000 倍。</p>
+<p><a href="https://github.com/koide3/small_gicp/blob/master/include/small_gicp/factors/gicp_factor.hpp">GICPFactor</a></p>
+<h3 id="section-3-计算与迭代">（3）计算与迭代</h3>
+<ol>
+<li><strong>预处理</strong>：<strong>体素降采样</strong><br>
+让密集区域少保留一些点，再为源云与目标云估计每点协方差。<br>
+目标 KdTree 供后续找最近目标点。<br>
+这里有两种近邻搜索：计算协方差时找同一份云里的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 个邻居，配准时给每个源点找目标云里一个候选。</li>
+<li><strong>生成点对</strong><br>
+<code>GICPFactor::linearize</code> 先算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><msub><mi>p</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">Tp_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，用欧氏距离在目标 KdTree 找最近点。<br>
+<code>DistanceRejector</code> 按距离平方筛掉过远点对。通过后再算马氏误差。</li>
+<li><strong>线性化</strong><br>
+把本轮配对与权重固定，在当前位姿附近用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>T</mi><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>δ</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>≈</mo><msub><mi>r</mi><mi>i</mi></msub><mo>+</mo><msub><mi>J</mi><mi>i</mi></msub><mi>δ</mi></mrow><annotation encoding="application/x-tex">r_i(T\exp(\delta))\approx r_i+J_i\delta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">exp</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="mclose">))</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0962em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span></span></span></span> 估计小改动的影响。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi></mrow><annotation encoding="application/x-tex">\delta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span></span></span></span> 包含三个旋转分量和三个平移分量。<br>
+每个点贡献 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>J</mi><mi>i</mi><mi mathvariant="normal">⊤</mi></msubsup><msub><mi>W</mi><mi>i</mi></msub><msub><mi>J</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">J_i^\top W_iJ_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1078em;vertical-align:-0.2587em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-2.4413em;margin-left:-0.0962em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2587em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0962em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>J</mi><mi>i</mi><mi mathvariant="normal">⊤</mi></msubsup><msub><mi>W</mi><mi>i</mi></msub><msub><mi>r</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">J_i^\top W_ir_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1078em;vertical-align:-0.2587em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-2.4413em;margin-left:-0.0962em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2587em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi mathvariant="normal">Σ</mi><mi>i</mi><mrow><mo>−</mo><mn>1</mn></mrow></msubsup></mrow><annotation encoding="application/x-tex">W_i=\Sigma_i^{-1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1311em;vertical-align:-0.2769em;"></span><span class="mord"><span class="mord">Σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8542em;"><span style="top:-2.4231em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.1031em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2769em;"><span></span></span></span></span></span></span></span></span></span>。<br>
+这里做<strong>并行归约</strong>，把点的贡献加成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">6\times6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span> 矩阵 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span></span></span></span> 与六维向量 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span>。</li>
+<li><strong>试走一步</strong><br>
+Levenberg–Marquardt（LM）解 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>H</mi><mo>+</mo><mi>λ</mi><mi>I</mi><mo stretchy="false">)</mo><mi>δ</mi><mo>=</mo><mo>−</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">(H+\lambda I)\delta=-b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">λ</span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="mclose">)</span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord mathnormal">b</span></span></span></span>，用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mtext>new</mtext></msub><mo>=</mo><mi>T</mi><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>δ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">T_{\text{new}}=T\exp(\delta)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">new</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">exp</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="mclose">)</span></span></span></span> 试走。<br>
+如果代价降低或持平则接受，否则增加阻尼再试。<br>
+<strong>这里的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>exp</mi><mo>⁡</mo></mrow><annotation encoding="application/x-tex">\exp</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mop">exp</span></span></span></span> 将六维小增量换成三维刚体变换。</strong><br>
+接受后若平移、旋转增量都足够小，就标记收敛；继续迭代时再按新位姿匹配。</li>
+<li><strong>返回结果</strong><br>
+源到目标的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span>、收敛标记、有效点对数、误差与线性化矩阵。<br>
+当前代码只用收敛标记和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> 决定接不接受本轮变换。</li>
+</ol>
+<p><a href="https://github.com/koide3/small_gicp/blob/master/include/small_gicp/registration/registration.hpp">默认选项</a><br>
+<a href="https://github.com/koide3/small_gicp/blob/master/include/small_gicp/util/downsampling_omp.hpp">体素降采样</a><br>
+<a href="https://github.com/koide3/small_gicp/blob/master/include/small_gicp/registration/rejector.hpp">距离筛选</a><br>
+<a href="https://github.com/koide3/small_gicp/blob/master/include/small_gicp/registration/reduction_omp.hpp">OpenMP 归约</a><br>
+<a href="https://github.com/koide3/small_gicp/blob/master/include/small_gicp/registration/optimizer.hpp">LM 优化（解决非线性最小二乘问题）</a><br>
+<a href="https://github.com/koide3/small_gicp/blob/master/include/small_gicp/registration/termination_criteria.hpp">收敛条件</a></p>
+<h2 id="section-代码-2">代码</h2>
+<p><code>small_gicp</code>源码直接安装至系统内：</p>
+<pre class="hljs"><code><span class="hljs-built_in">sudo</span> apt install -y libeigen3-dev libomp-dev
+git <span class="hljs-built_in">clone</span> https://github.com/koide3/small_gicp.git
+<span class="hljs-built_in">cd</span> small_gicp
+<span class="hljs-built_in">mkdir</span> build &amp;&amp; <span class="hljs-built_in">cd</span> build
+cmake .. -DCMAKE_BUILD_TYPE=Release &amp;&amp; make -j
+<span class="hljs-built_in">sudo</span> make install
+</code></pre>
+<p>然后使用<code>find_package(small_gicp REQUIRED)</code></p>
+<p>构建<code>small_gicp_relocalization</code>接入ROS2结点：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>方法</th>
+<th>计算/接口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>加载地图</td>
+<td><code>loadGlobalMap()</code> 读取 launch 指定的 PCD，再 <code>lookupTransform(base_frame, lidar_frame, ...)</code> 雷达坐标系-&gt;底盘坐标系</td>
+<td>构造配准目标。后续求解把转换后的目标坐标作为 <code>map</code> 使用。原 PCD 的制作坐标约定需要和这里匹配。</td>
+</tr>
+<tr>
+<td>准备目标</td>
+<td>构造函数对地图做体素降采样、计算协方差、建立目标 KdTree</td>
+<td>得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">q_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><msub><mi>q</mi><mi>i</mi></msub></msub></mrow><annotation encoding="application/x-tex">C_{q_i}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:-0.0359em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> 和可复用的目标搜索索引</td>
+</tr>
+<tr>
+<td>收集源点</td>
+<td><code>registeredPcdCallback()</code> 订阅 <code>registered_scan</code>，记下消息时间与 frame ID，直接拼接 XYZ</td>
+<td>得到近期多帧的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">p_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>。  <code>registered_scan</code>坐标系已经转到 <code>odom</code>，所以机器人移动时点仍可拼在同一组轴上。</td>
+</tr>
+<tr>
+<td>求解</td>
+<td><code>performRegistration()</code> 对累积云降采样、估计协方差，再调用 <code>align(*target_, *source_, *target_tree_, previous_result_t_)</code> 估计邻域协方差</td>
+<td><code>target_</code>目标点云，<code>source_</code>源点云，<code>target_tree_</code>地图的KDTree，<code>previous_result_t_</code>这一轮从哪里开始猜，传入上轮<code>map-&gt;odom</code>变换</td>
+</tr>
+<tr>
+<td>接受结果</td>
+<td>若 <code>result.converged</code> 为真，更新当前结果与下轮初值；否则保留现有结果并打日志。一次正常配准尝试结束后<strong>清空累积点云</strong>。</td>
+<td>每轮使用新近点云，沿用上一轮校正作为初值。节点未按有效点数、误差或位姿跳变量做额外验收。</td>
+</tr>
+<tr>
+<td>发布</td>
+<td><code>publishTransform()</code> 把当前结果作为父帧 <code>map</code>、子帧 <code>odom</code> 的 TF 广播；平移和四元数来自配准变换</td>
+<td>输出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>T</mi><mrow><mi>o</mi><mi>d</mi><mi>o</mi><mi>m</mi></mrow><mrow><mi>m</mi><mi>a</mi><mi>p</mi></mrow></msubsup></mrow><annotation encoding="application/x-tex">T^{map}_{odom}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0836em;vertical-align:-0.3013em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7823em;"><span style="top:-2.3987em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight">d</span><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight">m</span></span></span></span><span style="top:-3.1809em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">ma</span><span class="mord mathnormal mtight">p</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3013em;"><span></span></span></span></span></span></span></span></span></span>，节点<strong>没有单独发布</strong>全局 <code>Odometry</code> 消息或定位状态话题</td>
+</tr>
+</tbody>
+</table>
+<p>第一次配准使用YAML的<code>init_pose: [x, y, z, roll, pitch, yaw]</code>，平移<strong>米</strong>，角度<strong>弧度</strong>。</p>
+<p>注意这里配准是不变换初始位姿的，因此要注意<strong>频率</strong>问题。</p>
+<h2 id="section-参数-2">参数</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>参考值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>global_leaf_size</code></td>
+<td>0.10 m</td>
+<td>目标 PCD 的<strong>体素边长</strong>。增大可减少目标点和搜索量，过大会抹去细窄结构</td>
+</tr>
+<tr>
+<td><code>registered_leaf_size</code></td>
+<td>0.05 m</td>
+<td>在线局部点云的<strong>体素边长</strong>。增大通常减轻每轮计算量，过大会减少可匹配细节</td>
+</tr>
+<tr>
+<td><code>num_neighbors</code></td>
+<td>20</td>
+<td>每个点估计协方差时的<strong>邻域大小</strong>。越大越平滑，也越可能跨过墙角，把两个面混在一起</td>
+</tr>
+<tr>
+<td><code>max_dist_sq</code></td>
+<td>10.0 m²</td>
+<td>点对距离平方限制，等于约 3.16 m。放宽可留下较远候选，也会接纳更多错误配对。它约束单个对应点，不能解读为允许机器人位姿偏差 3.16 m</td>
+</tr>
+<tr>
+<td><code>num_threads</code></td>
+<td>4</td>
+<td>计算的线程数</td>
+</tr>
+<tr>
+<td><code>input_cloud_topic</code></td>
+<td><code>registered_scan</code></td>
+<td>点云入口。默认数据已经在 <code>odom</code> 坐标系中</td>
+</tr>
+<tr>
+<td><code>map_frame</code>、<code>odom_frame</code></td>
+<td><code>map</code>、<code>odom</code></td>
+<td>需要转换的 TF 父子帧</td>
+</tr>
+<tr>
+<td><code>base_frame</code>、<code>lidar_frame</code></td>
+<td><code>base_footprint</code>、<code>front_mid360</code></td>
+<td>地图加载阶段查询的坐标系</td>
+</tr>
+<tr>
+<td><code>robot_base_frame</code></td>
+<td>实机 <code>base_link</code>，仿真 <code>gimbal_yaw</code></td>
+<td>节点对 RViz 初值所采用的机器人参考帧</td>
+</tr>
+<tr>
+<td><code>init_pose</code>、<code>prior_pcd_file</code></td>
+<td>六个零；PCD 由 launch 提供</td>
+<td>启动初值和场地PCD地图。</td>
+</tr>
+</tbody>
+</table>
+<h1 id="section-关于建图">关于建图</h1>
+<ul>
+<li>
+<p><strong>前端</strong>：<code>Point-LIO</code></p>
+</li>
+<li>
+<p><strong>后端</strong>：二维建图:<code>slam_toolbox</code>，用 <code>Ceres</code> 做位姿图优化<br>
+三维建图:<code>Point-LIO</code>自己累积</p>
+</li>
+</ul>
+<h1 id="section-关于开图">关于开图</h1>
 </div>
 <footer class="article-credit" aria-label="文章署名与版权">
 <dl>
@@ -315,7 +873,7 @@ TF 的子帧和 odometry 消息的子帧来自两个不同参数</p>
 </dl>
 </footer>
 </article>
-<aside class="toc"><details open><summary>本文目录</summary><ol><li class="level-1"><a href="#section-%E5%85%B3%E4%BA%8E%E5%AE%9A%E4%BD%8D-point-lio">关于定位：Point-LIO</a></li><li class="level-2"><a href="#section-%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5">基本概念</a></li><li class="level-3"><a href="#section-%E5%AE%9A%E4%BD%8D%E6%A8%A1%E5%9D%97%E5%9B%9E%E7%AD%94%E7%9A%84%E4%B8%A4%E4%B8%AA%E9%97%AE%E9%A2%98">定位模块回答的两个问题</a></li><li class="level-3"><a href="#section-lio-%E6%BF%80%E5%85%89%E6%83%AF%E6%80%A7%E9%87%8C%E7%A8%8B%E8%AE%A1">LIO 激光惯性里程计</a></li><li class="level-3"><a href="#section-point-lio">Point-LIO</a></li><li class="level-3"><a href="#section-%E9%87%8D%E5%AE%9A%E4%BD%8D">重定位</a></li><li class="level-3"><a href="#section-%E5%9D%90%E6%A0%87%E7%B3%BB">坐标系</a></li><li class="level-2"><a href="#section-%E8%AE%BA%E6%96%87%E4%B8%8E%E7%AE%97%E6%B3%95%E9%98%85%E8%AF%BB">论文与算法阅读</a></li><li class="level-3"><a href="#section-%E8%A7%82%E6%B5%8B%E5%8F%8A%E9%A2%84%E6%B5%8B">观测及预测</a></li><li class="level-2"><a href="#section-%E6%88%98%E9%98%9F%E4%BB%A3%E7%A0%81%E9%98%85%E8%AF%BB">战队代码阅读</a></li><li class="level-3"><a href="#section-%E6%A1%86%E6%9E%B6">框架</a></li><li class="level-3"><a href="#section-%E7%AE%97%E6%B3%95">算法</a></li><li class="level-1"><a href="#section-%E5%85%B3%E4%BA%8E%E9%87%8D%E5%AE%9A%E4%BD%8D-small-gicp">关于重定位：small_gicp</a></li><li class="level-2"><a href="#section-%E9%87%8D%E5%AE%9A%E4%BD%8D%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5">重定位基本概念</a></li></ol></details></aside>
+<aside class="toc"><details open><summary>本文目录</summary><ol><li class="level-1"><a href="#section-%E6%A1%86%E6%9E%B6">框架</a></li><li class="level-1"><a href="#section-%E5%AE%9A%E4%BD%8D-point-lio">定位：Point-LIO</a></li><li class="level-2"><a href="#section-%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5">基本概念</a></li><li class="level-3"><a href="#section-%E5%AE%9A%E4%BD%8D%E6%A8%A1%E5%9D%97%E5%9B%9E%E7%AD%94%E7%9A%84%E4%B8%A4%E4%B8%AA%E9%97%AE%E9%A2%98">定位模块回答的两个问题</a></li><li class="level-3"><a href="#section-lio-%E6%BF%80%E5%85%89%E6%83%AF%E6%80%A7%E9%87%8C%E7%A8%8B%E8%AE%A1">LIO 激光惯性里程计</a></li><li class="level-3"><a href="#section-point-lio">Point-LIO</a></li><li class="level-3"><a href="#section-%E9%87%8D%E5%AE%9A%E4%BD%8D">重定位</a></li><li class="level-3"><a href="#section-%E5%9D%90%E6%A0%87%E7%B3%BB">坐标系</a></li><li class="level-2"><a href="#section-%E8%AE%BA%E6%96%87%E4%B8%8E%E7%AE%97%E6%B3%95%E9%98%85%E8%AF%BB">论文与算法阅读</a></li><li class="level-3"><a href="#section-%E8%A7%82%E6%B5%8B%E5%8F%8A%E9%A2%84%E6%B5%8B">观测及预测</a></li><li class="level-2"><a href="#section-%E6%88%98%E9%98%9F%E4%BB%A3%E7%A0%81%E9%98%85%E8%AF%BB">战队代码阅读</a></li><li class="level-3"><a href="#section-%E6%A1%86%E6%9E%B6-2">框架</a></li><li class="level-3"><a href="#section-%E7%AE%97%E6%B3%95">算法</a></li><li class="level-3"><a href="#section-%E4%BB%A3%E7%A0%81">代码</a></li><li class="level-1"><a href="#section-%E9%87%8D%E5%AE%9A%E4%BD%8D-small-gicp">重定位：small_gicp</a></li><li class="level-2"><a href="#section-%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5-2">基本概念</a></li><li class="level-2"><a href="#section-%E7%82%B9%E4%BA%91%E9%85%8D%E5%87%86%E7%AE%97%E6%B3%95">点云配准算法</a></li><li class="level-3"><a href="#section-%E7%82%B9%E5%88%B0%E7%82%B9-icp">点到点 ICP</a></li><li class="level-3"><a href="#section-2-2-%E7%82%B9%E5%88%B0%E9%9D%A2-icp">2.2 点到面 ICP</a></li><li class="level-3"><a href="#section-gicp">GICP</a></li><li class="level-3"><a href="#section-ndt-%E7%B2%97%E5%8C%B9%E9%85%8D">NDT 粗匹配</a></li><li class="level-3"><a href="#section-scan-context-%E7%B2%97%E5%8C%B9%E9%85%8D">Scan Context 粗匹配</a></li><li class="level-2"><a href="#section-gicp-generalized-icp">GICP（Generalized-ICP）</a></li><li class="level-3"><a href="#section-1-%E4%BB%8E%E8%BF%91%E9%82%BB%E4%BC%B0%E8%AE%A1%E4%B8%80%E5%B0%8F%E5%9D%97%E8%A1%A8%E9%9D%A2%E7%9A%84%E5%BD%A2%E7%8A%B6">（1）从近邻估计一小块表面的形状</a></li><li class="level-3"><a href="#section-2-%E4%B8%A4%E4%BB%BD%E7%82%B9%E4%BA%91%E4%B8%80%E8%B5%B7%E5%86%B3%E5%AE%9A%E8%AF%AF%E5%B7%AE">（2）两份点云一起决定误差</a></li><li class="level-3"><a href="#section-3-%E8%AE%A1%E7%AE%97%E4%B8%8E%E8%BF%AD%E4%BB%A3">（3）计算与迭代</a></li><li class="level-2"><a href="#section-%E4%BB%A3%E7%A0%81-2">代码</a></li><li class="level-2"><a href="#section-%E5%8F%82%E6%95%B0-2">参数</a></li><li class="level-1"><a href="#section-%E5%85%B3%E4%BA%8E%E5%BB%BA%E5%9B%BE">关于建图</a></li><li class="level-1"><a href="#section-%E5%85%B3%E4%BA%8E%E5%BC%80%E5%9B%BE">关于开图</a></li></ol></details></aside>
 </div></div>
 </main>
 <footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a class="repository-link" href="https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io">GitHub 仓库 <span aria-hidden="true">↗</span></a></div></footer>

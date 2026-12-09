@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>新自瞄代码研读 · White Ink</title>
-<meta name="description" content="占坑。阅读随记。">
-<meta property="og:title" content="新自瞄代码研读"><meta property="og:description" content="占坑。阅读随记。">
+<meta name="description" content="相机-&gt;detector-&gt;solver-&gt;serial 仿真器、控制器">
+<meta property="og:title" content="新自瞄代码研读"><meta property="og:description" content="相机-&gt;detector-&gt;solver-&gt;serial 仿真器、控制器">
 <meta property="og:image" content="https://whiteink-stackall.github.io/ink/cover.webp">
 <link rel="icon" href="/favicon.ico?v=avatar" type="image/x-icon">
 <script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
@@ -39,10 +39,199 @@
 <main id="main" tabindex="-1">
 <div class="wrap page">
 <nav class="breadcrumbs" aria-label="文章路径"><a href="/">首页</a><span aria-hidden="true">/</span><a href="/topics/vision/">自瞄与计算机视觉</a><span aria-hidden="true">/</span><a href="/topics/New_Vision/">2027赛季新代码</a></nav>
-<div class="reading"><article class="article">
-<header class="article-head"><h1>新自瞄代码研读</h1><time datetime="2026-12-01T08:37:21+00:00">2026-12-01</time></header>
+<div class="reading with-toc"><article class="article">
+<header class="article-head"><h1>新自瞄代码研读</h1><time datetime="2026-12-09T01:17:12+00:00">2026-12-09</time></header>
 
-<div class="prose"><p>占坑。阅读随记。</p>
+<div class="prose"><h2 id="section-框架">框架</h2>
+<table>
+<thead>
+<tr>
+<th>目录</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/</code></td>
+<td>主循环</td>
+</tr>
+<tr>
+<td><code>io/</code></td>
+<td>硬件设备等，负责<strong>输入与输出</strong>：海康相机、USB 相机、视频、仿真器、云台串口协议</td>
+</tr>
+<tr>
+<td><code>modules/</code>：<code>modules/auto_aim/</code>、<code>modules/auto_buff/</code></td>
+<td>算法功能包：detector、solver、planner</td>
+</tr>
+<tr>
+<td><code>tools/</code></td>
+<td>通用基础工具：参数服务器、路径解析、日志、弹道模型、录制回放、Rerun/PlotJuggler 可视化</td>
+</tr>
+<tr>
+<td><code>configs/</code></td>
+<td>车型 YAML 配置</td>
+</tr>
+<tr>
+<td><code>assets/</code></td>
+<td>存放除代码外的文件：数字分类/符检测模型与测试视频</td>
+</tr>
+<tr>
+<td><code>calibration/</code></td>
+<td>相机/手眼标定工具</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>单元测试（CTest）</td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td>各类文档/AGENT文档</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-数据流">数据流</h2>
+<p><img src="/media/editor/imports/dbed895326f94ae785f89ead309092ff/images/3.jpg" alt="" loading="lazy" decoding="async"><br>
+<img src="/media/editor/imports/dbed895326f94ae785f89ead309092ff/images/2.jpg" alt="" loading="lazy" decoding="async"><br>
+<img src="/media/editor/imports/dbed895326f94ae785f89ead309092ff/images/1.jpg" alt="" loading="lazy" decoding="async"></p>
+<h2 id="section-核心模块">核心模块</h2>
+<blockquote>
+<p>相机-&gt;detector-&gt;solver-&gt;serial<br>
+仿真器、控制器</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>目录 / 文件</th>
+<th>关键类 / 函数</th>
+<th>职责</th>
+<th>输入</th>
+<th>输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>主入口</strong></td>
+<td><code>src/infantry.cpp</code></td>
+<td><code>main</code>、<code>parseArgs</code>、<code>toAlgorithmState</code>、<code>toIoCommand</code></td>
+<td>启动配置、输入/模式路由、视觉主循环与实机控制线程协调</td>
+<td>YAML 配置、相机/仿真帧、云台反馈</td>
+<td>控制指令、录制帧、可视化帧</td>
+</tr>
+<tr>
+<td>公共类型</td>
+<td><code>modules/types/</code></td>
+<td><code>LightBar</code>、<code>Armor</code>、<code>ArmorObservation</code>、<code>TargetState</code>、<code>EkfDiagnostics</code>、<code>GimbalState</code></td>
+<td>统一数据结构定义</td>
+<td>各上游模块构造</td>
+<td>供检测/解算/跟踪/规划使用</td>
+</tr>
+<tr>
+<td>配置与工具</td>
+<td><code>tools/</code></td>
+<td><code>ParameterServer</code>、<code>URLResolver</code>、<code>LatestValue&lt;T&gt;</code>、<code>Trajectory</code>、<code>PKA_*</code></td>
+<td>YAML 点分键读取、路径解析、跨线程快照、重力弹道、日志</td>
+<td><code>configs/*.yaml</code></td>
+<td>各模块参数、弹道解、终端日志</td>
+</tr>
+<tr>
+<td>实机/视频取图</td>
+<td><code>io/hik/</code>、<code>io/common_camera/</code></td>
+<td><code>HikCamera::read</code>、<code>CommonCamera::read</code></td>
+<td>海康 SDK 取流或 OpenCV <code>VideoCapture</code> 读帧与打时间戳</td>
+<td>硬件相机 / 视频文件</td>
+<td><code>cv::Mat</code> + <code>TimePoint</code></td>
+</tr>
+<tr>
+<td><strong>仿真器</strong></td>
+<td><code>io/camera_rm_aim_sim/</code></td>
+<td><code>RmAimSimCamera::read</code>、<code>writeControl</code></td>
+<td>通过 <code>/dev/shm/rm_aim_sim_&lt;channel&gt;/</code> 与 Godot 仿真器交换帧和指令</td>
+<td>仿真器输入</td>
+<td><code>RmAimSimFrame</code> / <code>command.json</code></td>
+</tr>
+<tr>
+<td>串口serial</td>
+<td><code>io/gimbal/</code></td>
+<td><code>Gimbal::stateAt</code>、<code>Gimbal::send</code>、<code>safeStop</code></td>
+<td>串口收发 <code>0xb1</code>/<code>0xa1</code> 二进制协议，维护历史姿态队列做时间对齐</td>
+<td>下位机串口 / <code>VisionCommand</code></td>
+<td><code>GimbalState</code> / 串口控制帧</td>
+</tr>
+<tr>
+<td>传统装甲板检测</td>
+<td><code>modules/auto_aim/detector_traditional/</code></td>
+<td><code>DetectorTraditional::detect</code>、<code>NumberClassifier</code>、<code>PCA</code></td>
+<td>灰度二值化、灯条提取与判色、装甲板配对、数字分类与角点精修</td>
+<td>BGR 图像</td>
+<td><code>std::vector&lt;Armor&gt;</code></td>
+</tr>
+<tr>
+<td>位姿解算</td>
+<td><code>modules/auto_aim/pose_solver_pnp/</code></td>
+<td><code>PoseSolverPnp::solve</code></td>
+<td>PnP（IPPE/Iterative/SQPnP）与可选 yaw 搜索，转世界系 3D 位姿</td>
+<td><code>Armor</code> + <code>GimbalState</code> + 标定</td>
+<td><code>std::optional&lt;ArmorObservation&gt;</code></td>
+</tr>
+<tr>
+<td>整车<strong>状态估计</strong></td>
+<td><code>modules/auto_aim/tracker_vehicle_ekf/</code></td>
+<td><code>TrackerVehicleEkf::update</code>、内部 <code>VehicleTarget</code></td>
+<td>整车 EKF 预测与更新、数据关联、NIS 发散重置、跟踪器 Tracker</td>
+<td><code>vector&lt;ArmorObservation&gt;</code> + 时间</td>
+<td><code>TargetState</code>、<code>EkfDiagnostics</code></td>
+</tr>
+<tr>
+<td>云台<strong>轨迹规划器</strong></td>
+<td><code>modules/auto_aim/planner/</code></td>
+<td><code>auto_aim::Planner::plan</code>、<code>solveAxis</code></td>
+<td>弹道计算与补偿、选板与选目标、MPC 云台轨迹规划、开火判定</td>
+<td><code>TargetState</code> + <code>GimbalState</code></td>
+<td><code>auto_aim::Plan</code></td>
+</tr>
+<tr>
+<td>能量机关</td>
+<td><code>modules/auto_buff/buff_task/</code> + <code>modules/*_buff*</code></td>
+<td><code>BuffTask::observe</code>、<code>BuffTask::plan</code></td>
+<td>串联 <code>detector_buff</code> → <code>selector_buff</code> → <code>solver_buff_pnp</code> → <code>tracker_buff_kf</code> → <code>predictor_buff</code></td>
+<td>图像 + <code>GimbalState</code> + 时间</td>
+<td><code>auto_aim::Plan</code> + <code>BuffDiagnostics</code></td>
+</tr>
+<tr>
+<td>弹道/火控独立包</td>
+<td><code>modules/auto_aim/ballistic_solver_gravity/</code> · <code>modules/auto_aim/shooter_standard/</code></td>
+<td>重力弹道与标准火控模块</td>
+<td>供模块级复用或独立测试的弹道与发射判定实现</td>
+<td>目标位姿/状态</td>
+<td>弹道解/火控输出</td>
+</tr>
+<tr>
+<td><strong>调试器</strong>与可视化</td>
+<td><code>tools/visualization/</code> · <code>tools/recorder/</code></td>
+<td><code>visualization::Publisher</code>、<code>Recorder</code>、<code>ReplayReader</code></td>
+<td>异步压缩推流至 Rerun（TCP）与 PlotJuggler（UDP）；录制/读取离线会话</td>
+<td><code>visualization::Frame</code> / 遥测</td>
+<td>Rerun 图层 / UDP JSON / 会话文件</td>
+</tr>
+<tr>
+<td>检测调试台</td>
+<td><code>tests/test_detector.cpp</code></td>
+<td><code>main</code>、<code>ConsoleTee</code></td>
+<td>离线可视化 <code>DetectorTraditional</code> 各阶段图像、日志与故障归因</td>
+<td>视频文件 / 摄像头 / 参数</td>
+<td>OpenCV 拼图窗口 / Rerun</td>
+</tr>
+<tr>
+<td>离线回放调试入口</td>
+<td><code>src/auto_aim_replay.cpp</code></td>
+<td><code>main</code>、<code>gimbalFrom</code>、<code>setResult</code></td>
+<td>读取录制会话，离线重跑自瞄全链并统计 <code>SessionMetrics</code></td>
+<td><strong>新的</strong>车型配置 YAML + 本项目 Recorder 生成的录制会话目录（包含图像、时间戳、云台姿态等历史数据</td>
+<td>配置文件</td>
+</tr>
+</tbody>
+</table>
 </div>
 <footer class="article-credit" aria-label="文章署名与版权">
 <dl>
@@ -52,7 +241,7 @@
 </dl>
 </footer>
 </article>
-
+<aside class="toc"><details open><summary>本文目录</summary><ol><li class="level-2"><a href="#section-%E6%A1%86%E6%9E%B6">框架</a></li><li class="level-2"><a href="#section-%E6%95%B0%E6%8D%AE%E6%B5%81">数据流</a></li><li class="level-2"><a href="#section-%E6%A0%B8%E5%BF%83%E6%A8%A1%E5%9D%97">核心模块</a></li></ol></details></aside>
 </div></div>
 </main>
 <footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a class="repository-link" href="https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io">GitHub 仓库 <span aria-hidden="true">↗</span></a></div></footer>

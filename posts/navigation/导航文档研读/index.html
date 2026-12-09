@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>导航文档研读 · White Ink</title>
-<meta name="description" content="如果是Mid-360S 驱动需要升级 届时更新">
-<meta property="og:title" content="导航文档研读"><meta property="og:description" content="如果是Mid-360S 驱动需要升级 届时更新">
+<meta name="description" content="持续更新。记录关于导航很重要的点。 调试中很多情况都可以在本篇博文找到答案。">
+<meta property="og:title" content="导航文档研读"><meta property="og:description" content="持续更新。记录关于导航很重要的点。 调试中很多情况都可以在本篇博文找到答案。">
 <meta property="og:image" content="https://whiteink-stackall.github.io/ink/cover.webp">
 <link rel="icon" href="/favicon.ico?v=avatar" type="image/x-icon">
 <script>try{const t=localStorage.getItem('white-ink-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
@@ -40,9 +40,186 @@
 <div class="wrap page">
 <nav class="breadcrumbs" aria-label="文章路径"><a href="/">首页</a><span aria-hidden="true">/</span><a href="/topics/navigation/">Navigation</a></nav>
 <div class="reading with-toc"><article class="article">
-<header class="article-head"><h1>导航文档研读</h1><time datetime="2026-12-03T13:08:01+00:00">2026-12-03</time></header>
+<header class="article-head"><h1>导航文档研读</h1><time datetime="2026-12-09T01:17:31+00:00">2026-12-09</time></header>
 
-<div class="prose"><h2 id="section-livox-mid-360-激光雷达配置">Livox-Mid-360 激光雷达配置</h2>
+<div class="prose"><blockquote>
+<p>持续更新。记录关于导航很重要的点。<br>
+调试中很多情况都可以在本篇博文找到答案。</p>
+</blockquote>
+<h2 id="section-框架与模块">框架与模块</h2>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>作用</th>
+<th>关键功能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>livox_ros_driver2</td>
+<td>Mid-360 驱动</td>
+<td>雷达配置文件、topic、frame</td>
+</tr>
+<tr>
+<td>point_lio</td>
+<td>雷达惯性里程计</td>
+<td>雷达/IMU topic、外参、重力、滤波粒度、先验PCD</td>
+</tr>
+<tr>
+<td>small_gicp_relocalization</td>
+<td>PCD重定位</td>
+<td>map/odom/base/lidar frame、NDT/GICP参数、误差阈值</td>
+</tr>
+<tr>
+<td>loam_interface</td>
+<td>里程计接口转换</td>
+<td>aft_mapped_to_init、cloud_registered、odom/base/lidar frame</td>
+</tr>
+<tr>
+<td>sensor_scan_generation</td>
+<td>点云/TF时间同步</td>
+<td>lidar_frame、base_frame、robot_base_frame</td>
+</tr>
+<tr>
+<td>pointcloud_to_laserscan</td>
+<td>点云转LaserScan</td>
+<td>slam_toolbox建图输入</td>
+</tr>
+<tr>
+<td>slam_toolbox</td>
+<td>2D建图</td>
+<td>建图模式、scan topic、scan matching/loop closing</td>
+</tr>
+<tr>
+<td>local_costmap</td>
+<td>局部代价地图</td>
+<td>rolling window、局部障碍层、膨胀半径</td>
+</tr>
+<tr>
+<td>global_costmap</td>
+<td>全局代价地图</td>
+<td>全局障碍层、静态地图、膨胀半径</td>
+</tr>
+<tr>
+<td>map_server</td>
+<td>2D地图服务</td>
+<td>yaml_filename 由launch重写</td>
+</tr>
+<tr>
+<td>map_saver</td>
+<td>地图保存</td>
+<td>建图保存阈值和超时</td>
+</tr>
+<tr>
+<td>terrain_analysis</td>
+<td>局部地形/障碍提取</td>
+<td>地形分析、高度阈值、动态障碍清理</td>
+</tr>
+<tr>
+<td>terrain_analysis_ext</td>
+<td>全局/扩展地形图</td>
+<td>全局衰减、清除距离、局部半径</td>
+</tr>
+<tr>
+<td>fake_vel_transform</td>
+<td>速度坐标系转换</td>
+<td>base_link_fake、输入输出速度topic</td>
+</tr>
+<tr>
+<td>bt_navigator</td>
+<td>Nav2行为树</td>
+<td>BT XML路径、插件库、Groot编写决策</td>
+</tr>
+<tr>
+<td>planner_server</td>
+<td>全局规划器</td>
+<td></td>
+</tr>
+<tr>
+<td>controller_server</td>
+<td>局部控制器</td>
+<td></td>
+</tr>
+<tr>
+<td>smoother_server</td>
+<td>路径平滑</td>
+<td></td>
+</tr>
+<tr>
+<td>velocity_smoother</td>
+<td>速度平滑</td>
+<td></td>
+</tr>
+<tr>
+<td>behavior_server</td>
+<td>行为树服务</td>
+<td>BackUpFreeSpace和Nav2行为插件</td>
+</tr>
+<tr>
+<td>waypoint_follower</td>
+<td>多点巡航</td>
+<td>是否遇错停止、航点停留</td>
+</tr>
+<tr>
+<td>pb_teleop_twist_joy_node</td>
+<td>手柄控制</td>
+<td>自动/手动模式、摇杆轴、速度倍率</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-数据流">数据流</h2>
+<h3 id="section-总数据流">总数据流</h3>
+<pre class="hljs"><code>Livox Mid-360
+  -&gt; livox_ros_driver2: /livox/lidar, /livox/imu
+  -&gt; point_lio: aft_mapped_to_init, cloud_registered
+  -&gt; loam_interface: odom系里程计/注册点云
+  -&gt; sensor_scan_generation: /terrain_map 输入所需点云和TF
+  -&gt; terrain_analysis: /terrain_map
+  -&gt; terrain_analysis_ext: /terrain_map_ext
+  -&gt; local_costmap/global_costmap 的 IntensityVoxelLayer
+  -&gt; planner_server: Theta*
+  -&gt; controller_server: MPPI
+  -&gt; velocity_smoother
+  -&gt; fake_vel_transform
+  -&gt; /cmd_vel
+</code></pre>
+<h3 id="section-定位数据流">定位数据流</h3>
+<pre class="hljs"><code>静态2D地图 map/reality/&lt;world&gt;.yaml
+           用pgm
+先验PCD pcd/reality/&lt;world&gt;.pcd
+  -&gt; small_gicp_relocalization
+  -&gt; map -&gt; odom
+</code></pre>
+<h3 id="section-速度输出">速度输出</h3>
+<pre class="hljs"><code>controller_server
+  --cmd_vel remap--&gt; cmd_vel_controller
+velocity_smoother
+  cmd_vel_controller -&gt; cmd_vel_nav2_result
+fake_vel_transform
+  cmd_vel_nav2_result -&gt; cmd_vel
+</code></pre>
+<p><code>fake_vel_transform</code> ：Nav2 跟踪时使用 base_link_fake，最终速度再转换回真实 base_link，用来<strong>抵消云台/底盘 yaw 剧烈变化对局部跟踪的影响</strong>。</p>
+<h2 id="section-坐标系约定">坐标系约定</h2>
+<ul>
+<li>map：全局地图坐标系。</li>
+<li>odom：局部里程计坐标系，Point-LIO/loam_interface 相关链路维护。</li>
+<li>base_footprint：<strong>地面投影底盘坐标系</strong>，部分定位模块使用，目的是消除nav2车体悬空的问题。</li>
+<li>base_link：真实机器人<strong>底盘坐标系</strong>，最终速度输出目标。</li>
+<li>base_link_fake：Nav2 使用的<strong>伪速度参考坐标系</strong>，yaw 更稳定。</li>
+<li>livox_frame：Livox 雷达坐标系。</li>
+</ul>
+<blockquote>
+<p>排查命令：</p>
+</blockquote>
+<pre class="hljs"><code>ros2 run rqt_tf_tree rqt_tf_tree
+ros2 topic <span class="hljs-built_in">echo</span> /tf
+ros2 topic hz /odometry
+ros2 topic hz /terrain_map
+ros2 topic hz /terrain_map_ext
+</code></pre>
+<p>需要保证<code>map -&gt; odom -&gt; base_link_fake</code>和<code>odom -&gt; base_link -&gt; livox_frame</code>连续</p>
+<h2 id="section-livox-mid-360-激光雷达配置">Livox-Mid-360 激光雷达配置</h2>
 <blockquote>
 <p>如果是Mid-360S <strong>驱动需要升级</strong><br>
 届时更新</p>
@@ -142,7 +319,7 @@ colcon build  <span class="hljs-comment">#如果里面有别的功能包，学�
 </code></pre>
 <h3 id="section-主机配置">主机配置</h3>
 <p>在<strong>有线</strong>处添加<br>
-<img src="/media/editor/imports/af791e9f3816417ca15f6ec45336ac67/images/1.png" alt="" loading="lazy" decoding="async"></p>
+<img src="/media/editor/imports/a340d5f5fcf7403b8cbea16464a7ff6b/images/1.png" alt="" loading="lazy" decoding="async"></p>
 <h3 id="section-功能包运行">功能包运行</h3>
 <p>进入<code>/src/livox_ros_driver2</code>，运行：</p>
 <pre class="hljs"><code>ros2 launch livox_ros_driver2 rviz_MID360_launch.py
@@ -157,6 +334,21 @@ colcon build  <span class="hljs-comment">#如果里面有别的功能包，学�
 <p>单个mid360会用到：<code>rviz_MID360.launch</code>和<code>msg_MID360.launch</code><br>
 rviz方式会发布<code>pointcloud2</code>格式的数据，启动rviz显示点云<br>
 msg方式会发布<code>livox_customized</code>格式的点云数据</p>
+<h3 id="section-参数文件">参数文件</h3>
+<pre class="hljs"><code><span class="hljs-attr">livox_ros_driver2:</span>
+  <span class="hljs-attr">xfer_format:</span> <span class="hljs-number">4</span>
+  <span class="hljs-attr">publish_freq:</span> <span class="hljs-number">20.0</span>  <span class="hljs-comment"># 点云处理频率源</span>
+  <span class="hljs-attr">frame_id:</span> <span class="hljs-string">livox_frame</span>  <span class="hljs-comment"># 必须和 URDF/静态TF 一致</span>
+  <span class="hljs-attr">user_config_path:</span> <span class="hljs-string">$(find-pkg-share</span> <span class="hljs-string">pb2025_nav_bringup)/config/reality/mid360_user_config.json</span>
+</code></pre>
+<h3 id="section-雷达外参">雷达外参</h3>
+<p>更换雷达</p>
+<p><strong>※※※</strong>如雷达安装时<strong>有倾角</strong>，换算要<strong>实际旋转点坐标！！！</strong>：<br>
+<code>pka_sentry.urdf.xacro</code>用固定关节描述 <code>livox_frame</code> 相对于 <code>base_link</code> 的安装位置和朝向：修改<code>livox_frame</code>和<code>front_mid360</code>，相同的即可</p>
+<pre class="hljs"><code><span class="hljs-tag">&lt;<span class="hljs-name">origin</span> <span class="hljs-attr">xyz</span>=<span class="hljs-string">"-0.116 -0.163 0.242"</span> <span class="hljs-attr">rpy</span>=<span class="hljs-string">"0.785 0 0"</span>/&gt;</span>
+</code></pre>
+<p>xyz 是安装位置，单位是米。<br>
+rpy 依次是<strong>绕 X、Y、Z 轴的转角</strong>，单位是弧度。</p>
 </div>
 <footer class="article-credit" aria-label="文章署名与版权">
 <dl>
@@ -166,7 +358,7 @@ msg方式会发布<code>livox_customized</code>格式的点云数据</p>
 </dl>
 </footer>
 </article>
-<aside class="toc"><details open><summary>本文目录</summary><ol><li class="level-2"><a href="#section-livox-mid-360-%E6%BF%80%E5%85%89%E9%9B%B7%E8%BE%BE%E9%85%8D%E7%BD%AE">Livox-Mid-360 激光雷达配置</a></li><li class="level-3"><a href="#section-%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5">基本概念</a></li><li class="level-3"><a href="#section-%E5%AE%89%E8%A3%85%E4%BE%9D%E8%B5%96">安装依赖</a></li><li class="level-3"><a href="#section-livox-sdk2">Livox-SDK2</a></li><li class="level-3"><a href="#section-livox-ros-driver2">livox_ros_driver2</a></li><li class="level-3"><a href="#section-%E4%B8%BB%E6%9C%BA%E9%85%8D%E7%BD%AE">主机配置</a></li><li class="level-3"><a href="#section-%E5%8A%9F%E8%83%BD%E5%8C%85%E8%BF%90%E8%A1%8C">功能包运行</a></li><li class="level-3"><a href="#section-launch-%E6%96%87%E4%BB%B6">launch 文件</a></li></ol></details></aside>
+<aside class="toc"><details open><summary>本文目录</summary><ol><li class="level-2"><a href="#section-%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%A8%A1%E5%9D%97">框架与模块</a></li><li class="level-2"><a href="#section-%E6%95%B0%E6%8D%AE%E6%B5%81">数据流</a></li><li class="level-3"><a href="#section-%E6%80%BB%E6%95%B0%E6%8D%AE%E6%B5%81">总数据流</a></li><li class="level-3"><a href="#section-%E5%AE%9A%E4%BD%8D%E6%95%B0%E6%8D%AE%E6%B5%81">定位数据流</a></li><li class="level-3"><a href="#section-%E9%80%9F%E5%BA%A6%E8%BE%93%E5%87%BA">速度输出</a></li><li class="level-2"><a href="#section-%E5%9D%90%E6%A0%87%E7%B3%BB%E7%BA%A6%E5%AE%9A">坐标系约定</a></li><li class="level-2"><a href="#section-livox-mid-360-%E6%BF%80%E5%85%89%E9%9B%B7%E8%BE%BE%E9%85%8D%E7%BD%AE">Livox-Mid-360 激光雷达配置</a></li><li class="level-3"><a href="#section-%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5">基本概念</a></li><li class="level-3"><a href="#section-%E5%AE%89%E8%A3%85%E4%BE%9D%E8%B5%96">安装依赖</a></li><li class="level-3"><a href="#section-livox-sdk2">Livox-SDK2</a></li><li class="level-3"><a href="#section-livox-ros-driver2">livox_ros_driver2</a></li><li class="level-3"><a href="#section-%E4%B8%BB%E6%9C%BA%E9%85%8D%E7%BD%AE">主机配置</a></li><li class="level-3"><a href="#section-%E5%8A%9F%E8%83%BD%E5%8C%85%E8%BF%90%E8%A1%8C">功能包运行</a></li><li class="level-3"><a href="#section-launch-%E6%96%87%E4%BB%B6">launch 文件</a></li><li class="level-3"><a href="#section-%E5%8F%82%E6%95%B0%E6%96%87%E4%BB%B6">参数文件</a></li><li class="level-3"><a href="#section-%E9%9B%B7%E8%BE%BE%E5%A4%96%E5%8F%82">雷达外参</a></li></ol></details></aside>
 </div></div>
 </main>
 <footer class="site-footer"><div class="wrap"><a class="brand" href="/">White Ink</a><a class="repository-link" href="https://github.com/Whiteink-StackAll/Whiteink-StackAll.github.io">GitHub 仓库 <span aria-hidden="true">↗</span></a></div></footer>
