@@ -1,5 +1,6 @@
 import re
 import tempfile
+import unicodedata
 from html import escape, unescape
 from pathlib import Path, PurePosixPath
 from shutil import copyfile, rmtree
@@ -22,6 +23,10 @@ INLINE_CODE = re.compile(r'(?<!\x60)(\x60+)(?!\x60).*?(?<!\x60)\1(?!\x60)')
 FENCE = re.compile(r'^\s{0,3}(\x60{3,}|~{3,})(.*)$')
 
 
+def path_key(value):
+    return unicodedata.normalize('NFC', value.replace('\\', '/')).casefold()
+
+
 def valid_image(suffix, header):
     if suffix in {'.jpg', '.jpeg'}:
         return header.startswith(b'\xff\xd8\xff')
@@ -33,7 +38,7 @@ def valid_image(suffix, header):
 
 
 def rewrite_image_links(markdown, images, bundle, previous_bundles=()):
-    names = {name.casefold(): name for name in images}
+    names = {path_key(name): name for name in images}
     missing = set()
 
     def staged_url(destination):
@@ -49,10 +54,10 @@ def rewrite_image_links(markdown, images, bundle, previous_bundles=()):
             path = path[previous.end():]
         elif path.startswith('/'):
             return None
-        path = PurePosixPath(path).as_posix()
-        if not path.casefold().startswith('images/'):
+        path = unicodedata.normalize('NFC', PurePosixPath(path).as_posix())
+        if not path_key(path).startswith('images/'):
             return None
-        name = names.get(path.casefold())
+        name = names.get(path_key(path))
         if not name:
             missing.add(path)
             return None
@@ -125,21 +130,32 @@ def read_manuscript(upload, fallback_title, *, is_page=False):
     return {'title': title, 'body': body, 'image_count': 0}
 
 
-def stage_folder(paths, uploads, *, is_page=False, previous_body=''):
+def stage_folder(paths, uploads, *, is_page=False, previous_body='', manuscript_path=''):
     if not paths or len(paths) != len(uploads):
         raise ValidationError('请选择文章文件夹。')
     entries = {}
-    root = paths[0].split('/')[0]
+    root = paths[0].replace('\\', '/').split('/')[0]
     for name, upload in zip(paths, uploads, strict=True):
+        name = name.replace('\\', '/')
         parts = name.split('/')
         if len(parts) < 2 or parts[0] != root or len(name) > 500 or not all(map(safe_component, parts)):
             raise ValidationError('请上传一个文件夹，文件名须为有效的相对路径。')
         key = '/'.join(parts[1:])
-        if key.casefold() in entries:
+        normalized_key = path_key(key)
+        if normalized_key in entries:
             raise ValidationError(f'文件名重复：{key}')
-        entries[key.casefold()] = (key, upload)
+        entries[normalized_key] = (key, upload)
 
-    manuscript = entries.get(f'{root}.md'.casefold())
+    manuscript = None
+    if manuscript_path:
+        selected = manuscript_path.replace('\\', '/')
+        selected_key = path_key(selected)
+        if selected_key.startswith(path_key(root) + '/'):
+            selected_key = path_key(selected.split('/', 1)[1])
+        manuscript = entries.get(selected_key)
+        if not manuscript:
+            raise ValidationError('选择的 Markdown 文件不在上传文件夹中。')
+    manuscript = manuscript or entries.get(path_key(f'{root}.md'))
     if not manuscript:
         candidates = [
             entry for key, entry in entries.items()

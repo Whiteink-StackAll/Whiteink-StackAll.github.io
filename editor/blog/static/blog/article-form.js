@@ -25,11 +25,14 @@ folderInput.addEventListener('change', async () => {
     status.textContent = '文件夹根目录找不到 Markdown 文件。';
     return;
   }
-  const imagePrefix = (root + '/images/').toLowerCase();
-  const images = files.filter(file => file.webkitRelativePath.toLowerCase().startsWith(imagePrefix) &&
+  status.textContent = '正在读取 Markdown…';
+  const manuscript = await chooseManuscript(manuscripts, root, title.value.trim());
+  const imagePrefix = pathKey(root + '/images/');
+  const images = files.filter(file => pathKey(file.webkitRelativePath).startsWith(imagePrefix) &&
     /\.(?:jpe?g|png|gif|webp)$/i.test(file.name));
   const upload = new FormData();
-  for (const file of [...manuscripts, ...images]) {
+  upload.append('manuscript_path', manuscript.webkitRelativePath);
+  for (const file of [manuscript, ...images]) {
     upload.append('paths', file.webkitRelativePath);
     upload.append('files', file);
   }
@@ -50,10 +53,30 @@ folderInput.addEventListener('change', async () => {
     editor()?.setValue(result.body);
     if (!title.value.trim()) title.value = result.title;
     const images = result.image_count ? '及 ' + result.image_count + ' 张图片' : '';
-    status.textContent = '已导入正文' + images + '，点击「保存」后更新文章。';
+    status.textContent = '已导入「' + manuscript.name + '」' + images + '，点击「保存」后更新文章。';
   } catch (error) {
     status.textContent = error.message;
   } finally {
     folderButton.disabled = false;
   }
 });
+
+async function chooseManuscript(files, root, currentTitle) {
+  const folderStem = root.replace(/\.md$/i, '');
+  const exact = files.find(file => pathKey(file.name.replace(/\.md$/i, '')) === pathKey(folderStem));
+  if (exact) return exact;
+  if (files.length === 1) return files[0];
+  for (const file of files) {
+    try {
+      const markdown = await file.text();
+      const heading = markdown.match(/^#\s+(.+?)\s*$/m)?.[1].trim();
+      if (currentTitle && pathKey(heading) === pathKey(currentTitle)) return file;
+    } catch {}
+  }
+  return [...files].sort((left, right) =>
+    (right.lastModified || 0) - (left.lastModified || 0))[0];
+}
+
+function pathKey(value) {
+  return value.normalize('NFC').replace(/\\/g, '/').toLowerCase();
+}

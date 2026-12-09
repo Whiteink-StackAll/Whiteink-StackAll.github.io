@@ -59,6 +59,7 @@ class ArticleAdmin(admin.ModelAdmin):
                 request.POST.getlist('paths'), request.FILES.getlist('files'),
                 is_page=bool(article and article.type == 'p'),
                 previous_body=article.body if article else '',
+                manuscript_path=request.POST.get('manuscript_path', ''),
             )
         except ValidationError as error:
             return JsonResponse({'error': error.messages[0]}, status=400)
